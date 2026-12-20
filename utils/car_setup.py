@@ -49,6 +49,20 @@ PLATE_AREAS = (
     "Yamaguchi_Yamaguchi", "Yamanashi_Fujisan", "Yamanashi_Yamanashi",
 )
 
+# LSD type is stored as a number. The game's settings screen has three buttons
+# labelled 1way / 1.5way / 2way (ST_Setting 71-73), so 0/1/2 follow that order.
+LSD_TYPE_KEYS = ("LSDTypeFront", "LSDTypeRear")
+LSD_TYPE_LABELS = ("1 way", "1.5 way", "2 way")
+
+
+def lsd_type_label(value: int) -> str:
+    return LSD_TYPE_LABELS[value] if 0 <= value < len(LSD_TYPE_LABELS) else str(value)
+
+
+def lsd_type_value(label: str) -> int:
+    return LSD_TYPE_LABELS.index(label) if label in LSD_TYPE_LABELS else int(label)
+
+
 # (section, ECarSetting key, label). The keys are the game's own names
 # (including its "Dumper" and "Balane" spellings).
 SETTING_FIELDS = [

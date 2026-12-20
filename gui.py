@@ -6,6 +6,7 @@ import utils.utils
 import utils.patch
 import utils.car_catalog
 import utils.car_setup
+import utils.speed_metric
 
 ctk.set_appearance_mode("System")
 ctk.set_default_color_theme("green")
@@ -409,6 +410,8 @@ class vehicle_list_tab(ctk.CTkScrollableFrame):
                                    name=self.car_names: self.button_callback(b, id, name))
             button.pack(pady=6)
             self.buttons.append(button)
+        if hasattr(self, "vehicle_setup"):
+            self.vehicle_setup.sync_selector()
 
     # Button callback to check last selected vehicle ids
     def button_callback(self, button, id, name) -> None:
@@ -563,14 +566,65 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
     def __init__(self, master, **kwargs) -> None:
         super().__init__(master, **kwargs)
 
-        self.grid(row=0, column=0, sticky="nsew")
+        # Car selector, pinned above the scrolling form
+        self.selector_bar = ctk.CTkFrame(master, fg_color="transparent")
+        self.selector_bar.grid(row=0, column=0, sticky="ew", padx=2, pady=(0, 4))
+        ctk.CTkLabel(self.selector_bar, text="Vehicle").pack(side="left", padx=(6, 6))
+        ctk.CTkButton(self.selector_bar, text="<", width=28,
+                      command=lambda: self._step_car(-1)).pack(side="left", padx=(0, 4))
+        self.selector_var = ctk.StringVar(value="")
+        self.selector = ctk.CTkComboBox(self.selector_bar, values=[], variable=self.selector_var,
+                                        state="readonly", command=self._on_select_car)
+        self.selector.pack(side="left", fill="x", expand=True)
+        ctk.CTkButton(self.selector_bar, text=">", width=28,
+                      command=lambda: self._step_car(1)).pack(side="left", padx=(4, 6))
+        self._selector_cars = []
+
+        self.grid(row=1, column=0, sticky="nsew")
         master.grid_columnconfigure(0, weight=1)
-        master.grid_rowconfigure(0, weight=1)
+        master.grid_rowconfigure(0, weight=0)
+        master.grid_rowconfigure(1, weight=1)
         self.grid_columnconfigure(1, weight=1)
 
         self.loaded_id = 0
         self.vars = {}
         self.show_message("Select a car in 'Vehicles List' first.")
+
+    # ----- Vehicle selector -----
+    def sync_selector(self) -> None:
+        """Refresh the list of garage cars and show the one that is selected."""
+        try:
+            names, ids = utils.io.get_car_list()
+        except Exception:
+            names, ids = [], []
+        self._selector_cars = list(zip(ids, names))
+        labels = [f"#{i} {n}" for i, n in self._selector_cars]
+        self.selector.configure(values=labels)
+        current = self.vehicle_list.get_last_selected_id() if hasattr(self, "vehicle_list") else 0
+        match = [l for (i, _), l in zip(self._selector_cars, labels) if i == current]
+        self.selector_var.set(match[0] if match else ("Select a car" if labels else "Open a save first"))
+
+    def _select_car_index(self, idx: int) -> None:
+        if not 0 <= idx < len(self._selector_cars):
+            return
+        car_id, name = self._selector_cars[idx]
+        if car_id == self.vehicle_list.get_last_selected_id():
+            return
+        # Same path as clicking the car in 'Vehicles List' (updates every tab)
+        self.vehicle_list.button_callback(idx, car_id, name)
+
+    def _on_select_car(self, label: str) -> None:
+        labels = [f"#{i} {n}" for i, n in self._selector_cars]
+        if label in labels:
+            self._select_car_index(labels.index(label))
+
+    def _step_car(self, delta: int) -> None:
+        if not self._selector_cars:
+            return
+        current = self.vehicle_list.get_last_selected_id()
+        ids = [i for i, _ in self._selector_cars]
+        idx = ids.index(current) + delta if current in ids else 0
+        self._select_car_index(idx % len(ids))
 
     def clean_widget(self) -> None:
         for widget in self.winfo_children():
@@ -580,6 +634,7 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
 
     def show_message(self, text: str) -> None:
         self.clean_widget()
+        self.sync_selector()
         ctk.CTkLabel(self, text=text).grid(row=0, column=0, columnspan=2, padx=10, pady=10)
 
     # ----- Building blocks -----
@@ -596,6 +651,75 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
             row=self._row, column=1, padx=10, pady=3, sticky="e")
         self.vars[name] = var
         return var
+
+    def _ratio_row(self, name: str, label: str, value, lo: float, hi: float) -> None:
+        """Gear ratio with -/+ buttons and a slider, like the game's tune screen (step 0.001)."""
+        self._row += 1
+        ctk.CTkLabel(self, text=label).grid(row=self._row, column=0, padx=10, pady=3, sticky="w")
+        holder = ctk.CTkFrame(self, fg_color="transparent")
+        holder.grid(row=self._row, column=1, padx=10, pady=3, sticky="e")
+        var = ctk.StringVar(value=str(value))
+        busy = [False]
+
+        def number():
+            try:
+                return float(var.get().replace(",", "."))
+            except ValueError:
+                return None
+
+        def on_slide(v):
+            busy[0] = True
+            var.set(f"{v:.3f}")
+            busy[0] = False
+
+        def on_text(*_):
+            v = number()
+            if v is not None and not busy[0]:
+                slider.set(min(max(v, lo), hi))
+
+        def bump(delta):
+            v = number()
+            v = lo if v is None else v
+            var.set(f"{round(min(max(v + delta, lo), hi), 3):.3f}")
+
+        def hold_button(text, delta):
+            btn = ctk.CTkButton(holder, text=text, width=26, height=26, command=None)
+            job = [None]
+
+            def stop(_e=None):
+                if job[0] is not None:
+                    btn.after_cancel(job[0])
+                    job[0] = None
+
+            count = [0]
+
+            def repeat():
+                # Holding the button speeds up: x1, then x5, then x20
+                count[0] += 1
+                bump(delta * (1 if count[0] < 15 else 5 if count[0] < 40 else 20))
+                job[0] = btn.after(45, repeat)
+
+            def press(_e):
+                stop()
+                count[0] = 0
+                bump(delta)
+                job[0] = btn.after(400, repeat)
+
+            btn.bind("<ButtonPress-1>", press, add="+")
+            btn.bind("<ButtonRelease-1>", stop, add="+")
+            btn.bind("<Leave>", stop, add="+")
+            return btn
+
+        hold_button("-", -0.001).pack(side="left")
+        slider = ctk.CTkSlider(holder, from_=lo, to=hi, width=120,
+                               number_of_steps=round((hi - lo) / 0.001), command=on_slide)
+        slider.pack(side="left", padx=6)
+        hold_button("+", 0.001).pack(side="left", padx=(0, 6))
+        ctk.CTkEntry(holder, textvariable=var, width=64).pack(side="left")
+        start = number()
+        slider.set(min(max(start, lo), hi) if start is not None else lo)
+        var.trace_add("write", on_text)
+        self.vars[name] = var
 
     def _option(self, name: str, label: str, values, value, width: int = 160) -> None:
         self._row += 1
@@ -640,6 +764,50 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
         ctk.CTkButton(holder, text="Pick", width=46, command=pick).pack(side="left")
         self.vars[name] = var
 
+    # ----- Estimated performance (same maths as the game's tune screen) -----
+    def _performance_panel(self, id: int, gear_count: int) -> None:
+        self._perf_info = utils.io.get_car_tuning(id)
+        self._perf_gear_count = gear_count
+        self._row += 1
+        self._perf_var = ctk.StringVar(value="")
+        ctk.CTkLabel(self, textvariable=self._perf_var, justify="left", anchor="w",
+                     font=ctk.CTkFont(family="Consolas", size=12)).grid(
+            row=self._row, column=0, columnspan=2, padx=10, pady=(6, 2), sticky="w")
+        for name in [f"gear{i}" for i in range(1, gear_count + 1)] + ["final"]:
+            self.vars[name].trace_add("write", lambda *_: self._update_performance())
+        self._update_performance()
+
+    def _update_performance(self) -> None:
+        try:
+            self._perf_var.set(self._performance_text())
+        except Exception:
+            self._perf_var.set("Estimated performance: not available")
+
+    def _performance_text(self) -> str:
+        sm = utils.speed_metric
+        info = self._perf_info
+        head = "Estimated performance"
+        if info is None or not sm.has_car(info["code"]):
+            return head + "\n  Not available for this car."
+        if info["swapped"]:
+            return head + "\n  Not available: this car has an engine swap."
+        try:
+            ratios = [float(self.vars[f"gear{i}"].get().replace(",", "."))
+                      for i in range(1, self._perf_gear_count + 1)]
+            final = float(self.vars["final"].get().replace(",", "."))
+        except ValueError:
+            return head + "\n  (type valid numbers in the gear fields)"
+        r = sm.compute(info["code"], info["levels"], ratios, final)
+        if r is None:
+            return head + "\n  (gear ratios must be greater than zero)"
+        speeds = "  ".join(f"{i}:{int(v)}" for i, v in enumerate(r["gear_speeds"], start=1))
+        t150 = f"{r['time_0_150']:.1f} s" if r["time_0_150"] else "never"
+        return (f"{head}\n  Speed Metric: {r['speed_metric']:.2f}\n"
+                f"  Top speed: {int(r['top_speed'])} km/h\n"
+                f"  Weight: {int(r['mass'])} kg   0-150: {t150}\n"
+                f"  km/h per gear: {speeds}\n"
+                "  (estimate, may differ slightly)")
+
     # ----- Load / collect -----
     def load(self) -> None:
         id = self.vehicle_list.get_last_selected_id()
@@ -652,6 +820,7 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
         self.loaded_id = id
         self._row = -1
         cs = utils.car_setup
+        self.sync_selector()
 
         self._section("Gearing")
         gears = setup["gears"]
@@ -659,9 +828,10 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
         ctk.CTkLabel(self, text=f"Number of gears: {gears['count']} (cannot be changed)").grid(
             row=self._row, column=0, columnspan=2, padx=10, pady=3, sticky="w")
         for i, ratio in enumerate(gears["ratios"], start=1):
-            self._entry(f"gear{i}", f"Gear {i}", ratio)
-        self._entry("final", "Final gear", gears["final"])
+            self._ratio_row(f"gear{i}", f"Gear {i}", ratio, 0.5, 9.999)
+        self._ratio_row("final", "Final gear", gears["final"], 2.0, 6.0)
         self._entry("reverse", "Reverse gear", gears["reverse"])
+        self._performance_panel(id, len(gears["ratios"]))
 
         self.setting_keys = []
         shown = None
@@ -671,7 +841,11 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
             if section != shown:
                 self._section(section)
                 shown = section
-            self._entry(f"set_{key}", label, setup["settings"][key])
+            if key in cs.LSD_TYPE_KEYS:
+                self._option(f"set_{key}", label, cs.LSD_TYPE_LABELS,
+                             cs.lsd_type_label(setup["settings"][key]), width=120)
+            else:
+                self._entry(f"set_{key}", label, setup["settings"][key])
             self.setting_keys.append(key)
 
         self._section("Tires")
@@ -724,7 +898,8 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
             paint[slot] = {"enabled": v[f"{slot}_enabled"], "color": v[f"{slot}_color"],
                            "metal": v[f"{slot}_metal"], "matte": v[f"{slot}_matte"]}
         return {
-            "settings": {key: v[f"set_{key}"] for key in self.setting_keys},
+            "settings": {key: (cs.lsd_type_value(v[f"set_{key}"]) if key in cs.LSD_TYPE_KEYS
+                               else v[f"set_{key}"]) for key in self.setting_keys},
             "gears": {"ratios": [v[f"gear{i}"] for i in range(1, count + 1)],
                       "final": v["final"], "reverse": v["reverse"]},
             "plate": {"area": v["plate_area"], **{k: v[f"plate_{k}"] for k, _ in cs.PLATE_NUMBERS}},
@@ -794,7 +969,9 @@ class App(ctk.CTk):
         utils.io.set_default_backup_dir()
 
         # Adjust rows and columns
-        self.grid_columnconfigure(2, weight=1)
+        self.grid_columnconfigure(1, weight=0)
+        self.grid_columnconfigure(2, weight=0)
+        self.grid_columnconfigure(3, weight=1)
 
         # create TabView
         self.tab_view = ctk.CTkTabview(self, command=self.on_tab_change, width=360)
@@ -803,8 +980,14 @@ class App(ctk.CTk):
         
         # Add player status section
         self.player_stats = status_section(self, width=200)
-        self.player_stats.grid(row=0, rowspan=4, column=2, padx=(0, 10),
+        self.player_stats.grid(row=0, rowspan=4, column=3, padx=(0, 10),
                                pady=(10, 10),sticky="nsew")
+
+        # Draggable divider between the middle column and the player stats
+        self.sash = ctk.CTkFrame(self, width=8, fg_color=("gray70", "gray30"), corner_radius=4,
+                                 cursor="sb_h_double_arrow")
+        self.sash.grid(row=0, rowspan=4, column=2, pady=(10, 10), sticky="ns")
+        self.sash.bind("<B1-Motion>", self.drag_sash)
         self.grid_rowconfigure(3, weight=1)
 
         # Control frame
@@ -831,6 +1014,12 @@ class App(ctk.CTk):
         # We set controllers & keybinds here
         self.set_controller()
         self.set_keybind()
+
+    def drag_sash(self, event) -> None:
+        # Width of the middle column = mouse x relative to its left edge
+        width = event.x_root - self.tab_view.winfo_rootx()
+        limit = self.winfo_width() - (self.tab_view.winfo_x() + 8 + 150)
+        self.tab_view.configure(width=int(max(300, min(width, limit))))
 
     def set_controller(self):
         # Tabs

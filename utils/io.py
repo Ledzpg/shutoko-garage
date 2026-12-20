@@ -667,6 +667,22 @@ def _find_car_struct(id: int) -> dict | None:
     return car["value"]["Struct"]["Struct"] if car else None
 
 
+def get_car_tuning(id: int) -> dict | None:
+    """Car code, installed tune levels and engine-swap flag of a garage car (for the performance estimate)."""
+    car = _find_car_struct(id)
+    if car is None or "CarNameId_0" not in car:
+        return None
+    levels = {}
+    for entry in car.get("TuneInfos_0", {}).get("Map", []):
+        kind = entry["key"]["Enum"].split("::")[-1]
+        levels[kind] = entry["value"]["Struct"]["Struct"]["EquipLevel_0"]["Enum"]
+    return {
+        "code": car["CarNameId_0"]["Name"],
+        "levels": levels,
+        "swapped": bool(car.get("IsReplacedEngine_0", {}).get("Bool", False)),
+    }
+
+
 def get_car_setup(id: int) -> dict | None:
     car = _find_car_struct(id)
     return car_setup.read_setup(car) if car else None
