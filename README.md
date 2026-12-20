@@ -31,8 +31,56 @@ This fork makes the editor work with the save format written by current Tokyo Xt
 - **Use uesave 0.6.2**: the app expects the JSON layout emitted by `uesave` 0.6.x. The 0.7.x releases use a different schema-based layout and are **not** compatible. Download `uesave_cli-x86_64-pc-windows-msvc.zip` from [trumank/uesave v0.6.2](https://github.com/trumank/uesave/releases/tag/v0.6.2) and put `uesave.exe` in `bin/` (this folder is git-ignored).
 
 - **Car picker**: the *Add Car* button opens a searchable list of all 150 known chassis codes, filterable by Original / Custom. Cars can be added to the garage or just unlocked in the dealership (`CanBoughtCarNameIds_0`). Each entry shows its kind, the owner code, and the rival IDs (`Rival_xxxx` / `Boss_xxxx` / `Wan_xxxx`) whose rows in the game's rival table reference that code (`utils/car_rivals.json`). The game data has no readable driver names, so you can optionally map codes to names in `utils/car_drivers.json`. `LISTA-DE-CARROS.txt` has the full list.
-- **Vehicle Setup tab**: select a car in *Vehicles List*, then edit its gear ratios, alignment, suspension, LSD, brake/ABS/TCS settings, tires, brake discs, paint (factory index or custom color) and license plate. Values are validated before anything is written (a bad value cancels Apply/Save); the logic lives in `utils/car_setup.py`. The game's own limits for each value are not checked.
+- **Vehicle Setup tab**: select a car in *Vehicles List*, then edit its gear ratios, alignment, suspension, LSD, brake/ABS/TCS settings, tires, brake discs, paint (factory index or custom color) and license plate. It also shows an estimated **Speed Metric**, per-gear top speeds and a gear-ratio optimizer (see below). Values are validated before anything is written (a bad value cancels Apply/Save); the logic lives in `utils/car_setup.py`. The game's own limits for each value are not checked.
 - **`Abrir TXR USE.bat`** (Windows): launches the editor with a Python that has `customtkinter` installed.
+
+## Vehicle Setup tab (fork) - feature list
+
+Open a car from the **Vehicle** selector at the top of the tab (or pick it in *Vehicles List*; the `<` / `>` buttons step through the garage). Nothing is written to the save until you press **Apply Changes** and then **Save**.
+
+### Editable settings
+- **Gear ratios** (each gear + final gear + reverse): slider, `-` / `+` buttons (hold to repeat; the longer you hold, the faster it steps) and a number box, all kept in sync. Step is 0.001, like the game.
+- **Alignment, suspension, LSD, brakes / ABS / TCS, tires, brake discs**, paint (factory index or custom color) and license plate.
+- **LSD type** selector (1 way / 1.5 way / 2 way) next to the LSD values.
+- Values are validated before anything is written; a bad value cancels Apply/Save.
+
+### Gear-ratio sliders: recommended range
+- The light-green band on each slider is the game's own recommended range: the car's stock ratio +/- 1.0, clamped to the game's slider limits (gears 0.5 - 9.999, final gear 2.0 - 6.0).
+- The handle turns **orange** when a ratio is outside that band. The numbers can still be typed outside it, but the panel shows a warning.
+- Next to every gear row the **top speed in that gear** (km/h) is shown, like the game's tune screen; the fastest gear is highlighted. A warning appears when a gear is higher than the previous one.
+
+### Estimated performance (Speed Metric)
+The panel under the gearing shows what the game's tune screen shows, recalculated live while you move the sliders or change the installed parts:
+- **Speed Metric**, **top speed**, **weight** and **0-150 km/h** time.
+- **Rolling start 60-150 km/h** time, with and without the installed nitro, and how long that nitro lasts.
+- **Limit** line (when a maximum Speed Metric is set): how far you are over or under it.
+
+How it works: the editor ports the game's own vehicle simulation (engine torque curve from the car data, drivetrain, aerodynamic drag, rolling resistance, shift points at redline minus 200 rpm, tuned weight plus a 100 kg driver) to Python. Speed Metric is `top speed + 1000 / (0-150 km/h time)`. The part effects come from the game's tune-part tables (`utils/tune_parts.json`) and the per-car physics data (`utils/car_physics.json`, 164 cars), both extracted from the game files.
+It is an **estimate**: it was calibrated against in-game screenshots (e.g. Z33: 5 of 5 values exact, BNR34 within about 0.4), but may be off by a small amount, especially for cars with unusual setups.
+
+### Find best gear ratios (optimizer)
+The **Find best gear ratios** button searches for the best gearing for the *currently installed parts*. Press it again to cancel; the result is only written to the sliders, nothing is saved until you Apply + Save.
+
+| Option | What it does |
+|---|---|
+| **Stay in recommended range** | Keeps every ratio inside the green band (what the game's sliders recommend). Turn off to search the full slider range. |
+| **Balanced (even steps, good launch)** | Optimizes top speed **plus** a rolling-start acceleration bonus (with nitro, if installed) instead of the raw Speed Metric. It also requires: the 1st gear to top out inside the speed window you set; no gear step larger than about 1.5; steps that do not grow toward the higher gears; no "wasted" gear (each gear must reach at least 3% more speed than the previous one); and, after every upshift, the engine must land where it still makes most of its peak power and torque. Turn it off to maximize the pure Speed Metric (this usually gives a very short 1st gear, around 50 km/h, which tends to spin the wheels). |
+| **1st gear top speed (km/h)** | Window for the 1st gear in balanced mode (default 85 - 90). Different cars like different values; e.g. an AWD car launches well with a taller 1st gear (100 - 110). |
+| **Rolling start speed (km/h)** | Speed at which the rolling-start acceleration is measured (default 60). |
+| **Max Speed Metric** | Optional hard cap for challenges that require "Speed Metric <= N". Leave empty for no limit. The optimizer finds the best setup *below* the cap (balanced mode: best speed + launch under the cap; free mode: as close to the cap as possible). If the cap cannot be met with gear ratios alone it says so and shows the closest result. |
+
+Under the hood it is a pattern search over all ratios with several starting points and a few thousand simulator evaluations, running in a background thread so the window stays responsive.
+
+### What is and is not modeled
+- Modeled: engine torque/power curve and redline, gearing, final drive, tire radius, mass (parts + driver), drag and rolling resistance, shift time, nitro (installed level: torque multiplier 1.5x, capacity 15 000 / 30 000 / 45 000 units, consumption 1 000 units per second).
+- **Not** modeled: tire grip / wheelspin (that is why the balanced mode restricts the 1st gear speed instead), turbo lag, slipstream, road slope and skill-tree perks (for example perks that change nitro consumption or torque).
+- The rolling-start speed of 60 km/h is an assumption (the game positions cars at around that speed before the countdown); change it in the field if you know better.
+- The nitro values were read from the game's blueprint data; they are the base values, not verified against real races.
+
+### Developer notes
+- `utils/speed_metric.py`: simulator, `compute()` (Speed Metric etc.), `optimize()`, recommended-range helpers.
+- `utils/car_physics.json`, `utils/tune_parts.json`: data extracted from the game files (per-car engine/drivetrain data; per-level part weight and effects).
+- `utils/io.py` `get_car_tuning()`: reads the installed part levels of a garage car; `utils/car_setup.py`: reads/validates/writes the per-car settings.
 
 Known limitation (also in upstream): the "Unlock vinyls/emblems/auras" patch raises `KeyError: 'UnlockAuras_0'` on saves that don't contain that key yet.
 

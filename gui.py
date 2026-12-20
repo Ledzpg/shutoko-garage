@@ -560,6 +560,71 @@ class vehicle_upgrade_tab(ctk.CTkFrame):
         utils.utils.ToolTip(self.levels[15], "Your vehicle mileages.\n"
                                             "Should write the decimal using period/dot (.)")
         
+def _widget_bg(widget) -> str:
+    """Background colour a transparent widget is drawn on (for plain canvases)."""
+    node = widget
+    while node is not None:
+        try:
+            color = node.cget("fg_color")
+        except Exception:
+            color = None
+        if color not in (None, "transparent"):
+            if isinstance(color, (tuple, list)):
+                return color[0] if ctk.get_appearance_mode() == "Light" else color[1]
+            return color
+        node = getattr(node, "master", None)
+    return "#dbdbdb"
+
+
+class RangeSlider(ctk.CTkCanvas):
+    """Slider that marks a recommended band, like the gear ratio sliders of the game.
+
+    The band is only a visual hint (as in the game): the handle turns orange outside of it.
+    """
+    PAD = 9
+
+    def __init__(self, master, lo: float, hi: float, band=None, width: int = 110, command=None):
+        super().__init__(master, width=width, height=24, bg=_widget_bg(master),
+                         highlightthickness=0, bd=0)
+        self.lo, self.hi, self.band, self.command = lo, hi, band, command
+        self.value = lo
+        accent = ctk.ThemeManager.theme["CTkButton"]["fg_color"]
+        self.accent = accent[0] if ctk.get_appearance_mode() == "Light" else accent[1]
+        self.bind("<Button-1>", self._drag)
+        self.bind("<B1-Motion>", self._drag)
+        self.bind("<Configure>", lambda _e: self._draw())
+        self._draw()
+
+    def _x(self, v: float) -> float:
+        w = max(self.winfo_width(), int(self.cget("width")))
+        return self.PAD + (v - self.lo) / (self.hi - self.lo) * (w - 2 * self.PAD)
+
+    def set(self, v: float) -> None:
+        self.value = min(max(v, self.lo), self.hi)
+        self._draw()
+
+    def _drag(self, event) -> None:
+        w = max(self.winfo_width(), int(self.cget("width")))
+        frac = (event.x - self.PAD) / max(w - 2 * self.PAD, 1)
+        v = round(self.lo + min(max(frac, 0.0), 1.0) * (self.hi - self.lo), 3)
+        self.value = v
+        self._draw()
+        if self.command:
+            self.command(v)
+
+    def _draw(self) -> None:
+        self.delete("all")
+        w = max(self.winfo_width(), int(self.cget("width")))
+        self.create_line(self.PAD, 12, w - self.PAD, 12, width=4, fill="#9a9a9a", capstyle="round")
+        outside = False
+        if self.band:
+            b0, b1 = self._x(self.band[0]), self._x(self.band[1])
+            self.create_rectangle(b0, 8, b1, 16, fill="#8fdcb9", outline="")
+            outside = not (self.band[0] - 1e-9 <= self.value <= self.band[1] + 1e-9)
+        x = self._x(self.value)
+        self.create_oval(x - 7, 5, x + 7, 19, fill="#e0a030" if outside else self.accent, outline="")
+
+
 class vehicle_setup_tab(ctk.CTkScrollableFrame):
     """Per-car setup: plate, paint, suspension, gearing, tires and brakes."""
 
@@ -627,6 +692,9 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
         self._select_car_index(idx % len(ids))
 
     def clean_widget(self) -> None:
+        if getattr(self, "_opt_job", None):
+            self._opt_job["cancel"] = True
+            self._opt_job = None
         for widget in self.winfo_children():
             widget.destroy()
         self.vars = {}
@@ -645,17 +713,20 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
 
     def _entry(self, name: str, label: str, value, width: int = 120) -> ctk.StringVar:
         self._row += 1
-        ctk.CTkLabel(self, text=label).grid(row=self._row, column=0, padx=10, pady=3, sticky="w")
+        ctk.CTkLabel(self, text=label, wraplength=150, justify="left").grid(
+            row=self._row, column=0, padx=10, pady=3, sticky="w")
         var = ctk.StringVar(value=str(value))
         ctk.CTkEntry(self, textvariable=var, width=width).grid(
             row=self._row, column=1, padx=10, pady=3, sticky="e")
         self.vars[name] = var
         return var
 
-    def _ratio_row(self, name: str, label: str, value, lo: float, hi: float) -> None:
+    def _ratio_row(self, name: str, label: str, value, lo: float, hi: float,
+                   band=None, speed: bool = False) -> None:
         """Gear ratio with -/+ buttons and a slider, like the game's tune screen (step 0.001)."""
         self._row += 1
-        ctk.CTkLabel(self, text=label).grid(row=self._row, column=0, padx=10, pady=3, sticky="w")
+        ctk.CTkLabel(self, text=label, wraplength=150, justify="left").grid(
+            row=self._row, column=0, padx=10, pady=3, sticky="w")
         holder = ctk.CTkFrame(self, fg_color="transparent")
         holder.grid(row=self._row, column=1, padx=10, pady=3, sticky="e")
         var = ctk.StringVar(value=str(value))
@@ -683,7 +754,7 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
             var.set(f"{round(min(max(v + delta, lo), hi), 3):.3f}")
 
         def hold_button(text, delta):
-            btn = ctk.CTkButton(holder, text=text, width=26, height=26, command=None)
+            btn = ctk.CTkButton(holder, text=text, width=22, height=24, command=None)
             job = [None]
 
             def stop(_e=None):
@@ -711,11 +782,17 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
             return btn
 
         hold_button("-", -0.001).pack(side="left")
-        slider = ctk.CTkSlider(holder, from_=lo, to=hi, width=120,
-                               number_of_steps=round((hi - lo) / 0.001), command=on_slide)
-        slider.pack(side="left", padx=6)
-        hold_button("+", 0.001).pack(side="left", padx=(0, 6))
-        ctk.CTkEntry(holder, textvariable=var, width=64).pack(side="left")
+        slider = RangeSlider(holder, lo, hi, band=band, width=84, command=on_slide)
+        slider.pack(side="left", padx=4)
+        hold_button("+", 0.001).pack(side="left", padx=(0, 4))
+        ctk.CTkEntry(holder, textvariable=var, width=54).pack(side="left")
+        if speed:
+            speed_var = ctk.StringVar(value="")
+            label_w = ctk.CTkLabel(holder, textvariable=speed_var, width=62, anchor="e")
+            label_w.pack(side="left", padx=(4, 0))
+            self._speed_vars[name] = (speed_var, label_w)
+        else:
+            ctk.CTkLabel(holder, text="", width=62).pack(side="left", padx=(4, 0))   # keep rows aligned
         start = number()
         slider.set(min(max(start, lo), hi) if start is not None else lo)
         var.trace_add("write", on_text)
@@ -723,7 +800,8 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
 
     def _option(self, name: str, label: str, values, value, width: int = 160) -> None:
         self._row += 1
-        ctk.CTkLabel(self, text=label).grid(row=self._row, column=0, padx=10, pady=3, sticky="w")
+        ctk.CTkLabel(self, text=label, wraplength=150, justify="left").grid(
+            row=self._row, column=0, padx=10, pady=3, sticky="w")
         var = ctk.StringVar(value=str(value))
         ctk.CTkComboBox(self, values=list(values), variable=var, width=width,
                         state="readonly").grid(row=self._row, column=1, padx=10, pady=3, sticky="e")
@@ -738,7 +816,8 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
 
     def _color(self, name: str, label: str, value: str) -> None:
         self._row += 1
-        ctk.CTkLabel(self, text=label).grid(row=self._row, column=0, padx=10, pady=3, sticky="w")
+        ctk.CTkLabel(self, text=label, wraplength=150, justify="left").grid(
+            row=self._row, column=0, padx=10, pady=3, sticky="w")
         holder = ctk.CTkFrame(self, fg_color="transparent")
         holder.grid(row=self._row, column=1, padx=10, pady=3, sticky="e")
         var = ctk.StringVar(value=value)
@@ -765,17 +844,146 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
         self.vars[name] = var
 
     # ----- Estimated performance (same maths as the game's tune screen) -----
-    def _performance_panel(self, id: int, gear_count: int) -> None:
-        self._perf_info = utils.io.get_car_tuning(id)
+    def _performance_panel(self, gear_count: int) -> None:
         self._perf_gear_count = gear_count
         self._row += 1
         self._perf_var = ctk.StringVar(value="")
-        ctk.CTkLabel(self, textvariable=self._perf_var, justify="left", anchor="w",
+        ctk.CTkLabel(self, textvariable=self._perf_var, justify="left", anchor="w", wraplength=400,
                      font=ctk.CTkFont(family="Consolas", size=12)).grid(
             row=self._row, column=0, columnspan=2, padx=10, pady=(6, 2), sticky="w")
+        self._row += 1
+        bar = ctk.CTkFrame(self, fg_color="transparent")
+        bar.grid(row=self._row, column=0, columnspan=2, padx=10, pady=(2, 2), sticky="w")
+        self.opt_button = ctk.CTkButton(bar, text="Find best gear ratios", width=150,
+                                        command=self._optimize_clicked)
+        self.opt_button.pack(side="top", anchor="w")
+        self.opt_ideal = ctk.BooleanVar(value=True)
+        ctk.CTkSwitch(bar, text="Stay in recommended range", variable=self.opt_ideal).pack(
+            side="top", anchor="w", pady=(6, 0))
+        self.opt_balanced = ctk.BooleanVar(value=True)
+        ctk.CTkSwitch(bar, text="Balanced (even steps, good launch)", variable=self.opt_balanced).pack(
+            side="top", anchor="w", pady=(6, 0))
+        launch = ctk.CTkFrame(bar, fg_color="transparent")
+        launch.pack(side="top", anchor="w", pady=(6, 0))
+        ctk.CTkLabel(launch, text="1st gear top speed (km/h):").pack(side="left")
+        self.opt_lo = ctk.StringVar(value="85")
+        self.opt_hi = ctk.StringVar(value="90")
+        ctk.CTkEntry(launch, textvariable=self.opt_lo, width=46).pack(side="left", padx=(6, 2))
+        ctk.CTkLabel(launch, text="to").pack(side="left")
+        ctk.CTkEntry(launch, textvariable=self.opt_hi, width=46).pack(side="left", padx=(2, 0))
+        cap = ctk.CTkFrame(bar, fg_color="transparent")
+        cap.pack(side="top", anchor="w", pady=(6, 0))
+        ctk.CTkLabel(cap, text="Max Speed Metric (empty = no limit):").pack(side="left")
+        self.opt_cap = ctk.StringVar(value="")
+        ctk.CTkEntry(cap, textvariable=self.opt_cap, width=64).pack(side="left", padx=(6, 0))
+        self.opt_cap.trace_add("write", lambda *_: self._update_performance())
+        roll = ctk.CTkFrame(bar, fg_color="transparent")
+        roll.pack(side="top", anchor="w", pady=(6, 0))
+        ctk.CTkLabel(roll, text="Rolling start speed (km/h):").pack(side="left")
+        self.opt_start = ctk.StringVar(value="60")
+        ctk.CTkEntry(roll, textvariable=self.opt_start, width=46).pack(side="left", padx=(6, 0))
+        self._row += 1
+        self.opt_status = ctk.StringVar(value="")
+        ctk.CTkLabel(self, textvariable=self.opt_status, justify="left", anchor="w",
+                     text_color="gray", wraplength=400).grid(row=self._row, column=0, columnspan=2,
+                                             padx=10, pady=(0, 4), sticky="w")
+        self._opt_job = None
         for name in [f"gear{i}" for i in range(1, gear_count + 1)] + ["final"]:
             self.vars[name].trace_add("write", lambda *_: self._update_performance())
         self._update_performance()
+
+    def _metric_cap(self):
+        """Speed Metric limit typed by the user: a number, None when empty, False when invalid."""
+        text = self.opt_cap.get().strip().replace(",", ".")
+        if not text:
+            return None
+        try:
+            value = float(text)
+            return value if value > 0 else False
+        except ValueError:
+            return False
+
+    def _current_ratios(self):
+        ratios = [float(self.vars[f"gear{i}"].get().replace(",", "."))
+                  for i in range(1, self._perf_gear_count + 1)]
+        return ratios, float(self.vars["final"].get().replace(",", "."))
+
+    def _optimize_clicked(self) -> None:
+        import threading
+        sm = utils.speed_metric
+        info = self._perf_info
+        if self._opt_job is not None:
+            self._opt_job["cancel"] = True      # second click cancels
+            return
+        if info is None or info["swapped"] or not sm.has_car(info["code"]):
+            self.opt_status.set("Not available for this car.")
+            return
+        try:
+            ratios, final = self._current_ratios()
+        except ValueError:
+            self.opt_status.set("Type valid numbers in the gear fields first.")
+            return
+        try:
+            lo_v, hi_v = float(self.opt_lo.get().replace(",", ".")), float(self.opt_hi.get().replace(",", "."))
+            start_v = float(self.opt_start.get().replace(",", "."))
+            if not 0 < lo_v <= hi_v or not 0 <= start_v < 150:
+                raise ValueError
+        except ValueError:
+            self.opt_status.set("Check the 1st gear speeds (lowest first) and the rolling start speed (below 150).")
+            return
+        cap = self._metric_cap()
+        if cap is False:
+            self.opt_status.set("Max Speed Metric: type a number, or leave it empty for no limit.")
+            return
+        before = sm.compute(info["code"], info["levels"], ratios, final)
+        job = {"cancel": False, "result": None, "id": self.loaded_id,
+               "before": before["speed_metric"] if before else None}
+        self._opt_job = job
+        self.opt_button.configure(text="Cancel")
+        self.opt_status.set("Searching... (a few seconds)")
+        within = self.opt_ideal.get()
+        balanced = self.opt_balanced.get()
+
+        def work():
+            try:
+                job["result"] = sm.optimize(info["code"], info["levels"], ratios, final,
+                                            within_ideal=within, cancel=lambda: job["cancel"],
+                                            balanced=balanced, first_gear_kmh=(lo_v, hi_v),
+                                            start_kmh=start_v, max_metric=cap)
+            except Exception as err:
+                job["result"] = err
+
+        threading.Thread(target=work, daemon=True).start()
+        self.after(200, self._poll_optimize)
+
+    def _poll_optimize(self) -> None:
+        job = self._opt_job
+        if job is None:
+            return
+        if job["result"] is None:
+            self.after(200, self._poll_optimize)
+            return
+        self._opt_job = None
+        result = job["result"]
+        if job["id"] != self.loaded_id or not self.winfo_exists():
+            return                                  # another car was opened meanwhile
+        self.opt_button.configure(text="Find best gear ratios")
+        if isinstance(result, Exception) or result is None:
+            self.opt_status.set("Could not find gears that fit these rules. Try a wider 1st gear "
+                                "speed range or turn off 'Stay in recommended range'.")
+            return
+        for i, g in enumerate(result["gears"], start=1):
+            self.vars[f"gear{i}"].set(f"{g:.3f}")
+        self.vars["final"].set(f"{result['final']:.3f}")
+        after = result["result"]["speed_metric"]
+        note = " (stopped early)" if job["cancel"] else ""
+        if not result.get("within_limit", True):
+            note += (" Could not get under the Speed Metric limit with gear ratios alone "
+                     "(closest found).")
+        if result.get("relaxed"):
+            note += " The recommended range could not give that 1st gear, so the full slider range was used."
+        self.opt_status.set(f"Speed Metric {job['before']:.2f} -> {after:.2f}{note}. "
+                            "Not saved until you press Apply Changes.")
 
     def _update_performance(self) -> None:
         try:
@@ -783,30 +991,63 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
         except Exception:
             self._perf_var.set("Estimated performance: not available")
 
+    def _set_speeds(self, values) -> None:
+        """Show each gear's top speed next to its row; the fastest one is highlighted (as in the game)."""
+        best = max(values) if values else None
+        accent = ctk.ThemeManager.theme["CTkButton"]["fg_color"]
+        normal = ctk.ThemeManager.theme["CTkLabel"]["text_color"]
+        for i in range(1, self._perf_gear_count + 1):
+            entry = self._speed_vars.get(f"gear{i}")
+            if entry is None:
+                continue
+            var, label = entry
+            if values is None:
+                var.set("")
+                continue
+            var.set(f"{int(values[i - 1])} km/h")
+            label.configure(text_color=accent if values[i - 1] == best else normal)
+
     def _performance_text(self) -> str:
         sm = utils.speed_metric
         info = self._perf_info
         head = "Estimated performance"
+        self._set_speeds(None)
         if info is None or not sm.has_car(info["code"]):
             return head + "\n  Not available for this car."
         if info["swapped"]:
             return head + "\n  Not available: this car has an engine swap."
         try:
-            ratios = [float(self.vars[f"gear{i}"].get().replace(",", "."))
-                      for i in range(1, self._perf_gear_count + 1)]
-            final = float(self.vars["final"].get().replace(",", "."))
+            ratios, final = self._current_ratios()
         except ValueError:
             return head + "\n  (type valid numbers in the gear fields)"
         r = sm.compute(info["code"], info["levels"], ratios, final)
         if r is None:
             return head + "\n  (gear ratios must be greater than zero)"
-        speeds = "  ".join(f"{i}:{int(v)}" for i, v in enumerate(r["gear_speeds"], start=1))
+        self._set_speeds(r["gear_speeds"])
         t150 = f"{r['time_0_150']:.1f} s" if r["time_0_150"] else "never"
-        return (f"{head}\n  Speed Metric: {r['speed_metric']:.2f}\n"
+        text = (f"{head}\n  Speed Metric: {r['speed_metric']:.2f}\n"
                 f"  Top speed: {int(r['top_speed'])} km/h\n"
-                f"  Weight: {int(r['mass'])} kg   0-150: {t150}\n"
-                f"  km/h per gear: {speeds}\n"
-                "  (estimate, may differ slightly)")
+                f"  Weight: {int(r['mass'])} kg   0-150: {t150}")
+        if r["rolling_time"]:
+            roll = f"  Rolling start 60-150: {r['rolling_time']:.1f} s"
+            if r["rolling_time_nitro"]:
+                roll += f"  (nitro: {r['rolling_time_nitro']:.1f} s, lasts {r['nitro_seconds']:.0f} s)"
+            text += "\n" + roll
+        cap = self._metric_cap()
+        if cap:
+            gap = r["speed_metric"] - cap
+            text += (f"\n  Limit {cap:g}: over by {gap:.2f}" if gap > 0
+                     else f"\n  Limit {cap:g}: OK ({-gap:.2f} below)")
+        for i in range(len(ratios) - 1):
+            if ratios[i] < ratios[i + 1]:
+                text += f"\n  Warning: gear {i + 2} is higher than gear {i + 1}"
+                break
+        if self.ideal:
+            bands = list(self.ideal[0]) + [self.ideal[1]]
+            values = ratios + [final]
+            if any(not (lo - 1e-9 <= v <= hi + 1e-9) for v, (lo, hi) in zip(values, bands)):
+                text += "\n  Some ratios are outside the game's recommended range (orange)"
+        return text + "\n  (estimate, may differ slightly)"
 
     # ----- Load / collect -----
     def load(self) -> None:
@@ -827,11 +1068,19 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
         self._row += 1
         ctk.CTkLabel(self, text=f"Number of gears: {gears['count']} (cannot be changed)").grid(
             row=self._row, column=0, columnspan=2, padx=10, pady=3, sticky="w")
+        sm = utils.speed_metric
+        self._perf_info = utils.io.get_car_tuning(id)
+        known = self._perf_info is not None and sm.has_car(self._perf_info["code"])
+        ideal = sm.ideal_ranges(self._perf_info["code"]) if known else None
+        self._speed_vars = {}
+        self.ideal = ideal
         for i, ratio in enumerate(gears["ratios"], start=1):
-            self._ratio_row(f"gear{i}", f"Gear {i}", ratio, 0.5, 9.999)
-        self._ratio_row("final", "Final gear", gears["final"], 2.0, 6.0)
+            band = ideal[0][i - 1] if ideal and i <= len(ideal[0]) else None
+            self._ratio_row(f"gear{i}", f"Gear {i}", ratio, *sm.GEAR_LIMITS, band=band, speed=True)
+        self._ratio_row("final", "Final gear", gears["final"], *sm.FINAL_LIMITS,
+                        band=ideal[1] if ideal else None)
         self._entry("reverse", "Reverse gear", gears["reverse"])
-        self._performance_panel(id, len(gears["ratios"]))
+        self._performance_panel(len(gears["ratios"]))
 
         self.setting_keys = []
         shown = None
@@ -961,7 +1210,7 @@ class App(ctk.CTk):
         # Set window attributes
         self.title("Tokyo Xtreme Racer - Save Editor")
         self.iconbitmap('./app.ico')
-        self.geometry(f"{860}x{720}")
+        self.geometry(f"{1030}x{760}")
 
         # Bootstrap things
         utils.io.check_tmp_exist()
@@ -974,7 +1223,7 @@ class App(ctk.CTk):
         self.grid_columnconfigure(3, weight=1)
 
         # create TabView
-        self.tab_view = ctk.CTkTabview(self, command=self.on_tab_change, width=360)
+        self.tab_view = ctk.CTkTabview(self, command=self.on_tab_change, width=500)
         self.tab_view.grid(row=0, rowspan=4, column=1, padx=10,
                            pady=(5,10), sticky="nsew")
         

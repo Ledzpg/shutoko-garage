@@ -96,7 +96,8 @@ def _torque_map(level: dict) -> list:
 
 
 def _sim_gear(max_rpm, redline, torque_kgm, tmap, gear, final, weight, radius, cd, area,
-              min_acc, dt, rpm0, v0, t0, check_speeds, shift_up_rpm, rrc, results):
+              min_acc, dt, rpm0, v0, t0, check_speeds, shift_up_rpm, rrc, results,
+              boost_mult=1.0, boost_until=0.0):
     """Accelerate in one gear. Returns (speed m/s, end rpm, time)."""
     ratio = gear * final
     inv_r = 1.0 / radius
@@ -106,6 +107,8 @@ def _sim_gear(max_rpm, redline, torque_kgm, tmap, gear, final, weight, radius, c
     v, t, rpm = v0, t0, rpm0
     while True:
         torque = _interp(tmap, rpm * inv_max) * torque_kgm * 9.8
+        if t < boost_until:
+            torque *= boost_mult            # nitro on
         drive = inv_r * ratio * torque
         if v >= 1.0:
             vm = v - 1.0
@@ -128,17 +131,24 @@ def _sim_gear(max_rpm, redline, torque_kgm, tmap, gear, final, weight, radius, c
             return v, min(rpm, redline), t
 
 
-def _run_gears(p: dict, gears: list, final: float, shift_up: list, check_speeds: list):
-    """Drive through all gears from a standstill. Returns (end rpms, top speeds m/s, {speed: time})."""
+def _run_gears(p: dict, gears: list, final: float, shift_up: list, check_speeds: list,
+               start: int = 0, v_start: float = 0.0, boost_mult: float = 1.0, boost_until: float = 0.0):
+    """Drive through the gears (from a standstill, or from ``v_start`` m/s in gear ``start``).
+    Returns (end rpms, top speeds m/s, {speed: time})."""
     results: dict = {}
     n = len(gears)
     out_rpms, tops = [], []
-    rpm, v, t = IDLE_FLOOR, 0.0, 0.0
-    for i, gear in enumerate(gears):
+    v, t = v_start, 0.0
+    rpm = IDLE_FLOOR
+    if v_start > 0.0:
+        rpm = max(v_start / p["radius"] * gears[start] * final * RAD_TO_RPM, IDLE_FLOOR)
+    for i in range(start, n):
+        gear = gears[i]
         su = shift_up[i] if (i != n - 1 and len(shift_up) >= i + 1) else 0.0
         v, out_rpm, t = _sim_gear(p["max_rpm"], p["redline"], p["torque_kgm"], p["tmap"], gear, final,
                                   p["weight"], p["radius"], p["cd"], p["area"], 0.01, 0.016667,
-                                  rpm, v, t, check_speeds, su, p["rrc"], results)
+                                  rpm, v, t, check_speeds, su, p["rrc"], results,
+                                  boost_mult, boost_until)
         if i != n - 1:
             t += p["gear_change_time"]
             rpm = max(gears[i + 1] / gear * out_rpm, IDLE_FLOOR)
@@ -283,6 +293,268 @@ def default_gears(code: str) -> tuple[list[float], float] | None:
     return [car.get(f"Gear{i}", 0.0) for i in range(1, car["GearNum"] + 1)], car["GearFinal"]
 
 
+# --- Nitro (read from the game's vehicle blueprint) ---------------------------------------
+NITRO_TORQUE_COEF = 1.5          # engine torque is multiplied by this while the nitro burns
+NITRO_CONSUMPTION = 1000.0       # capacity units used per second (tune capacity: 15000/30000/45000)
+ROLLING_START_KMH = 60.0         # the game lines the cars up at about 60 km/h before the countdown
+ROLLING_TARGET_KMH = 150.0
+
+
+def nitro_seconds(levels: dict) -> float:
+    """How long the installed nitro lasts (0 when none is installed)."""
+    row = _part(_data()[1], "Nitro", level_name(levels.get("Nitro")))
+    return row[1] / NITRO_CONSUMPTION if row[1] > 0 else 0.0
+
+
+def rolling_start_time(p: dict, gears: list, final: float, shift_up: list,
+                       start_kmh: float = ROLLING_START_KMH, target_kmh: float = ROLLING_TARGET_KMH,
+                       nitro_s: float = 0.0) -> float:
+    """Seconds to go from ``start_kmh`` to ``target_kmh`` (nitro on from the start, if any)."""
+    v0 = start_kmh / 3.6
+    speeds = _gear_speeds(p, gears, final)
+    # the car starts in the lowest gear that is not already near the redline at that speed
+    first = next((i for i, sp in enumerate(speeds) if sp >= start_kmh * 1.08), len(gears) - 1)
+    _, _, times = _run_gears(p, gears, final, shift_up, [target_kmh], first, v0,
+                             NITRO_TORQUE_COEF, nitro_s)
+    return times.get(target_kmh, 999.0)
+
+
+GEAR_LIMITS = (0.5, 9.999)      # slider range of the gears on the game's tune screen
+FINAL_LIMITS = (2.0, 6.0)       # slider range of the final gear
+IDEAL_MARGIN = 1.0              # the game marks "stock ratio +/- 1.0" as the recommended band
+
+
+def _shift_points(p: dict, gears: list, final: float) -> list:
+    redlines, _, _ = _run_gears(p, gears, final, [0.0], [150.0])
+    return [max(r - SHIFT_UP_MINUS_RPM, 1000.0) for r in redlines]
+
+
+def _metric(p: dict, gears: list, final: float) -> tuple[float, float, float]:
+    """(Speed Metric, top speed km/h, time 0-150 km/h) for already prepared parameters."""
+    # Run 1: how fast each gear goes up to the redline (gives the shift points)
+    redlines, tops, _ = _run_gears(p, gears, final, [0.0], [150.0])
+    shift_up = [max(r - SHIFT_UP_MINUS_RPM, 1000.0) for r in redlines]
+    # Run 2: with those shift points, time to reach 150 km/h
+    _, _, times = _run_gears(p, gears, final, shift_up, [150.0])
+    time_150 = times.get(150.0, 999.0)
+    top_speed = tops[-1] * 3.6
+    metric = int((top_speed + 1000.0 / max(time_150, 1.0)) * 100 + 1e-6) / 100.0
+    return metric, top_speed, time_150
+
+
+def ideal_ranges(code: str) -> tuple[list[tuple[float, float]], tuple[float, float]] | None:
+    """Recommended band of every gear and of the final gear (stock ratio +/- 1.0, like the game)."""
+    stock = default_gears(code)
+    if stock is None:
+        return None
+
+    def band(value, limits):
+        lo, hi = value - IDEAL_MARGIN, value + IDEAL_MARGIN
+        return (lo if lo >= limits[0] else limits[0], hi if hi <= limits[1] else limits[1])
+
+    gears, final = stock
+    return [band(g, GEAR_LIMITS) for g in gears], band(final, FINAL_LIMITS)
+
+
+def _gear_speeds(p: dict, gears: list, final: float) -> list[float]:
+    """Top speed of every gear in km/h, the way the tune screen shows it."""
+    out = []
+    for gear in gears:
+        v, _, _ = _sim_gear(p["max_rpm"], p["redline"], p["torque_kgm"], p["tmap"], gear, final,
+                            p["mass"], p["radius"], p["cd"], p["area"], 0.01, 0.1, 1000.0, 0.0, 0.0,
+                            [], 0.0, p["rrc"], {})
+        out.append(v * 3.6)
+    return out
+
+
+BALANCED_FIRST_GEAR_KMH = (85.0, 90.0)   # speed of 1st gear at the redline, as shown next to it
+BALANCED_POWER_FLOOR = 0.90              # after an upshift the engine should land where power >= 90% of its peak
+BALANCED_TORQUE_FLOOR = 0.65             # ... and torque >= 65% of its peak
+BALANCED_WEIGHT = 150.0                  # Speed Metric points lost per 100% of power/torque missing
+BALANCED_STEP_MAX = 1.50                 # biggest comfortable ratio jump between two gears
+BALANCED_STEP_WEIGHT = 100.0             # Speed Metric points lost per 1.00 of jump above that
+BALANCED_PROGRESSIVE_WEIGHT = 100.0      # steps should shrink towards the top gears (as in good gearboxes)
+MIN_GEAR_SPEED_GAIN = 1.03               # every gear must top out at least 3% faster than the one before
+
+
+def _first_gear_speed(p: dict, gear: float, final: float) -> float:
+    """1st gear speed in km/h the way the tune screen shows it."""
+    return _gear_speeds(p, [gear], final)[0]
+
+
+def optimize(code: str, levels: dict, gears: list[float], final: float,
+             within_ideal: bool = True, progress=None, cancel=None,
+             balanced: bool = False, first_gear_kmh=BALANCED_FIRST_GEAR_KMH,
+             start_kmh: float = ROLLING_START_KMH, max_metric: float | None = None) -> dict | None:
+    """Look for the gear ratios with the highest Speed Metric for the installed parts.
+
+    Gears always stay in descending order. With ``within_ideal`` they also stay inside the
+    game's recommended band; otherwise they only have to fit the slider ranges.
+    ``progress(fraction)`` is called now and then; ``cancel()`` returning True stops early.
+
+    ``balanced`` adds two rules: 1st gear must top out between ``first_gear_kmh`` (to launch
+    hard without wheelspin), and every upshift that drops the engine into a weak part of its
+    torque curve costs Speed Metric points, so the gear steps stay even.
+    """
+    p = _parameters(code, levels)
+    stock = default_gears(code)
+    if p is None or stock is None:
+        return None
+    n = len(gears)
+    ideal_gears, ideal_final = ideal_ranges(code)
+    g_bounds = (list(ideal_gears) + [GEAR_LIMITS] * n)[:n] if within_ideal else [GEAR_LIMITS] * n
+    f_bounds = ideal_final if within_ideal else FINAL_LIMITS
+    bounds = list(g_bounds) + [f_bounds]
+    cache: dict = {}
+    speed_cache: dict = {}
+    evaluations = [0]
+    lo_v, hi_v = first_gear_kmh
+    rpm_scan = range(1000, int(p["max_rpm"]), 50)
+    peak_power = max(_interp(p["tmap"], r / p["max_rpm"]) * r for r in rpm_scan)
+
+    def first_speed(g1, f):
+        key = (round(g1, 3), round(f, 3))
+        if key not in speed_cache:
+            speed_cache[key] = _first_gear_speed(p, key[0], key[1])
+        return speed_cache[key]
+
+    gear_speed_cache: dict = {}
+
+    def speeds(x):
+        key = tuple(round(v, 3) for v in x)
+        if key not in gear_speed_cache:
+            gear_speed_cache[key] = _gear_speeds(p, list(key[:n]), key[n])
+        return gear_speed_cache[key]
+
+    def valid(x):
+        if any(not (b[0] - 1e-9 <= v <= b[1] + 1e-9) for v, b in zip(x, bounds)):
+            return False
+        if not all(x[i] >= x[i + 1] for i in range(n - 1)):
+            return False
+        if balanced and not (lo_v <= first_speed(x[0], x[n]) <= hi_v):
+            return False
+        # No wasted gears: each one has to be clearly faster than the previous one
+        sp = speeds(x)
+        return all(sp[i + 1] >= sp[i] * MIN_GEAR_SPEED_GAIN for i in range(n - 1))
+
+    def penalty(x):
+        if not balanced:
+            return 0.0
+        total = 0.0
+        shift_rpm = p["redline"] - SHIFT_UP_MINUS_RPM
+        for i in range(n - 1):
+            landing = max(shift_rpm * x[i + 1] / x[i], IDLE_FLOOR)
+            tq = _interp(p["tmap"], landing / p["max_rpm"])
+            power = tq * landing / peak_power
+            total += max(0.0, BALANCED_POWER_FLOOR - power) + 0.5 * max(0.0, BALANCED_TORQUE_FLOOR - tq)
+        steps = [x[i] / x[i + 1] for i in range(n - 1)]
+        jumps = sum(max(0.0, st - BALANCED_STEP_MAX) for st in steps)
+        regress = sum(max(0.0, steps[i + 1] - steps[i] - 0.03) for i in range(len(steps) - 1))
+        return (BALANCED_WEIGHT * total + BALANCED_STEP_WEIGHT * jumps
+                + BALANCED_PROGRESSIVE_WEIGHT * regress)
+
+    nitro_s = nitro_seconds(levels)
+
+    def score(x):
+        key = tuple(round(v, 3) for v in x)
+        if key not in cache:
+            evaluations[0] += 1
+            gl, fin = list(key[:n]), key[n]
+            m, top, t = _metric(p, gl, fin)
+            value = m
+            if balanced:
+                roll = rolling_start_time(p, gl, fin, _shift_points(p, gl, fin), start_kmh, nitro_s=nitro_s)
+                value = int((top + 1000.0 / max(roll, 1.0)) * 100) / 100.0
+            if max_metric is not None and m > max_metric:
+                # Over the limit: a steep slope that pulls the search back under it
+                value -= 500.0 + 100.0 * (m - max_metric)
+            cache[key] = (value - penalty(key[:n]), top, t)
+        return cache[key][0]
+
+    def clip(x):
+        return [min(max(v, b[0]), b[1]) for v, b in zip(x, bounds)]
+
+    def descend(x, steps, budget):
+        best = score(x)
+        for step in steps:
+            improved = True
+            while improved and evaluations[0] < budget:
+                improved = False
+                for i in range(n if balanced else n + 1):
+                    if cancel and cancel():
+                        return x, best
+                    for sign in (1, -1):
+                        y = list(x)
+                        y[i] = round(y[i] + sign * step, 3)
+                        if valid(y):
+                            v = score(y)
+                            if v > best + 1e-9:
+                                x, best, improved = y, v, True
+                                break
+        return x, best
+
+    # Starting points: the stock and current gearing, each moved to several final gears
+    # (only gear x final matters for the physics, so the product is kept)
+    def fit_first_gear(x):
+        """Move 1st gear so that it tops out in the middle of the wanted window (bisection)."""
+        target = (lo_v + hi_v) / 2
+        lo_g, hi_g = bounds[0]
+        if first_speed(lo_g, x[n]) < target or first_speed(hi_g, x[n]) > target:
+            return None                         # not reachable with this final gear
+        for _ in range(40):
+            mid = (lo_g + hi_g) / 2
+            if first_speed(mid, x[n]) > target:
+                lo_g = mid
+            else:
+                hi_g = mid
+        return round((lo_g + hi_g) / 2, 3)
+
+    starts = []
+    bases = [(gears, final)] + ([stock] if len(stock[0]) == n else [])
+    for base_g, base_f in bases:
+        for f in [f_bounds[0] + (f_bounds[1] - f_bounds[0]) * k / 4 for k in range(5)] + [base_f]:
+            x = clip([g * base_f / f for g in base_g] + [f])
+            x = [round(v, 3) for v in x]
+            if balanced:
+                g1 = fit_first_gear(x)
+                if g1 is None:
+                    continue
+                ratio = g1 / x[0]
+                x = clip([g * ratio for g in x[:n]] + [x[n]])
+                x[0] = g1
+                x = [round(v, 3) for v in x]
+            # make the order descending without leaving the bounds
+            for i in range(n - 2, -1, -1):
+                x[i] = max(x[i], x[i + 1])
+            x = clip(x)
+            if valid(x):
+                starts.append(x)
+    if not starts:
+        if balanced and within_ideal:
+            # The recommended band cannot give a 1st gear in the wanted window: allow the full slider range
+            out = optimize(code, levels, gears, final, within_ideal=False, progress=progress,
+                           cancel=cancel, balanced=True, first_gear_kmh=first_gear_kmh,
+                           start_kmh=start_kmh, max_metric=max_metric)
+            if out is not None:
+                out["relaxed"] = True
+            return out
+        return None
+    ranked = sorted({tuple(x) for x in starts}, key=lambda x: -score(list(x)))[:3]
+    best_x, best_v = None, -1.0
+    for k, start in enumerate(ranked):
+        x, v = descend(list(start), (0.2, 0.05, 0.01, 0.002, 0.001), evaluations[0] + 900)
+        if v > best_v:
+            best_x, best_v = x, v
+        if progress:
+            progress((k + 1) / len(ranked))
+        if cancel and cancel():
+            break
+    result = compute(code, levels, best_x[:n], best_x[n])
+    within = max_metric is None or result["speed_metric"] <= max_metric
+    return {"gears": best_x[:n], "final": best_x[n], "result": result, "evaluations": evaluations[0],
+            "penalty": penalty(best_x[:n]), "relaxed": False, "within_limit": within}
+
+
 def compute(code: str, levels: dict, gears: list[float], final: float) -> dict | None:
     """Estimate the car's performance.
 
@@ -296,14 +568,11 @@ def compute(code: str, levels: dict, gears: list[float], final: float) -> dict |
     if p is None:
         return None
 
-    # Run 1: how fast each gear goes up to the redline (gives the shift points)
-    redlines, tops, _ = _run_gears(p, gears, final, [0.0], [150.0])
-    shift_up = [max(r - SHIFT_UP_MINUS_RPM, 1000.0) for r in redlines]
-    # Run 2: with those shift points, time to reach 150 km/h
-    _, _, times = _run_gears(p, gears, final, shift_up, [150.0])
-    time_150 = times.get(150.0, 999.0)
-    top_speed = tops[-1] * 3.6
-    metric = int((top_speed + 1000.0 / max(time_150, 1.0)) * 100 + 1e-6) / 100.0
+    metric, top_speed, time_150 = _metric(p, gears, final)
+    shift_up = _shift_points(p, gears, final)
+    nitro_s = nitro_seconds(levels)
+    roll = rolling_start_time(p, gears, final, shift_up)
+    roll_nitro = rolling_start_time(p, gears, final, shift_up, nitro_s=nitro_s) if nitro_s > 0 else None
 
     # The tune screen's per-gear speeds use a coarser simulation per gear
     per_gear = []
@@ -319,6 +588,9 @@ def compute(code: str, levels: dict, gears: list[float], final: float) -> dict |
         "top_speed": top_speed,
         "time_0_150": time_150 if time_150 < 999.0 else None,
         "mass": p["mass"],
+        "rolling_time": roll if roll < 999.0 else None,
+        "rolling_time_nitro": roll_nitro if roll_nitro is not None and roll_nitro < 999.0 else None,
+        "nitro_seconds": nitro_s,
         "gear_speeds": per_gear,
         "redline": p["redline"],
     }
