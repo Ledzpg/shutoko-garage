@@ -880,7 +880,7 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
         roll = ctk.CTkFrame(bar, fg_color="transparent")
         roll.pack(side="top", anchor="w", pady=(6, 0))
         ctk.CTkLabel(roll, text="Rolling start speed (km/h):").pack(side="left")
-        self.opt_start = ctk.StringVar(value="60")
+        self.opt_start = ctk.StringVar(value=str(int(utils.speed_metric.ROLLING_START_KMH)))
         ctk.CTkEntry(roll, textvariable=self.opt_start, width=46).pack(side="left", padx=(6, 0))
         self._row += 1
         self.opt_status = ctk.StringVar(value="")
@@ -1029,10 +1029,16 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
                 f"  Top speed: {int(r['top_speed'])} km/h\n"
                 f"  Weight: {int(r['mass'])} kg   0-150: {t150}")
         if r["rolling_time"]:
-            roll = f"  Rolling start 60-150: {r['rolling_time']:.1f} s"
+            roll = f"  Rolling start {int(sm.ROLLING_START_KMH)}-150: {r['rolling_time']:.1f} s"
             if r["rolling_time_nitro"]:
                 roll += f"  (nitro: {r['rolling_time_nitro']:.1f} s, lasts {r['nitro_seconds']:.0f} s)"
             text += "\n" + roll
+            info = r.get("start_info") or {}
+            if info:
+                text += (f"\n  Start: gear {info['gear']}, {info['rpm']:.0f} rpm"
+                         + (f", turbo at {info['boost_percent']:.0f}% boost" if r.get("has_turbo") else ""))
+            if r.get("has_turbo") and r.get("rolling_time_no_lag"):
+                text += f"\n  Turbo lag costs {r['rolling_time'] - r['rolling_time_no_lag']:.1f} s here"
         cap = self._metric_cap()
         if cap:
             gap = r["speed_metric"] - cap

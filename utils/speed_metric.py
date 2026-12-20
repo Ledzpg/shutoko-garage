@@ -95,9 +95,82 @@ def _torque_map(level: dict) -> list:
     return out
 
 
+# --- Turbo lag (decoded from the game's engine code) ---------------------------------------
+# The turbine speed follows  d(omega)/dt = (drive - omega * DRAG) / INERTIA  with
+# drive = rpm_scaled * (4 - wastegate_timer) * rise_coef / 8, and the boost pressure is
+# omega^2 * K, capped at the car's max boost. Engine torque scales with (1 + boost).
+TURBO_DRAG = 0.02
+TURBO_INERTIA = 0.02
+TURBO_K = 1.5e-10
+TURBO_RPM_SCALE = 7000.0
+TURBO_RPM_MIN = 1000.0
+TURBO_RISE_GAIN = 0.125
+TURBO_WG_MAX = 4.0
+
+
+def _turbo_state(p: dict):
+    """Fresh turbo state for a car (None when the car has no turbo)."""
+    if p.get("boost", 0.0) <= 0.0:
+        return None
+    return [0.0, 0.0, 0.0, p["boost"], p["rise"], p["max_rpm"]]
+
+
+def _turbo_step(s: list, rpm: float, dt: float, shifting: bool = False) -> float:
+    """Advance the turbo by dt at full throttle; returns the torque factor (1+boost)/(1+max boost)."""
+    max_boost = s[3]
+    target = 0.0 if shifting else max_boost
+    scaled = min(rpm / s[5], 1.0) * TURBO_RPM_SCALE
+    if scaled < TURBO_RPM_MIN:
+        scaled = TURBO_RPM_MIN
+    if target >= s[2]:
+        s[1] = max(s[1] - 2.0 * dt, 0.0)
+    else:
+        s[1] = min(s[1] + dt, TURBO_WG_MAX)
+    drive = scaled * (TURBO_WG_MAX - s[1]) * s[4] * TURBO_RISE_GAIN
+    omega = s[0] + (drive - s[0] * TURBO_DRAG) / TURBO_INERTIA * dt
+    if omega < 0.0:
+        omega = 0.0
+    s[0] = omega
+    raw = omega * omega * TURBO_K
+    s[2] = raw
+    pressure = raw if raw < target else target
+    return (1.0 + pressure) / (1.0 + max_boost)
+
+
+def _cruise_throttle(p: dict, ratio: float, v: float) -> float:
+    """Throttle (0-1) needed to hold speed ``v`` (m/s) in a gear with total ratio ``ratio``."""
+    vm = max(v - 1.0, 0.0)
+    drag = 0.645 * p["cd"] * p["area"] * vm * vm
+    roll = min(vm * p["weight"] * 9.8, p["weight"] * 0.0098 * p["rrc"]) if vm > 0.0 else 0.0
+    rpm = max(v / p["radius"] * ratio * RAD_TO_RPM, IDLE_FLOOR)
+    torque = _interp(p["tmap"], rpm / p["max_rpm"]) * p["torque_kgm"] * 9.8
+    available = torque / p["radius"] * ratio
+    return min(max((drag + roll) / available, 0.05), 1.0) if available > 0.0 else 1.0
+
+
+def _turbo_cruise_state(p: dict, ratio: float, v: float):
+    """Turbo state of a car that has been cruising at speed ``v`` (m/s) in a gear: the turbine has
+    settled at the speed that the cruise throttle and rpm give. Returns (state, info) or (None, info)."""
+    rpm = max(v / p["radius"] * ratio * RAD_TO_RPM, IDLE_FLOOR)
+    state = _turbo_state(p)
+    info = {"rpm": rpm, "throttle": None, "boost_percent": 0.0}
+    if state is None:
+        return None, info
+    thr = _cruise_throttle(p, ratio, v)
+    scaled = max(min(rpm / state[5], 1.0) * TURBO_RPM_SCALE, TURBO_RPM_MIN)
+    drive = scaled * thr * TURBO_WG_MAX * state[4] * TURBO_RISE_GAIN
+    omega = drive / TURBO_DRAG                       # where d(omega)/dt = 0
+    raw = omega * omega * TURBO_K
+    state[0], state[2] = omega, raw
+    pressure = min(raw * thr - (1.0 - thr) * 0.8, state[3])
+    info["throttle"] = thr
+    info["boost_percent"] = max(pressure, 0.0) / state[3] * 100.0
+    return state, info
+
+
 def _sim_gear(max_rpm, redline, torque_kgm, tmap, gear, final, weight, radius, cd, area,
               min_acc, dt, rpm0, v0, t0, check_speeds, shift_up_rpm, rrc, results,
-              boost_mult=1.0, boost_until=0.0):
+              boost_mult=1.0, boost_until=0.0, turbo=None):
     """Accelerate in one gear. Returns (speed m/s, end rpm, time)."""
     ratio = gear * final
     inv_r = 1.0 / radius
@@ -107,6 +180,8 @@ def _sim_gear(max_rpm, redline, torque_kgm, tmap, gear, final, weight, radius, c
     v, t, rpm = v0, t0, rpm0
     while True:
         torque = _interp(tmap, rpm * inv_max) * torque_kgm * 9.8
+        if turbo is not None:
+            torque *= _turbo_step(turbo, rpm, dt)
         if t < boost_until:
             torque *= boost_mult            # nitro on
         drive = inv_r * ratio * torque
@@ -132,7 +207,8 @@ def _sim_gear(max_rpm, redline, torque_kgm, tmap, gear, final, weight, radius, c
 
 
 def _run_gears(p: dict, gears: list, final: float, shift_up: list, check_speeds: list,
-               start: int = 0, v_start: float = 0.0, boost_mult: float = 1.0, boost_until: float = 0.0):
+               start: int = 0, v_start: float = 0.0, boost_mult: float = 1.0, boost_until: float = 0.0,
+               turbo=None):
     """Drive through the gears (from a standstill, or from ``v_start`` m/s in gear ``start``).
     Returns (end rpms, top speeds m/s, {speed: time})."""
     results: dict = {}
@@ -148,10 +224,13 @@ def _run_gears(p: dict, gears: list, final: float, shift_up: list, check_speeds:
         v, out_rpm, t = _sim_gear(p["max_rpm"], p["redline"], p["torque_kgm"], p["tmap"], gear, final,
                                   p["weight"], p["radius"], p["cd"], p["area"], 0.01, 0.016667,
                                   rpm, v, t, check_speeds, su, p["rrc"], results,
-                                  boost_mult, boost_until)
+                                  boost_mult, boost_until, turbo)
         if i != n - 1:
             t += p["gear_change_time"]
             rpm = max(gears[i + 1] / gear * out_rpm, IDLE_FLOOR)
+            if turbo is not None:            # boost target drops to zero while the gear changes
+                for _ in range(int(p["gear_change_time"] / 0.016667 + 0.5)):
+                    _turbo_step(turbo, rpm, 0.016667, True)
         out_rpms.append(out_rpm)
         tops.append(v)
     results.setdefault(v * 3.6, t)
@@ -263,6 +342,13 @@ def _parameters(code: str, levels: dict) -> dict | None:
     body, trans, clutch = P("Body"), P("Transmission"), P("Clutch")
     front_tire, rear_tire = P("FrontTire"), P("RearTire")
 
+    ex_rise = 1.0
+    if lv["ExhaustSystem"] != "Normal":
+        ex_rise = ex[8] * (ex[4] if int(ex[5]) <= pu_no <= int(ex[6]) else ex[7]) / ex[4]
+    it_rise = 1.0
+    if lv["IntakeSystem"] != "Normal":
+        it_rise = it[5] * (it[1] if it[2] <= pu_no <= it[3] else it[4]) / it[1]
+
     torque_nm = level["MaxTorque_kg_m"] * 9.8 * ex_coef * it_coef * pu_coef
     torque_kgm = torque_nm * trans[1] * body[0] * level["MaxTorqueCoef"] / 9.8
     clutch_force = clutch[1] * pu0["MaxTorque_kg_m"] * 9.8 * 4.0
@@ -282,6 +368,8 @@ def _parameters(code: str, levels: dict) -> dict | None:
         "area": (car["Height"] - car["GroundCearance"]) / 1000.0 * (car["Width"] / 1000.0),
         "rrc": (front_tire[9] + rear_tire[9]) * 0.5,
         "gear_change_time": gear_change,
+        "boost": boost,
+        "rise": ex_rise * it_rise,
     }
 
 
@@ -296,7 +384,7 @@ def default_gears(code: str) -> tuple[list[float], float] | None:
 # --- Nitro (read from the game's vehicle blueprint) ---------------------------------------
 NITRO_TORQUE_COEF = 1.5          # engine torque is multiplied by this while the nitro burns
 NITRO_CONSUMPTION = 1000.0       # capacity units used per second (tune capacity: 15000/30000/45000)
-ROLLING_START_KMH = 60.0         # the game lines the cars up at about 60 km/h before the countdown
+ROLLING_START_KMH = 59.0         # speed of the game's rolling start (confirmed by the player)
 ROLLING_TARGET_KMH = 150.0
 
 
@@ -306,17 +394,28 @@ def nitro_seconds(levels: dict) -> float:
     return row[1] / NITRO_CONSUMPTION if row[1] > 0 else 0.0
 
 
-def rolling_start_time(p: dict, gears: list, final: float, shift_up: list,
-                       start_kmh: float = ROLLING_START_KMH, target_kmh: float = ROLLING_TARGET_KMH,
-                       nitro_s: float = 0.0) -> float:
-    """Seconds to go from ``start_kmh`` to ``target_kmh`` (nitro on from the start, if any)."""
+def rolling_start(p: dict, gears: list, final: float, shift_up: list,
+                  start_kmh: float = ROLLING_START_KMH, target_kmh: float = ROLLING_TARGET_KMH,
+                  nitro_s: float = 0.0, lag: bool = True) -> tuple[float, dict]:
+    """Seconds to go from ``start_kmh`` to ``target_kmh`` (nitro on from the start, if any), plus
+    details of the start: gear, rpm, cruise throttle and the boost the turbo holds at that moment.
+    With ``lag`` the turbo starts from the state it has while cruising at ``start_kmh`` and has to
+    spool up from there when the throttle is floored (cars without turbo are not affected)."""
     v0 = start_kmh / 3.6
     speeds = _gear_speeds(p, gears, final)
     # the car starts in the lowest gear that is not already near the redline at that speed
     first = next((i for i, sp in enumerate(speeds) if sp >= start_kmh * 1.08), len(gears) - 1)
+    turbo, info = _turbo_cruise_state(p, gears[first] * final, v0)
+    info["gear"] = first + 1
     _, _, times = _run_gears(p, gears, final, shift_up, [target_kmh], first, v0,
-                             NITRO_TORQUE_COEF, nitro_s)
-    return times.get(target_kmh, 999.0)
+                             NITRO_TORQUE_COEF, nitro_s, turbo if lag else None)
+    return times.get(target_kmh, 999.0), info
+
+
+def rolling_start_time(p: dict, gears: list, final: float, shift_up: list,
+                       start_kmh: float = ROLLING_START_KMH, target_kmh: float = ROLLING_TARGET_KMH,
+                       nitro_s: float = 0.0, lag: bool = True) -> float:
+    return rolling_start(p, gears, final, shift_up, start_kmh, target_kmh, nitro_s, lag)[0]
 
 
 GEAR_LIMITS = (0.5, 9.999)      # slider range of the gears on the game's tune screen
@@ -571,8 +670,9 @@ def compute(code: str, levels: dict, gears: list[float], final: float) -> dict |
     metric, top_speed, time_150 = _metric(p, gears, final)
     shift_up = _shift_points(p, gears, final)
     nitro_s = nitro_seconds(levels)
-    roll = rolling_start_time(p, gears, final, shift_up)
+    roll, start_info = rolling_start(p, gears, final, shift_up)
     roll_nitro = rolling_start_time(p, gears, final, shift_up, nitro_s=nitro_s) if nitro_s > 0 else None
+    roll_ideal = rolling_start_time(p, gears, final, shift_up, lag=False) if p["boost"] > 0 else roll
 
     # The tune screen's per-gear speeds use a coarser simulation per gear
     per_gear = []
@@ -590,6 +690,9 @@ def compute(code: str, levels: dict, gears: list[float], final: float) -> dict |
         "mass": p["mass"],
         "rolling_time": roll if roll < 999.0 else None,
         "rolling_time_nitro": roll_nitro if roll_nitro is not None and roll_nitro < 999.0 else None,
+        "rolling_time_no_lag": roll_ideal if roll_ideal < 999.0 else None,
+        "has_turbo": p["boost"] > 0,
+        "start_info": start_info,
         "nitro_seconds": nitro_s,
         "gear_speeds": per_gear,
         "redline": p["redline"],

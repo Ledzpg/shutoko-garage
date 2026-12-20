@@ -52,7 +52,7 @@ Open a car from the **Vehicle** selector at the top of the tab (or pick it in *V
 ### Estimated performance (Speed Metric)
 The panel under the gearing shows what the game's tune screen shows, recalculated live while you move the sliders or change the installed parts:
 - **Speed Metric**, **top speed**, **weight** and **0-150 km/h** time.
-- **Rolling start 60-150 km/h** time, with and without the installed nitro, and how long that nitro lasts.
+- **Rolling start 59-150 km/h** time, with and without the installed nitro, and how long that nitro lasts.
 - **Limit** line (when a maximum Speed Metric is set): how far you are over or under it.
 
 How it works: the editor ports the game's own vehicle simulation (engine torque curve from the car data, drivetrain, aerodynamic drag, rolling resistance, shift points at redline minus 200 rpm, tuned weight plus a 100 kg driver) to Python. Speed Metric is `top speed + 1000 / (0-150 km/h time)`. The part effects come from the game's tune-part tables (`utils/tune_parts.json`) and the per-car physics data (`utils/car_physics.json`, 164 cars), both extracted from the game files.
@@ -66,16 +66,20 @@ The **Find best gear ratios** button searches for the best gearing for the *curr
 | **Stay in recommended range** | Keeps every ratio inside the green band (what the game's sliders recommend). Turn off to search the full slider range. |
 | **Balanced (even steps, good launch)** | Optimizes top speed **plus** a rolling-start acceleration bonus (with nitro, if installed) instead of the raw Speed Metric. It also requires: the 1st gear to top out inside the speed window you set; no gear step larger than about 1.5; steps that do not grow toward the higher gears; no "wasted" gear (each gear must reach at least 3% more speed than the previous one); and, after every upshift, the engine must land where it still makes most of its peak power and torque. Turn it off to maximize the pure Speed Metric (this usually gives a very short 1st gear, around 50 km/h, which tends to spin the wheels). |
 | **1st gear top speed (km/h)** | Window for the 1st gear in balanced mode (default 85 - 90). Different cars like different values; e.g. an AWD car launches well with a taller 1st gear (100 - 110). |
-| **Rolling start speed (km/h)** | Speed at which the rolling-start acceleration is measured (default 60). |
+| **Rolling start speed (km/h)** | Speed at which the rolling-start acceleration is measured (default 59, the game's rolling-start speed). |
 | **Max Speed Metric** | Optional hard cap for challenges that require "Speed Metric <= N". Leave empty for no limit. The optimizer finds the best setup *below* the cap (balanced mode: best speed + launch under the cap; free mode: as close to the cap as possible). If the cap cannot be met with gear ratios alone it says so and shows the closest result. |
 
 Under the hood it is a pattern search over all ratios with several starting points and a few thousand simulator evaluations, running in a background thread so the window stays responsive.
 
 ### What is and is not modeled
-- Modeled: engine torque/power curve and redline, gearing, final drive, tire radius, mass (parts + driver), drag and rolling resistance, shift time, nitro (installed level: torque multiplier 1.5x, capacity 15 000 / 30 000 / 45 000 units, consumption 1 000 units per second).
-- **Not** modeled: tire grip / wheelspin (that is why the balanced mode restricts the 1st gear speed instead), turbo lag, slipstream, road slope and skill-tree perks (for example perks that change nitro consumption or torque).
-- The rolling-start speed of 60 km/h is an assumption (the game positions cars at around that speed before the countdown); change it in the field if you know better.
+- Modeled: engine torque/power curve and redline, gearing, final drive, tire radius, mass (parts + driver), drag and rolling resistance, shift time, nitro (installed level: torque multiplier 1.5x, capacity 15 000 / 30 000 / 45 000 units, consumption 1 000 units per second) and **turbo lag** (see below).
+- **Not** modeled: tire grip / wheelspin (that is why the balanced mode restricts the 1st gear speed instead), slipstream, road slope and skill-tree perks (for example perks that change nitro consumption or torque).
+- The default rolling-start speed is 59 km/h (the speed the game starts the race at); you can change it in the field.
 - The nitro values were read from the game's blueprint data; they are the base values, not verified against real races.
+
+### Turbo lag
+The game simulates the turbocharger as a spinning turbine: its speed rises with engine rpm and the intake/exhaust parts (`boost_rise_coef`), the boost pressure follows the turbine speed up to the car's maximum boost, the engine torque is scaled by the current boost, and the boost target drops to zero during every gear change. The editor ports that model (constants read from the game's executable) and applies it to the **rolling-start** time, the nitro rolling-start time and the balanced optimizer (the start gear, its rpm at the rolling-start speed, and the boost the turbo holds while cruising are shown in the panel; the cruise throttle is estimated from the drag and rolling resistance at that speed), so turbo cars are no longer treated as fully boosted from the first meter. The panel shows how much time the lag costs.
+It is **not** applied to the Speed Metric itself, because the game's tune screen computes that value with a fixed, fully boosted torque curve (so the number still matches the game). At full throttle the boost needs roughly 1 - 2 seconds to build at mid rpm, and it never reaches the maximum at low rpm. This model was decoded from the game's code but has not been compared with in-game measurements yet.
 
 ### Developer notes
 - `utils/speed_metric.py`: simulator, `compute()` (Speed Metric etc.), `optimize()`, recommended-range helpers.
