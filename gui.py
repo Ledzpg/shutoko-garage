@@ -1190,7 +1190,7 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
         grip_setup = self._current_grip_setup()
         before = sm.compute(info["code"], info["levels"], ratios, final, setup=grip_setup)
         job = {"cancel": False, "result": None, "id": self.loaded_id,
-               "before": before["speed_metric"] if before else None}
+               "before": before["speed_metric"] if before else None, "cap": cap}
         self._opt_job = job
         self.opt_button.configure(text="Cancel")
         self.opt_status.set(tr("Searching... (a few seconds)"))
@@ -1225,10 +1225,18 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
             self.opt_status.set(tr("Could not find gears that fit these rules. Try a wider 1st gear "
                                    "speed range or turn off 'Stay in recommended range'."))
             return
+        after = result["result"]["speed_metric"]
+        if job.get("cap") is None and job["before"] is not None and after < job["before"] - 0.005:
+            # The current gears are outside the rules (e.g. 1st gear below the allowed speeds), so the best
+            # set inside them is worse than what the car already has. Do not replace a better tune with it.
+            self.opt_status.set(t("No gear set inside these rules beats the current one (Speed Metric {before:.2f}; "
+                                  "the best inside the rules is {after:.2f}). Nothing was changed. Try turning off "
+                                  "'Stay in recommended range' or 'Balanced', or widen the 1st gear speeds.",
+                                  before=job["before"], after=after))
+            return
         for i, g in enumerate(result["gears"], start=1):
             self.vars[f"gear{i}"].set(f"{g:.3f}")
         self.vars["final"].set(f"{result['final']:.3f}")
-        after = result["result"]["speed_metric"]
         note = tr(" (stopped early)") if job["cancel"] else ""
         if not result.get("within_limit", True):
             note += tr(" Could not get under the Speed Metric limit with gear ratios alone (closest found).")
@@ -1361,9 +1369,10 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
                 text += "\n  " + t("Warning: gear {b} is higher than gear {a}", b=i + 2, a=i + 1)
                 break
         if self.ideal:
-            bands = list(self.ideal[0]) + [self.ideal[1]]
-            values = ratios + [final]
-            if any(not (lo - 1e-9 <= v <= hi + 1e-9) for v, (lo, hi) in zip(values, bands)):
+            # Pair each gear with its own band (a car can have more gears than the game's table lists a band
+            # for, e.g. a 6th gear added by the transmission part) and the final gear with the final band.
+            pairs = list(zip(ratios, self.ideal[0])) + [(final, self.ideal[1])]
+            if any(not (lo - 1e-9 <= v <= hi + 1e-9) for v, (lo, hi) in pairs):
                 text += "\n  " + tr("Some ratios are outside the game's recommended range (orange)")
         return r["speed_metric"], text + "\n  " + tr("(estimate, may differ slightly)")
 

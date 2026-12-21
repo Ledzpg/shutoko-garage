@@ -228,6 +228,8 @@ STRINGS = {
         "Não foi possível ficar abaixo do limite de Speed Metric só com as marchas (melhor resultado encontrado).",
     "The recommended range could not give that 1st gear, so the full slider range was used.":
         "A faixa recomendada não permitia essa 1ª marcha, então foi usada a faixa completa dos controles.",
+    "No gear set inside these rules beats the current one (Speed Metric {before:.2f}; the best inside the rules is {after:.2f}). Nothing was changed. Try turning off 'Stay in recommended range' or 'Balanced', or widen the 1st gear speeds.":
+        "Nenhum conjunto de marchas dentro destas regras supera o atual (Speed Metric {before:.2f}; o melhor dentro das regras é {after:.2f}). Nada foi alterado. Tente desligar 'Ficar na faixa recomendada' ou 'Equilibrado', ou ampliar as velocidades da 1ª marcha.",
     "Speed Metric {before:.2f} -> {after:.2f}{note}. Not saved until you press Apply Changes.":
         "Speed Metric {before:.2f} -> {after:.2f}{note}. Só será salvo quando você apertar Aplicar alterações.",
 
