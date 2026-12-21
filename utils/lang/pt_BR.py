@@ -142,7 +142,7 @@ STRINGS = {
     "Offset front": "Offset dianteiro", "Offset rear": "Offset traseiro",
     "Brake balance front": "Balanço de freio diant.", "Brake balance rear": "Balanço de freio tras.",
     "Traction control": "Controle de tração",
-    "TCS (0/1)": "TCS (0/1)", "ABS (0/1)": "ABS (0/1)",
+    "TCS": "TCS", "ABS": "ABS",
     "LSD front initial torque": "LSD diant.: torque inicial", "LSD front ratio": "LSD diant.: razão",
     "LSD front type": "LSD diant.: tipo",
     "LSD center initial torque": "LSD central: torque inicial", "LSD center ratio": "LSD central: razão",
@@ -173,7 +173,7 @@ STRINGS = {
     "Class number, hundreds": "Número de classe, centenas", "Class number, tens": "Número de classe, dezenas",
     "Class number, units": "Número de classe, unidades", "Hiragana/letter index": "Índice do hiragana/letra",
     "Number, thousands": "Número, milhares", "Number, hundreds": "Número, centenas",
-    "Number, tens": "Número, dezenas", "Number, units": "Número, unidades", "Hyphen (0/1)": "Hífen (0/1)",
+    "Number, tens": "Número, dezenas", "Number, units": "Número, unidades", "Hyphen": "Hífen",
     "The game's own limits for these values are not checked here.\nKeep values close to what the game menus allow.\nUse Apply (or Save) to write the changes.":
         "Os limites do próprio jogo para esses valores não são verificados aqui.\nMantenha os valores próximos do que os menus do jogo permitem.\nUse Aplicar (ou Salvar) para gravar as alterações.",
 
@@ -286,6 +286,82 @@ STRINGS = {
     "The number of gears cannot be changed": "O número de marchas não pode ser alterado",
     "Color must look like #RRGGBB": "A cor deve ter o formato #RRGGBB",
 
+    # ---- sugestões por sintoma ----
+    "Driving symptoms": "Sintomas de pilotagem",
+    "Pick what the car does wrong and how strong the correction should be. The editor proposes small changes to the settings below (not tested in the game). Nothing is written to the save until you press Save.":
+        "Escolha o que o carro faz de errado e a intensidade da correção. O editor propõe pequenas mudanças nos ajustes abaixo (não testadas no jogo). Nada é gravado no save até você apertar Salvar.",
+    "Slight": "Leve", "Moderate": "Moderada", "Strong": "Forte",
+    "Suggest changes": "Sugerir mudanças",
+    "Apply to the fields": "Aplicar nos campos",
+    "Type valid numbers in the setting fields first.": "Digite números válidos nos campos de ajuste primeiro.",
+    "Nothing to change: the values are already at the limit for this symptom, or this car has no setting that helps.":
+        "Nada a mudar: os valores já estão no limite para esse sintoma, ou este carro não tem ajuste que ajude.",
+    "Press 'Suggest changes' first.": "Aperte 'Sugerir mudanças' primeiro.",
+    "{count} setting(s) changed in the fields. Press Save to write them to the game, or Undo to go back.":
+        "{count} ajuste(s) alterado(s) nos campos. Aperte Salvar para gravar no jogo, ou Desfazer para voltar.",
+    "Understeer on corner entry": "Subesterço na entrada",
+    "Understeer in mid-corner": "Subesterço no meio da curva",
+    "Understeer on corner exit (on power)": "Subesterço na saída (acelerando)",
+    "Oversteer on corner entry": "Sobresterço na entrada",
+    "Oversteer on corner exit (on power)": "Sobresterço na saída (acelerando)",
+    "Wheelspin when accelerating": "Patinação ao acelerar",
+    "Inside wheel spins in tight corners": "Roda interna patina (curva fechada)",
+    "Rear steps out when braking": "Traseira sai ao frear",
+    "Front locks or pushes when braking": "Dianteira trava ou empurra ao frear",
+    "Too much body roll": "Rolagem demais da carroceria",
+    "Too stiff: skips on bumps": "Duro demais: pula nas ondulações",
+    "Bounces after bumps (floaty)": "Balança depois das ondulações (flutuando)",
+    "Nose dives and rear squats": "Frente mergulha e traseira agacha",
+    "Twitchy at high speed (Wangan)": "Nervoso em alta velocidade (Wangan)",
+    "A softer front bar keeps more front grip while the car leans.": "Uma barra dianteira mais macia mantém mais aderência na frente enquanto o carro inclina.",
+    "A stiffer rear bar lets the rear rotate sooner.": "Uma barra traseira mais dura deixa a traseira girar mais cedo.",
+    "More front camber adds side force at the front tires.": "Mais cambagem na frente aumenta a força lateral dos pneus dianteiros.",
+    "Less front braking while turning in stops the front from pushing.": "Menos freio na frente ao entrar na curva evita que a frente empurre.",
+    "A rear LSD that locks less off the throttle lets the car turn in more freely.": "Um LSD traseiro que trava menos sem acelerar deixa o carro entrar na curva com mais liberdade.",
+    "A softer front spring gives the front tires more grip over bumps.": "Uma mola dianteira mais macia dá mais aderência aos pneus da frente nas ondulações.",
+    "Sending more torque to the rear helps the car rotate.": "Mandar mais torque para trás ajuda o carro a girar.",
+    "A less locked front diff stops it pulling the nose straight.": "Um diferencial dianteiro menos travado evita que ele puxe a frente para a reta.",
+    "A less locked rear diff lets the rear wheels turn at different speeds, so the car rotates.": "Um diferencial traseiro menos travado deixa as rodas de trás girarem em velocidades diferentes, e o carro gira.",
+    "A softer rear bar keeps more rear grip while the car leans.": "Uma barra traseira mais macia mantém mais aderência atrás enquanto o carro inclina.",
+    "A stiffer front bar moves the grip balance toward the rear.": "Uma barra dianteira mais dura passa o equilíbrio de aderência para trás.",
+    "More rear camber adds side force at the rear tires.": "Mais cambagem atrás aumenta a força lateral dos pneus traseiros.",
+    "Less rear braking keeps the rear planted.": "Menos freio atrás mantém a traseira firme.",
+    "ABS stops the wheels from locking while you brake and turn.": "O ABS evita o travamento das rodas ao frear e virar.",
+    "A rear LSD that also locks off the throttle (2 way) steadies the rear when you lift or brake.": "Um LSD traseiro que também trava sem acelerar (2 way) firma a traseira ao tirar o pé ou frear.",
+    "A less locked rear diff makes the rear break away more gently.": "Um diferencial traseiro menos travado faz a traseira escapar de forma mais suave.",
+    "Less pre-load in the rear diff softens the sudden grip loss.": "Menos pré-carga no diferencial traseiro suaviza a perda repentina de aderência.",
+    "A softer rear spring helps the rear tires put the power down.": "Uma mola traseira mais macia ajuda os pneus de trás a passar a potência.",
+    "Traction control keeps the driven wheels at the grip limit.": "O controle de tração mantém as rodas motrizes no limite de aderência.",
+    "Sending more torque to the front takes load off the rear tires.": "Mandar mais torque para a frente alivia os pneus traseiros.",
+    "A softer front spring helps the front tires put the power down.": "Uma mola dianteira mais macia ajuda os pneus da frente a passar a potência.",
+    "More pre-load makes both front wheels pull together.": "Mais pré-carga faz as duas rodas da frente tracionarem juntas.",
+    "More pre-load makes both rear wheels pull together.": "Mais pré-carga faz as duas rodas de trás tracionarem juntas.",
+    "If it still spins, try a softer tire compound on the driven axle (Tires section).": "Se ainda patinar, experimente um composto de pneu mais macio no eixo motriz (seção Pneus).",
+    "A more locked front diff sends torque to the wheel that still has grip.": "Um diferencial dianteiro mais travado manda torque para a roda que ainda tem aderência.",
+    "A more locked rear diff sends torque to the wheel that still has grip.": "Um diferencial traseiro mais travado manda torque para a roda que ainda tem aderência.",
+    "More lock also adds understeer in slow corners; go back one step if the car stops turning.": "Mais trava também aumenta o subesterço em curvas lentas; volte um passo se o carro parar de virar.",
+    "Less rear braking sends more braking to the front and keeps the rear stable.": "Menos freio atrás manda mais frenagem para a frente e mantém a traseira estável.",
+    "ABS stops the wheels from locking.": "O ABS evita o travamento das rodas.",
+    "A rear LSD that locks off the throttle (2 way) steadies the rear under braking.": "Um LSD traseiro que trava sem acelerar (2 way) firma a traseira na frenagem.",
+    "Less front braking leaves the front tires more grip to turn.": "Menos freio na frente deixa mais aderência para os pneus dianteiros virarem.",
+    "A stiffer front spring limits nose dive, so the front load stays steadier.": "Uma mola dianteira mais dura limita o mergulho da frente, e a carga na frente fica mais constante.",
+    "A stiffer spring reduces roll.": "Uma mola mais dura reduz a rolagem.",
+    "A stiffer bar reduces roll.": "Uma barra mais dura reduz a rolagem.",
+    "More damping slows the roll down.": "Mais amortecimento desacelera a rolagem.",
+    "Front and rear change together, so the balance of the car stays the same.": "Frente e traseira mudam juntas, então o equilíbrio do carro continua o mesmo.",
+    "A softer spring absorbs bumps better.": "Uma mola mais macia absorve melhor as ondulações.",
+    "Less damping lets the wheel follow the road.": "Menos amortecimento deixa a roda seguir o piso.",
+    "A little more ride height avoids bottoming out.": "Um pouco mais de altura evita raspar o fundo.",
+    "More damping settles the body faster.": "Mais amortecimento acalma a carroceria mais rápido.",
+    "More of the damping is applied while the suspension extends back.": "Mais amortecimento é aplicado enquanto a suspensão volta a estender.",
+    "A stiffer spring limits the pitch movement.": "Uma mola mais dura limita o movimento de arfagem.",
+    "More of the damping is applied while the suspension compresses.": "Mais amortecimento é aplicado enquanto a suspensão comprime.",
+    "A stiffer rear bar makes the rear more settled in fast direction changes.": "Uma barra traseira mais dura deixa a traseira mais assentada nas trocas rápidas de direção.",
+    "More damping calms the body in fast direction changes.": "Mais amortecimento acalma a carroceria nas trocas rápidas de direção.",
+    "More pre-load keeps both rear wheels pulling together.": "Mais pré-carga mantém as duas rodas de trás tracionando juntas.",
+    "Sending more torque to the front adds stability.": "Mandar mais torque para a frente aumenta a estabilidade.",
+    "Toe is only visual in the game, so it is not part of this suggestion.": "A convergência (toe) é só visual no jogo, então não entra nesta sugestão.",
+
     # ---- avisos nas explicações ----
     "No effect in the game.": "Sem efeito no jogo.",
     "Mostly cosmetic.": "Quase só visual.",
@@ -345,7 +421,7 @@ Você pode editar para qualquer valor.
 # Explicações dos campos (chave = nome-base do ajuste, ver utils/setting_help.py)
 HELP = {
     "Camber": """
-Inclina o topo do pneu (negativo = inclinado para dentro; o menu mostra este valor dividido por 10).
+Inclina o topo do pneu (negativo = inclinado para dentro). O menu do jogo mostra este valor dividido por 10: save -30 = menu -3, permitido de -10 a +10.
 Na física do jogo ele soma uma força lateral nas curvas (camber thrust) que cresce com o ângulo e com a carga sobre o pneu.
 Mais negativo: mais força em curva naquele eixo.
 Menos negativo: menos dessa força; o código não mostra efeito direto na frenagem nem na tração.
@@ -370,7 +446,7 @@ Barra estabilizadora: de 1x a 3x a rigidez base do carro.
 Mais dura em um eixo: menos rolagem da carroceria, e esse eixo perde aderência mais cedo nas curvas.
 Dianteira dura = mais subesterço; traseira dura = mais sobresterço.""".strip(),
     "RideHeight": """
-Move a carroceria: valor x 0,02 do deslocamento, negativo = mais baixo (o menu mostra este valor dividido por 10).
+Move a carroceria, negativo = mais baixo. O menu do jogo mostra este valor dividido por 10 (-5 a +5; save -30 = menu -3).
 O jogo aplica isso na geometria da suspensão; quanto isso muda o comportamento não foi analisado.
 Conselho comum: baixo para estabilidade em alta velocidade, um pouco mais alto se o carro raspar nas ondulações.""".strip(),
     "Downforce": "O jogo ignora este valor. O downforce real vem dos dados do carro e da peça de carroceria.",
@@ -406,19 +482,19 @@ Desligado: um pneu que escorrega perde a força longitudinal e lateral naquele q
 Interruptor do ABS (1 = ligado).
 Ligado: ao frear acima de cerca de 7 km/h, o jogo limita a frenagem a 80% da aderência do pneu para as rodas não travarem por completo.""".strip(),
     "Offset": """
-Move as rodas para dentro ou para fora (0-100 = 0% a 100% do offset máximo).
+Move as rodas para dentro ou para fora. O menu do jogo mostra este valor dividido por 10 (0 a 10; save 100 = menu 10).
 Muda principalmente o visual e a bitola; o efeito no comportamento não foi analisado.""".strip(),
     "TireCompound": """
 Composto do pneu. Multiplicador de aderência com pneu novo: Soft x1,2, Medium x1,1, Hard x1,0.
 As estimativas de largada e tração do editor usam esse valor.""".strip(),
     "TireSize": """
 Valor do tamanho do pneu gravado no save (largura, perfil ou aro).
-O jogo toma o tamanho físico do pneu do carro e das peças de pneu; o que este campo muda não foi analisado. Mantenha perto do que os menus do jogo permitem.""".strip(),
+O menu oferece só os tamanhos que este carro aceita no jogo: aro de -2 a +2 polegadas do original (varia por carro), largura do original até o máximo do carro, em passos de 5 mm. O perfil não é escolhido: o jogo o recalcula para manter o raio externo original.""".strip(),
     "TirePulling": """
-Quanto o pneu fica para fora da roda; entra no cálculo do offset da roda (0,1 x pulling).
+Estica o pneu (stretch). É o slider "Tire width" da tela de alinhamento do jogo, que só desce a partir de 0 (0 = normal, 60 = mais esticado): deixa o pneu mais estreito na roda, para o visual de pneu esticado. Também entra no cálculo do offset da roda (0,1 x pulling).
 É principalmente um valor visual e de bitola; o efeito no comportamento não foi analisado.""".strip(),
     "BrakeDisc": """
-Ajuste do disco de freio gravado no save. Seu efeito não foi analisado.
+Tamanho do disco de freio em % do disco original. O jogo limita pelo aro: de (aro original -2) / aro original até (aro atual +2) / aro original. Seu efeito não foi analisado.
 No jogo, o calor do disco só muda o brilho e o chiado; não existe fade de freio, então um disco quente não freia menos.""".strip(),
     "Gear": """
 Relação desta marcha. Número maior = marcha mais curta: mais aceleração e menor velocidade máxima nessa marcha.

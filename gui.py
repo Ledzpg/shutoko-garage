@@ -13,6 +13,8 @@ import utils.car_setup
 import utils.speed_metric
 import utils.tune_profiles
 import utils.setting_help
+import utils.symptoms
+import utils.tire_limits
 
 ctk.set_appearance_mode("System")
 ctk.set_default_color_theme("green")
@@ -649,6 +651,62 @@ class RangeSlider(ctk.CTkCanvas):
         self.create_oval(x - 7, 5, x + 7, 19, fill="#e0a030" if outside else self.accent, outline="")
 
 
+def _plain_number(value) -> str:
+    f = float(value)
+    return str(int(f)) if f.is_integer() else f"{f:g}"
+
+
+class MenuVar:
+    """Stands in for a form variable whose widget shows a different text than the save holds.
+
+    ``get()`` returns the save's text and ``set()`` takes it, so profiles, suggestions and saving
+    keep working with the save's numbers while the widget shows the game's menu values.
+    """
+
+    def __init__(self, display, to_save, to_menu) -> None:
+        self.display = display
+        self._to_save = to_save
+        self._to_menu = to_menu
+
+    def get(self) -> str:
+        return self._to_save(self.display.get())
+
+    def set(self, raw) -> None:
+        self.display.set(self._to_menu(raw))
+
+    def trace_add(self, mode, callback):
+        return self.display.trace_add(mode, callback)
+
+
+def _scaled_var(display, scale: int) -> MenuVar:
+    def to_save(text):
+        try:
+            return _plain_number(float(str(text).replace(",", ".")) * scale)
+        except ValueError:
+            return str(text)
+
+    def to_menu(raw):
+        try:
+            return _plain_number(float(str(raw).replace(",", ".")) / scale)
+        except ValueError:
+            return str(raw)
+
+    return MenuVar(display, to_save, to_menu)
+
+
+def _on_off_var(display) -> MenuVar:
+    def to_save(text):
+        return "1" if str(text).upper() == "ON" else "0"
+
+    def to_menu(raw):
+        try:
+            return "ON" if float(str(raw).replace(",", ".")) != 0 else "OFF"
+        except ValueError:
+            return "OFF"
+
+    return MenuVar(display, to_save, to_menu)
+
+
 class vehicle_setup_tab(ctk.CTkScrollableFrame):
     """Per-car setup: plate, paint, suspension, gearing, tires and brakes."""
 
@@ -885,10 +943,74 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
         lbl = ctk.CTkLabel(self, text=label, wraplength=150, justify="left")
         lbl.grid(row=self._row, column=0, padx=10, pady=3, sticky="w")
         var = ctk.StringVar(value=str(value))
-        combo = ctk.CTkComboBox(self, values=list(values), variable=var, width=width, state="readonly")
+        combo = ctk.CTkComboBox(self, values=[str(v) for v in values], variable=var, width=width,
+                                state="readonly")
         combo.grid(row=self._row, column=1, padx=10, pady=3, sticky="e")
         self._attach_help(name, lbl, combo)
         self.vars[name] = var
+        return combo
+
+    def _menu(self, name: str, label: str, values, raw, kind: str = "", scale: int = 1,
+              width: int = 120):
+        """Pulldown with the values the game's menu offers. ``raw`` is the save's value; the form variable
+        keeps returning save values (see MenuVar). kind "onoff" shows OFF / ON, scale divides like the game."""
+        self._row += 1
+        lbl = ctk.CTkLabel(self, text=label, wraplength=150, justify="left")
+        lbl.grid(row=self._row, column=0, padx=10, pady=3, sticky="w")
+        display = ctk.StringVar()
+        var = _on_off_var(display) if kind == "onoff" else _scaled_var(display, scale)
+        var.set(raw)
+        combo = ctk.CTkComboBox(self, values=[str(v) for v in values], variable=display, width=width,
+                                state="readonly")
+        combo.grid(row=self._row, column=1, padx=10, pady=3, sticky="e")
+        self._attach_help(name, lbl, combo)
+        self.vars[name] = var
+        return combo
+
+    def _tire_size_rows(self, side: str, lim: dict, tire: dict) -> None:
+        """Width, rim and aspect ratio of one axle as pulldowns with the sizes the game allows."""
+        tl = utils.tire_limits
+        cs = utils.car_setup
+        title = side.title()
+        width0, inch0, aspect0 = int(tire["Width_0"]), int(tire["Inchi_0"]), int(tire["AspectRatio_0"])
+        self._option(f"tire_{side}_Width_0", T(f"{title} width"), tl.width_options(lim, width0),
+                     width0, width=120)
+        aspect_combo = self._option(f"tire_{side}_AspectRatio_0", T(f"{title} aspect ratio"),
+                                    sorted({aspect0, tl.aspect_for(lim, width0, inch0)}), aspect0, width=120)
+        self._option(f"tire_{side}_Inchi_0", T(f"{title} rim (inch)"), tl.inch_options(lim, inch0),
+                     inch0, width=120)
+        self._option(f"tire_{side}_Pulling_0", T(f"{title} pulling"),
+                     range(cs.PULLING_RANGE[0], cs.PULLING_RANGE[1] + 1), tire["Pulling_0"], width=120)
+        width_var, inch_var = self.vars[f"tire_{side}_Width_0"], self.vars[f"tire_{side}_Inchi_0"]
+        aspect_var = self.vars[f"tire_{side}_AspectRatio_0"]
+
+        def size_changed(*_):
+            try:
+                w, i = int(width_var.get()), int(inch_var.get())
+            except ValueError:
+                return
+            aspect = tl.aspect_for(lim, w, i)             # the game keeps the stock outer radius
+            aspect_combo.configure(values=[str(aspect)])
+            aspect_var.set(str(aspect))
+            self._rotor_follow(side, i)
+
+        width_var.trace_add("write", size_changed)
+        inch_var.trace_add("write", size_changed)
+
+    def _rotor_follow(self, side: str, inch: int) -> None:
+        """The rotor scale the game allows depends on the rim: refresh the list and keep the value inside."""
+        info = getattr(self, "_rotor_menus", {}).get(side)
+        if not info:
+            return
+        lim, combo, var = info
+        low, high = utils.tire_limits.rotor_range(lim, inch)
+        combo.configure(values=[str(v) for v in range(low, high + 1)])
+        try:
+            current = int(var.get())
+        except ValueError:
+            return
+        if not low <= current <= high:
+            var.set(str(min(max(current, low), high)))
 
     def _switch(self, name: str, label: str, value: bool) -> None:
         self._row += 1
@@ -1248,6 +1370,8 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
     def refresh_language(self) -> None:
         """Texts that are built in code (not stored in widgets) are generated again."""
         self.sync_selector()
+        if getattr(self, "loaded_id", 0) and hasattr(self, "_sym_combo"):
+            self._sym_refresh_language()
         if getattr(self, "loaded_id", 0) and hasattr(self, "_perf_var"):
             self._update_performance()
             self._update_profile_status()
@@ -1295,6 +1419,133 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
                           "Hover over a setting name below for an explanation of what it does.")
         note_label.pack(anchor="w", pady=(4, 0))
         self._autowrap(note_label, margin=34)
+
+    # ----- Driving symptoms -----
+    def _symptoms_panel(self) -> None:
+        sy = utils.symptoms
+        self._section("Driving symptoms")
+        self._sym_plan = None
+        self._sym_ids = list(sy.ORDER)
+        self._sym_text = ctk.StringVar(value="")
+        self._row += 1
+        box = ctk.CTkFrame(self, fg_color="transparent")
+        box.grid(row=self._row, column=0, columnspan=2, padx=10, pady=(2, 2), sticky="w")
+        intro = ctk.CTkLabel(box, justify="left", anchor="w", text_color="gray", wraplength=430,
+                             font=ctk.CTkFont(size=12),
+                             text="Pick what the car does wrong and how strong the correction should be. "
+                                  "The editor proposes small changes to the settings below (not tested in the "
+                                  "game). Nothing is written to the save until you press Save.")
+        intro.pack(anchor="w", pady=(0, 4))
+        self._autowrap(intro, margin=34)
+        pick = ctk.CTkFrame(box, fg_color="transparent")
+        pick.pack(anchor="w", pady=2)
+        self._sym_combo = ctk.CTkComboBox(pick, values=self._sym_titles(), width=290, state="readonly",
+                                          command=lambda _v: self._symptom_changed())
+        self._sym_combo.pack(side="left", padx=(0, 6))
+        self._sym_strength = ctk.CTkComboBox(pick, values=self._sym_strengths(), width=120, state="readonly",
+                                             command=lambda _v: self._symptom_changed())
+        self._sym_strength.pack(side="left")
+        self._sym_combo.set(self._sym_titles()[0])
+        self._sym_strength.set(self._sym_strengths()[sy.DEFAULT_STRENGTH])
+        self._sym_sel = (self._sym_ids[0], sy.DEFAULT_STRENGTH)
+        buttons = ctk.CTkFrame(box, fg_color="transparent")
+        buttons.pack(anchor="w", pady=(4, 2))
+        ctk.CTkButton(buttons, text="Suggest changes", width=130,
+                      command=self._symptom_suggest).pack(side="left", padx=(0, 6))
+        ctk.CTkButton(buttons, text="Apply to the fields", width=130,
+                      command=self._symptom_apply).pack(side="left", padx=(0, 6))
+        ctk.CTkButton(buttons, text="Undo", width=70, fg_color=("gray65", "gray35"),
+                      command=self._symptom_undo).pack(side="left")
+        result = ctk.CTkLabel(box, textvariable=self._sym_text, justify="left", anchor="w",
+                              wraplength=430, font=ctk.CTkFont(size=13))
+        result.pack(anchor="w", pady=(4, 0))
+        self._autowrap(result, margin=34)
+
+    @staticmethod
+    def _sym_titles():
+        return [tr(utils.symptoms.SYMPTOMS[k]["title"]) for k in utils.symptoms.ORDER]
+
+    @staticmethod
+    def _sym_strengths():
+        return [tr(s) for s in utils.symptoms.STRENGTHS]
+
+    def _sym_selection(self):
+        return self._sym_sel
+
+    def _symptom_changed(self) -> None:
+        # Remember the choice by id, so it survives a language change
+        try:
+            symptom = self._sym_ids[self._sym_titles().index(self._sym_combo.get())]
+            strength = self._sym_strengths().index(self._sym_strength.get())
+            self._sym_sel = (symptom, strength)
+        except ValueError:
+            pass
+        self._sym_plan = None
+        self._sym_text.set("")
+
+    def _symptom_suggest(self) -> None:
+        settings = self._form_settings()
+        if settings is None:
+            self._sym_plan = None
+            self._sym_text.set(tr("Type valid numbers in the setting fields first."))
+            return
+        symptom, strength = self._sym_selection()
+        info = getattr(self, "_perf_info", None)
+        drive = utils.speed_metric.drive_label(info["code"], info["levels"]) if info else None
+        self._sym_plan = (symptom, utils.symptoms.suggest(symptom, settings, strength, drive))
+        self._sym_render()
+
+    def _sym_render(self) -> None:
+        if not self._sym_plan:
+            return
+        cs = utils.car_setup
+        symptom, plan = self._sym_plan
+        labels = {key: label for _, key, label in cs.SETTING_FIELDS}
+        if not plan["changes"]:
+            text = tr("Nothing to change: the values are already at the limit for this symptom, "
+                      "or this car has no setting that helps.")
+        else:
+            lines = []
+            for key, old, new, reason in plan["changes"]:
+                if key in cs.LSD_TYPE_KEYS:
+                    old, new = cs.lsd_type_label(old), cs.lsd_type_label(new)
+                elif key in cs.DISPLAY_SCALE:                       # show what the game's menu shows
+                    old, new = _plain_number(old / cs.DISPLAY_SCALE[key]), _plain_number(new / cs.DISPLAY_SCALE[key])
+                lines.append(f"• {tr(labels.get(key, key))}: {old} -> {new}\n    {tr(reason)}")
+            text = "\n".join(lines)
+        if plan["note"]:
+            text += "\n" + tr(plan["note"])
+        self._sym_text.set(text)
+
+    def _symptom_apply(self) -> None:
+        if not self._sym_plan:
+            self._sym_text.set(tr("Press 'Suggest changes' first."))
+            return
+        _, plan = self._sym_plan
+        if not plan["changes"]:
+            self._sym_render()
+            return
+        self._remember_for_undo()
+        self._fill_settings({key: new for key, _old, new, _r in plan["changes"]})
+        count = len(plan["changes"])
+        self._sym_plan = None
+        self._sym_text.set(t("{count} setting(s) changed in the fields. Press Save to write them to the game, "
+                             "or Undo to go back.", count=count))
+        self._update_profile_status()
+
+    def _symptom_undo(self) -> None:
+        self._profile_undo_click()
+        self._sym_plan = None
+        self._sym_text.set(self._prof_msg)
+
+    def _sym_refresh_language(self) -> None:
+        index = self._sym_ids.index(self._sym_selection()[0])
+        strength = self._sym_selection()[1]
+        self._sym_combo.configure(values=self._sym_titles())
+        self._sym_strength.configure(values=self._sym_strengths())
+        self._sym_combo.set(self._sym_titles()[index])
+        self._sym_strength.set(self._sym_strengths()[strength])
+        self._sym_render()
 
     def _profile_code(self):
         info = getattr(self, "_perf_info", None)
@@ -1425,6 +1676,9 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
         if getattr(self, "_prof_busy", False):
             return
         self._prof_msg = ""
+        if getattr(self, "_sym_plan", None):
+            self._sym_plan = None
+            self._sym_text.set("")
         self._update_profile_status()
 
     def _update_profile_status(self) -> None:
@@ -1462,6 +1716,7 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
 
         self._perf_info = utils.io.get_car_tuning(id)
         self._profiles_panel()
+        self._symptoms_panel()
         self._section("Gearing")
         gears = setup["gears"]
         self._row += 1
@@ -1493,23 +1748,43 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
             if key in cs.LSD_TYPE_KEYS:
                 self._option(f"set_{key}", label, cs.LSD_TYPE_LABELS,
                              cs.lsd_type_label(setup["settings"][key]), width=120)
+            elif key in cs.ON_OFF_SETTINGS:
+                self._menu(f"set_{key}", label, ("OFF", "ON"), setup["settings"][key], kind="onoff", width=120)
+            elif key in cs.MENU_CHOICES:
+                lo, hi = cs.MENU_CHOICES[key]
+                self._menu(f"set_{key}", label, range(lo, hi + 1), setup["settings"][key],
+                           scale=cs.DISPLAY_SCALE.get(key, 1), width=120)
             else:
                 self._entry(f"set_{key}", label, setup["settings"][key])
             self.setting_keys.append(key)
 
         self._section("Tires")
         tires = setup["tires"]
+        code = self._profile_code()
+        self._rotor_menus = {}
         for side in ("front", "rear"):
             self._option(f"tire_{side}_type", T(f"{side.title()} tire compound"),
                          cs.TIRE_TYPES, tires[f"{side}_type"], width=120)
-            for key, label in cs.TIRE_FIELDS:
-                self._entry(f"tire_{side}_{key}", T(f"{side.title()} {label.lower()}"), tires[side][key])
+            lim = utils.tire_limits.get(code, side)
+            if lim:
+                self._tire_size_rows(side, lim, tires[side])
+            else:                                     # car without size data: free typing as before
+                for key, label in cs.TIRE_FIELDS:
+                    self._entry(f"tire_{side}_{key}", T(f"{side.title()} {label.lower()}"), tires[side][key])
 
         self._section("Brake discs")
         for side in ("front", "rear"):
+            lim = utils.tire_limits.get(code, side)
             for key, label in cs.BRAKE_FIELDS:
-                self._entry(f"brake_{side}_{key}", T(f"{side.title()} {label.lower()}"),
-                            setup["brakes"][side][key])
+                name, text = f"brake_{side}_{key}", T(f"{side.title()} {label.lower()}")
+                if key == "RotorScale_0" and lim:
+                    current = int(setup["brakes"][side][key])
+                    inch = int(tires[side]["Inchi_0"])
+                    combo = self._option(name, text, utils.tire_limits.rotor_options(lim, inch, current),
+                                         current, width=120)
+                    self._rotor_menus[side] = (lim, combo, self.vars[name])
+                else:
+                    self._entry(name, text, setup["brakes"][side][key])
 
         for name in ("set_TCS", "set_TorqueBalane", "tire_front_type", "tire_rear_type"):
             if name in self.vars:
@@ -1535,7 +1810,10 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
         plate = setup["plate"]
         self._option("plate_area", "Area", cs.PLATE_AREAS, plate["area"], width=200)
         for key, label in cs.PLATE_NUMBERS:
-            self._entry(f"plate_{key}", label, plate[key])
+            if key == "IndividualNumberHyphen_0":
+                self._menu(f"plate_{key}", label, ("OFF", "ON"), plate[key], kind="onoff", width=120)
+            else:
+                self._entry(f"plate_{key}", label, plate[key])
 
         self._row += 1
         ctk.CTkLabel(self, justify="left", text_color="gray",

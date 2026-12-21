@@ -21,7 +21,7 @@ def _add(key: str, text: str, status: str | None = None) -> None:
 
 # ---- Alignment ----
 _add("Camber", """
-Tilts the top of the tire (negative = leaning inward; the menu shows this value divided by 10).
+Tilts the top of the tire (negative = leaning inward). The game menu shows this value divided by 10: save -30 = menu -3, allowed -10 to +10.
 In the game's physics it adds a sideways force in corners (camber thrust) that grows with the angle and with the load on the tire.
 More negative: more cornering force from that axle.
 Less negative: less of that force; the code shows no direct effect on braking or traction.
@@ -48,7 +48,7 @@ Anti-roll bar: 1x to 3x the car's base stiffness.
 Stiffer on an axle: less body roll, and that axle loses grip earlier in corners.
 Stiff front = more understeer; stiff rear = more oversteer.""")
 _add("RideHeight", """
-Moves the body: value x 0.02 of the offset, negative = lower (the menu shows this value divided by 10).
+Moves the body, negative = lower. The game menu shows this value divided by 10 (-5 to +5; save -30 = menu -3).
 The game applies it to the suspension geometry; how much it changes handling was not analyzed.
 Common advice: low for stability at speed, a bit higher if the car bottoms out on bumps.""")
 _add("Downforce", "The game ignores this value. Real downforce comes from the car's data and the body part.", "dead")
@@ -90,19 +90,19 @@ On: while braking above about 7 km/h the game limits braking to 80% of the tire'
 
 # ---- Wheel offset and tires ----
 _add("Offset", """
-Moves the wheels in or out (0-100 = 0% to 100% of the maximum offset).
+Moves the wheels in or out. The game menu shows this value divided by 10 (0 to 10; save 100 = menu 10).
 Mainly changes the look and the track width; its effect on handling was not analyzed.""")
 _add("TireCompound", """
 Tire compound. New-tire grip multiplier: Soft x1.2, Medium x1.1, Hard x1.0.
 The editor's launch and traction estimates use it.""")
 _add("TireSize", """
 Tire size value stored in the save (width, aspect ratio or rim size).
-The game takes the physical tire size from the car and the tire parts; what this field changes was not analyzed. Keep it close to what the game menus allow.""")
+The menu offers only the sizes this car allows in the game: rim from stock -2 to +2 inch (per car), width from stock up to the car's maximum in steps of 5 mm. The aspect ratio is not chosen: the game recomputes it to keep the stock outer radius.""")
 _add("TirePulling", """
-How far the tire sits out from the wheel; it is part of the wheel offset calculation (0.1 x pulling).
+Tire stretch. It is the "Tire width" slider of the game's alignment screen, which only goes down from 0 (0 = normal, 60 = most stretched): it makes the tire narrower on the wheel, for the stretched-tire look. It is also part of the wheel offset calculation (0.1 x pulling).
 Mainly a look and track-width value; its effect on handling was not analyzed.""")
 _add("BrakeDisc", """
-Brake disc setting stored in the save. Its effect was not analyzed.
+Brake disc size in percent of the stock disc. The game limits it by the rim: from (stock rim -2) / stock rim up to (current rim +2) / stock rim. Its effect was not analyzed.
 Disc heat in the game only changes the glow and the squeal; there is no brake fade, so a hot disc does not brake less.""")
 
 # ---- Gearing ----

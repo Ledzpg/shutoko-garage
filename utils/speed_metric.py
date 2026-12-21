@@ -962,6 +962,12 @@ def optimize(code: str, levels: dict, gears: list[float], final: float,
             "traction_first_gear_kmh": v_grip}
 
 
+def drive_label(code: str, levels: dict | None = None) -> str | None:
+    """'FWD', 'RWD' or 'AWD' for a known car (the engine swap never changes it), else None."""
+    p = _parameters(code, levels or {})
+    return p["grip"]["drive_label"] if p else None
+
+
 def compute(code: str, levels: dict, gears: list[float], final: float,
             setup: dict | None = None, grip: bool = True, reverse: float | None = None) -> dict | None:
     """Estimate the car's performance.

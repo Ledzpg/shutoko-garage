@@ -88,8 +88,8 @@ SETTING_FIELDS = [
     ("Brakes and aids", "BrakeBalaneFront", "Brake balance front"),
     ("Brakes and aids", "BrakeBalaneRear", "Brake balance rear"),
     ("Brakes and aids", "TractionControl", "Traction control"),
-    ("Brakes and aids", "TCS", "TCS (0/1)"),
-    ("Brakes and aids", "ABS", "ABS (0/1)"),
+    ("Brakes and aids", "TCS", "TCS"),
+    ("Brakes and aids", "ABS", "ABS"),
     ("Differential (LSD)", "LSDFrontInitialTorque", "LSD front initial torque"),
     ("Differential (LSD)", "LSDFrontRatio", "LSD front ratio"),
     ("Differential (LSD)", "LSDTypeFront", "LSD front type"),
@@ -100,6 +100,19 @@ SETTING_FIELDS = [
     ("Differential (LSD)", "LSDTypeRear", "LSD rear type"),
     ("Differential (LSD)", "TorqueBalane", "Torque balance (front/rear)"),
 ]
+
+# The game's tune screen shows some values divided by 10 (save -30 = menu -3). Everything inside the
+# program (profiles, suggestions, the save) keeps the save's numbers; only the form converts.
+DISPLAY_SCALE = {"CamberFront": 10, "CamberRear": 10, "RideHeightFront": 10, "RideHeightRear": 10,
+                 "OffsetFront": 10, "OffsetRear": 10}
+
+# Values the game's menu allows, in menu units (min and max of each slider on the alignment screen)
+MENU_CHOICES = {"CamberFront": (-10, 10), "CamberRear": (-10, 10), "ToeFront": (-5, 5), "ToeRear": (-5, 5),
+                "RideHeightFront": (-5, 5), "RideHeightRear": (-5, 5), "OffsetFront": (0, 10),
+                "OffsetRear": (0, 10)}
+
+ON_OFF_SETTINGS = ("TCS", "ABS")      # 0/1 settings shown as an OFF / ON menu
+PULLING_RANGE = (0, 60)               # the "tire width" slider of the game's alignment screen
 
 TIRE_FIELDS = [
     ("Width_0", "Width"),
@@ -124,7 +137,7 @@ PLATE_NUMBERS = [
     ("IndividualNumber0100_0", "Number, hundreds"),
     ("IndividualNumber0010_0", "Number, tens"),
     ("IndividualNumber0001_0", "Number, units"),
-    ("IndividualNumberHyphen_0", "Hyphen (0/1)"),
+    ("IndividualNumberHyphen_0", "Hyphen"),
 ]
 
 
