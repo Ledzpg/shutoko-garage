@@ -7,3 +7,5 @@ txr_use/**
 notes/**
 utils/__pycache__/**
 **.drawio
+# Personal tune profiles (C1 / Wangan) saved by the editor
+perfis_setup.json

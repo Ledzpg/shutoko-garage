@@ -7,6 +7,7 @@ import utils.patch
 import utils.car_catalog
 import utils.car_setup
 import utils.speed_metric
+import utils.tune_profiles
 
 ctk.set_appearance_mode("System")
 ctk.set_default_color_theme("green")
@@ -863,7 +864,7 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
         self._marker_label = ctk.CTkLabel(metric_row, textvariable=self._marker_var, anchor="w",
                                           font=ctk.CTkFont(family="Consolas", size=16, weight="bold"))
         self._marker_label.pack(side="left", padx=(10, 0))
-        ctk.CTkLabel(perf, textvariable=self._perf_var, justify="left", anchor="w", wraplength=470,
+        ctk.CTkLabel(perf, textvariable=self._perf_var, justify="left", anchor="w", wraplength=430,
                      font=ctk.CTkFont(family="Consolas", size=14)).pack(anchor="w")
         self._row += 1
         bar = ctk.CTkFrame(self, fg_color="transparent")
@@ -1148,6 +1149,195 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
                 text += "\n  Some ratios are outside the game's recommended range (orange)"
         return r["speed_metric"], text + "\n  (estimate, may differ slightly)"
 
+    # ----- Tune profiles (C1 / Wangan) -----
+    def _profiles_panel(self) -> None:
+        tp = utils.tune_profiles
+        self._section("Tune profiles (C1 / Wangan)")
+        self._prof_undo = None
+        self._prof_msg = ""
+        self._prof_busy = False
+        self._prof_status = ctk.StringVar(value="")
+        self._prof_gears = ctk.BooleanVar(value=False)
+        self._row += 1
+        box = ctk.CTkFrame(self, fg_color="transparent")
+        box.grid(row=self._row, column=0, columnspan=2, padx=10, pady=(2, 2), sticky="w")
+        ctk.CTkLabel(box, textvariable=self._prof_status, justify="left", anchor="w", wraplength=430,
+                     font=ctk.CTkFont(size=13)).pack(anchor="w", pady=(0, 4))
+        quiet = ("gray65", "gray35")
+        for name in tp.PROFILE_NAMES:
+            line = ctk.CTkFrame(box, fg_color="transparent")
+            line.pack(anchor="w", pady=2)
+            ctk.CTkLabel(line, text=name, width=64, anchor="w",
+                         font=ctk.CTkFont(weight="bold")).pack(side="left")
+            ctk.CTkButton(line, text=f"Use {name}", width=96,
+                          command=lambda n=name: self._profile_use(n)).pack(side="left", padx=(0, 6))
+            ctk.CTkButton(line, text="Save current", width=104, fg_color=quiet,
+                          command=lambda n=name: self._profile_save(n)).pack(side="left", padx=(0, 6))
+            ctk.CTkButton(line, text="Suggested", width=96, fg_color=quiet,
+                          command=lambda n=name: self._profile_suggested(n)).pack(side="left")
+        tools = ctk.CTkFrame(box, fg_color="transparent")
+        tools.pack(anchor="w", pady=(4, 0))
+        ctk.CTkSwitch(tools, text="Include gear ratios when saving",
+                      variable=self._prof_gears).pack(side="left", padx=(0, 12))
+        ctk.CTkButton(tools, text="Undo", width=70, fg_color=quiet,
+                      command=self._profile_undo_click).pack(side="left")
+        ctk.CTkLabel(box, justify="left", anchor="w", text_color="gray", wraplength=430,
+                     font=ctk.CTkFont(size=12),
+                     text="Profiles are saved per car model in perfis_setup.json (next to the program). "
+                          "Use fills the fields below; press Save to write it to the game. "
+                          "Suggested values come from the car's physics and are not tested in the "
+                          "game; toe and torque balance are left as they are.").pack(anchor="w", pady=(4, 0))
+
+    def _profile_code(self):
+        info = getattr(self, "_perf_info", None)
+        return info["code"] if info else None
+
+    def _form_settings(self):
+        """Numeric setting values from the form, or None when one is not a number."""
+        cs = utils.car_setup
+        out = {}
+        try:
+            for key in getattr(self, "setting_keys", []):
+                raw = self.vars[f"set_{key}"].get()
+                out[key] = (cs.lsd_type_value(raw) if key in cs.LSD_TYPE_KEYS
+                            else float(str(raw).strip().replace(",", ".")))
+        except (KeyError, ValueError):
+            return None
+        return out
+
+    def _form_gears(self):
+        try:
+            ratios, final = self._current_ratios()
+        except (ValueError, KeyError):
+            return None
+        return {"ratios": ratios, "final": final}
+
+    @staticmethod
+    def _plain(value) -> str:
+        f = float(value)
+        return str(int(f)) if f.is_integer() else str(f)
+
+    def _fill_settings(self, settings: dict) -> None:
+        cs = utils.car_setup
+        self._prof_busy = True
+        try:
+            for key, value in settings.items():
+                name = f"set_{key}"
+                if key not in getattr(self, "setting_keys", []) or name not in self.vars:
+                    continue
+                self.vars[name].set(cs.lsd_type_label(int(value)) if key in cs.LSD_TYPE_KEYS
+                                    else self._plain(value))
+        finally:
+            self._prof_busy = False
+
+    def _fill_gears(self, gears: dict) -> bool:
+        count = len([n for n in self.vars if n.startswith("gear") and n[4:].isdigit()])
+        if len(gears["ratios"]) != count:
+            return False
+        self._prof_busy = True
+        try:
+            for i, r in enumerate(gears["ratios"], start=1):
+                self.vars[f"gear{i}"].set(self._plain(r) if float(r).is_integer() else str(r))
+            self.vars["final"].set(str(gears["final"]))
+        finally:
+            self._prof_busy = False
+        return True
+
+    def _remember_for_undo(self) -> None:
+        self._prof_undo = (self._form_settings(), self._form_gears())
+
+    def _profile_message(self, text: str) -> None:
+        self._prof_msg = text
+        self._update_profile_status()
+
+    def _profile_save(self, name: str) -> None:
+        tp = utils.tune_profiles
+        code = self._profile_code()
+        settings = self._form_settings()
+        if code is None or not settings:
+            self._profile_message("Cannot save: this car is not recognized or a value is not a number.")
+            return
+        gears = None
+        if self._prof_gears.get():
+            gears = self._form_gears()
+            if gears is None:
+                self._profile_message("Cannot save: type valid numbers in the gear fields first.")
+                return
+        if name in tp.get(code) and not messagebox.askyesno(
+                "Tune profiles", f"Replace the saved {name} profile of {code}?"):
+            return
+        try:
+            tp.save_profile(code, name, settings, gears)
+        except OSError as err:
+            messagebox.showerror("Tune profiles", f"Could not write {tp.store_path()}\n\n{err}")
+            return
+        self._profile_message(f"Saved the current values as {name}"
+                              f"{' (with gear ratios)' if gears else ''}.")
+
+    def _profile_use(self, name: str) -> None:
+        tp = utils.tune_profiles
+        code = self._profile_code()
+        profile = tp.get(code).get(name) if code else None
+        if profile is None:
+            self._profile_message(f"No {name} profile saved for this car yet. Set the car up and press "
+                                  f"'Save current', or try 'Suggested'.")
+            return
+        self._remember_for_undo()
+        self._fill_settings(profile["settings"])
+        note = ""
+        if profile.get("gears") and not self._fill_gears(profile["gears"]):
+            note = " Gear ratios were not loaded (different number of gears)."
+        self._profile_message(f"{name} loaded.{note} Press Save to write it to the game.")
+
+    def _profile_suggested(self, name: str) -> None:
+        tp = utils.tune_profiles
+        code = self._profile_code()
+        preset = tp.suggested(code, name) if code else None
+        if not preset:
+            self._profile_message("There are no suggested values for this car.")
+            return
+        self._remember_for_undo()
+        self._fill_settings(preset)
+        self._profile_message(f"Suggested {name} values loaded (not tested in the game). "
+                              "Use 'Save current' to keep them as your profile, or Save to write them.")
+
+    def _profile_undo_click(self) -> None:
+        if not self._prof_undo:
+            self._profile_message("Nothing to undo.")
+            return
+        settings, gears = self._prof_undo
+        self._prof_undo = None
+        if settings:
+            self._fill_settings(settings)
+        if gears:
+            self._fill_gears(gears)
+        self._profile_message("Previous values restored.")
+
+    def _on_form_change(self) -> None:
+        if getattr(self, "_prof_busy", False):
+            return
+        self._prof_msg = ""
+        self._update_profile_status()
+
+    def _update_profile_status(self) -> None:
+        try:
+            tp = utils.tune_profiles
+            code = self._profile_code()
+            if code is None:
+                state = "This car is not recognized, so profiles are not available."
+            else:
+                saved = tp.get(code)
+                settings = self._form_settings() or {}
+                gears = self._form_gears()
+                same = [n for n in tp.PROFILE_NAMES if n in saved and tp.matches(saved[n], settings, gears)]
+                have = ", ".join(n for n in tp.PROFILE_NAMES if n in saved) or "none yet"
+                state = (f"{code}: saved profiles: {have}. "
+                         + (f"Current values = {' and '.join(same)}." if same
+                            else "Current values do not match a saved profile."))
+            self._prof_status.set((self._prof_msg + "\n" if self._prof_msg else "") + state)
+        except Exception:
+            self._prof_status.set("")
+
     # ----- Load / collect -----
     def load(self) -> None:
         id = self.vehicle_list.get_last_selected_id()
@@ -1162,13 +1352,14 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
         cs = utils.car_setup
         self.sync_selector()
 
+        self._perf_info = utils.io.get_car_tuning(id)
+        self._profiles_panel()
         self._section("Gearing")
         gears = setup["gears"]
         self._row += 1
         ctk.CTkLabel(self, text=f"Number of gears: {gears['count']} (cannot be changed)").grid(
             row=self._row, column=0, columnspan=2, padx=10, pady=3, sticky="w")
         sm = utils.speed_metric
-        self._perf_info = utils.io.get_car_tuning(id)
         known = self._perf_info is not None and sm.has_car(self._perf_info["code"])
         ideal = sm.ideal_ranges(self._perf_info["code"]) if known else None
         self._perf_baseline = self._compute_saved_metric(gears)
@@ -1216,6 +1407,10 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
             if name in self.vars:
                 self.vars[name].trace_add("write", lambda *_: self._update_performance())
         self._update_performance()
+        for name, var in self.vars.items():
+            if name.startswith("set_") or (name.startswith("gear") and name[4:].isdigit()) or name == "final":
+                var.trace_add("write", lambda *_: self._on_form_change())
+        self._update_profile_status()
 
         self._section("Paint")
         paint = setup["paint"]
