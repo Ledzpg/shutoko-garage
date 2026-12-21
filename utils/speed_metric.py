@@ -96,9 +96,11 @@ def _torque_map(level: dict) -> list:
 
 
 # --- Turbo lag (decoded from the game's engine code) ---------------------------------------
-# The turbine speed follows  d(omega)/dt = (drive - omega * DRAG) / INERTIA  with
+# The turbine speed follows  d(omega)/dt = (drive - omega * drag) / INERTIA  with
 # drive = rpm_scaled * (4 - wastegate_timer) * rise_coef / 8, and the boost pressure is
 # omega^2 * K, capped at the car's max boost. Engine torque scales with (1 + boost).
+# TURBO_DRAG is the native default (UPowerUnitModelIcu+0x450); in-game SetTurboParameter
+# (0x145b8a600) overrides it with PowerUnit index 7 (0.03 at lv 0-4, 0.025 at 5-6, 0.02 at 7-9).
 TURBO_DRAG = 0.02
 TURBO_INERTIA = 0.02
 TURBO_K = 1.5e-10
@@ -118,7 +120,7 @@ def _turbo_state(p: dict):
     """Fresh turbo state for a car (None when the car has no turbo)."""
     if p.get("boost", 0.0) <= 0.0:
         return None
-    return [0.0, 0.0, 0.0, p["boost"], p["rise"], p["max_rpm"]]
+    return [0.0, 0.0, 0.0, p["boost"], p["rise"], p["max_rpm"], p.get("turbo_drag", TURBO_DRAG)]
 
 
 def _turbo_step(s: list, rpm: float, dt: float, shifting: bool = False) -> float:
@@ -133,7 +135,7 @@ def _turbo_step(s: list, rpm: float, dt: float, shifting: bool = False) -> float
     else:
         s[1] = min(s[1] + dt, TURBO_WG_MAX)
     drive = scaled * (TURBO_WG_MAX - s[1]) * s[4] * TURBO_RISE_GAIN
-    omega = s[0] + (drive - s[0] * TURBO_DRAG) / TURBO_INERTIA * dt
+    omega = s[0] + (drive - s[0] * s[6]) / TURBO_INERTIA * dt
     if omega < 0.0:
         omega = 0.0
     s[0] = omega
@@ -579,6 +581,7 @@ def _parameters(code: str, levels: dict, setup: dict | None = None) -> dict | No
         "gear_change_time": gear_change,
         "boost": boost,
         "rise": ex_rise * it_rise,
+        "turbo_drag": pup[7] if len(pup) > 7 and pup[7] > 0 else TURBO_DRAG,
         "grip": _grip_parameters(car, parts, lv, setup),
     }
 
