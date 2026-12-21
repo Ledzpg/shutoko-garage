@@ -99,6 +99,8 @@ def _torque_map(level: dict) -> list:
 # The turbine speed follows  d(omega)/dt = (drive - omega * drag) / INERTIA  with
 # drive = rpm_scaled * (4 - wastegate_timer) * rise_coef / 8, and the boost pressure is
 # omega^2 * K, capped at the car's max boost. Engine torque scales with (1 + boost).
+# rise_coef is not the parts' boost_rise_coef itself: SetTurboParameter / SetTurbineOmegaRiseCoef
+# (0x145b8a630, 0x145b8a5e0) store max(sqrt(boost_rise_coef), 1.0) in UPowerUnitModelIcu+0x1d0.
 # TURBO_DRAG is the native default (UPowerUnitModelIcu+0x450); in-game SetTurboParameter
 # (0x145b8a600) overrides it with PowerUnit index 7 (0.03 at lv 0-4, 0.025 at 5-6, 0.02 at 7-9).
 TURBO_DRAG = 0.02
@@ -111,16 +113,23 @@ TURBO_WG_MAX = 4.0
 # Seconds the turbine has been spinning at full throttle when the race is released. The boost gauge
 # on the HUD shows (boost * throttle - (1 - throttle) * 0.8), so a positive reading before the GO means
 # the throttle is high, not low. The player's BNR34 (screenshots: 5000 rpm and 0.17 bar at 59 km/h, then
-# 0.31 bar 0.168 s after the GO) fits a turbine that has been driven for about 0.35 s; how the game
-# decides this moment is not known, so it is a calibration on one car.
-TURBO_PRESTART_S = 0.35
+# 0.31 bar 0.168 s after the GO) fits a turbine that has been driven for about 0.45 s (it was 0.35 s
+# before the square root of boost_rise_coef was applied); how the game decides this moment is not
+# known, so it is a calibration on one car.
+TURBO_PRESTART_S = 0.45
+
+
+def _turbo_rise(boost_rise_coef: float) -> float:
+    """Coefficient the game's turbine actually uses (see the note above)."""
+    return max(math.sqrt(boost_rise_coef), 1.0)
 
 
 def _turbo_state(p: dict):
     """Fresh turbo state for a car (None when the car has no turbo)."""
     if p.get("boost", 0.0) <= 0.0:
         return None
-    return [0.0, 0.0, 0.0, p["boost"], p["rise"], p["max_rpm"], p.get("turbo_drag", TURBO_DRAG)]
+    return [0.0, 0.0, 0.0, p["boost"], _turbo_rise(p["rise"]), p["max_rpm"],
+            p.get("turbo_drag", TURBO_DRAG)]
 
 
 def _turbo_step(s: list, rpm: float, dt: float, shifting: bool = False) -> float:
