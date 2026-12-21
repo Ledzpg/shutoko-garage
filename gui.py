@@ -1400,9 +1400,9 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
                          font=ctk.CTkFont(weight="bold")).pack(side="left")
             ctk.CTkButton(line, text=f"Use {name}", width=96,
                           command=lambda n=name: self._profile_use(n)).pack(side="left", padx=(0, 6))
-            ctk.CTkButton(line, text="Save current", width=104, fg_color=quiet,
+            ctk.CTkButton(line, text="Save current", width=104,
                           command=lambda n=name: self._profile_save(n)).pack(side="left", padx=(0, 6))
-            ctk.CTkButton(line, text="Suggested", width=96, fg_color=quiet,
+            ctk.CTkButton(line, text="Suggested", width=96,
                           command=lambda n=name: self._profile_suggested(n)).pack(side="left")
         tools = ctk.CTkFrame(box, fg_color="transparent")
         tools.pack(anchor="w", pady=(4, 0))

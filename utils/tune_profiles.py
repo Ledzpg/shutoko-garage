@@ -134,4 +134,12 @@ def suggested(code: str, name: str) -> dict | None:
                 _presets_cache = json.load(f).get("cars", {})
         except (OSError, ValueError):
             _presets_cache = {}
-    return _presets_cache.get(code, {}).get(name)
+    preset = _presets_cache.get(code, {}).get(name)
+    return _on_menu_steps(preset) if preset else preset
+
+
+def _on_menu_steps(preset: dict) -> dict:
+    """The game's menu moves camber, ride height and offset in whole steps (10 in the save) and truncates
+    toward zero when it sends them to the car; the tables have half steps (-25 = -2.5), so use what the game would use."""
+    return {key: (int(value / 10) * 10 if key.startswith(("Camber", "RideHeight", "Offset")) else value)
+            for key, value in preset.items()}
