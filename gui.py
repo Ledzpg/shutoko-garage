@@ -134,6 +134,8 @@ class control_section(ctk.CTkFrame):
             utils.io.set_vehicle_upgrade(data, id)
             if setup is not None:
                 utils.io.set_car_setup(id, setup)
+                if self.vehicle_setup.loaded_id == id:
+                    self.vehicle_setup.mark_saved()
         
         # Now we refresh player stats
         self.open_act_player_stats_handler()
@@ -848,9 +850,21 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
         self._perf_gear_count = gear_count
         self._row += 1
         self._perf_var = ctk.StringVar(value="")
-        ctk.CTkLabel(self, textvariable=self._perf_var, justify="left", anchor="w", wraplength=400,
-                     font=ctk.CTkFont(family="Consolas", size=12)).grid(
-            row=self._row, column=0, columnspan=2, padx=10, pady=(6, 2), sticky="w")
+        self._metric_var = ctk.StringVar(value="")
+        self._marker_var = ctk.StringVar(value="")
+        perf = ctk.CTkFrame(self, fg_color="transparent")
+        perf.grid(row=self._row, column=0, columnspan=2, padx=10, pady=(6, 2), sticky="w")
+        ctk.CTkLabel(perf, text="Estimated performance", anchor="w",
+                     font=ctk.CTkFont(family="Consolas", size=15, weight="bold")).pack(anchor="w")
+        metric_row = ctk.CTkFrame(perf, fg_color="transparent")
+        metric_row.pack(anchor="w", padx=(18, 0))
+        ctk.CTkLabel(metric_row, textvariable=self._metric_var, anchor="w",
+                     font=ctk.CTkFont(family="Consolas", size=16, weight="bold")).pack(side="left")
+        self._marker_label = ctk.CTkLabel(metric_row, textvariable=self._marker_var, anchor="w",
+                                          font=ctk.CTkFont(family="Consolas", size=16, weight="bold"))
+        self._marker_label.pack(side="left", padx=(10, 0))
+        ctk.CTkLabel(perf, textvariable=self._perf_var, justify="left", anchor="w", wraplength=470,
+                     font=ctk.CTkFont(family="Consolas", size=14)).pack(anchor="w")
         self._row += 1
         bar = ctk.CTkFrame(self, fg_color="transparent")
         bar.grid(row=self._row, column=0, columnspan=2, padx=10, pady=(2, 2), sticky="w")
@@ -1020,9 +1034,46 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
 
     def _update_performance(self) -> None:
         try:
-            self._perf_var.set(self._performance_text())
+            metric, body = self._performance_text()
         except Exception:
-            self._perf_var.set("Estimated performance: not available")
+            metric, body = None, "  Not available"
+        self._last_metric = metric
+        self._perf_var.set(body)
+        self._show_metric(metric)
+
+    def _show_metric(self, metric) -> None:
+        """Speed Metric line with an up/down marker against the value saved in the game (as in the tune screen)."""
+        if metric is None:
+            self._metric_var.set("")
+            self._marker_var.set("")
+            return
+        self._metric_var.set(f"Speed Metric: {metric:.2f}")
+        base = getattr(self, "_perf_baseline", None)
+        delta = round(metric - base, 2) if base is not None else 0.0
+        if delta > 0:
+            self._marker_var.set(f"\u25b2 +{delta:.2f}")
+            self._marker_label.configure(text_color=("#168a45", "#4cd987"))
+        elif delta < 0:
+            self._marker_var.set(f"\u25bc {delta:.2f}")
+            self._marker_label.configure(text_color=("#c0392b", "#ff6b5e"))
+        else:
+            self._marker_var.set("")
+
+    def mark_saved(self) -> None:
+        """The values on screen were just written to the save: they are the new reference for the marker."""
+        self._perf_baseline = getattr(self, "_last_metric", None)
+        self._show_metric(self._last_metric)
+
+    def _compute_saved_metric(self, gears: dict):
+        sm = utils.speed_metric
+        info = self._perf_info
+        if info is None or not sm.has_car(info["code"]) or info["swapped"]:
+            return None
+        try:
+            r = sm.compute(info["code"], info["levels"], gears["ratios"], gears["final"])
+        except Exception:
+            return None
+        return r["speed_metric"] if r else None
 
     def _set_speeds(self, values) -> None:
         """Show each gear's top speed next to its row; the fastest one is highlighted (as in the game)."""
@@ -1040,26 +1091,25 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
             var.set(f"{int(values[i - 1])} km/h")
             label.configure(text_color=accent if values[i - 1] == best else normal)
 
-    def _performance_text(self) -> str:
+    def _performance_text(self):
+        """Returns (Speed Metric or None, text of the other lines)."""
         sm = utils.speed_metric
         info = self._perf_info
-        head = "Estimated performance"
         self._set_speeds(None)
         if info is None or not sm.has_car(info["code"]):
-            return head + "\n  Not available for this car."
+            return None, "  Not available for this car."
         if info["swapped"]:
-            return head + "\n  Not available: this car has an engine swap."
+            return None, "  Not available: this car has an engine swap."
         try:
             ratios, final = self._current_ratios()
         except ValueError:
-            return head + "\n  (type valid numbers in the gear fields)"
+            return None, "  (type valid numbers in the gear fields)"
         r = sm.compute(info["code"], info["levels"], ratios, final, setup=self._current_grip_setup())
         if r is None:
-            return head + "\n  (gear ratios must be greater than zero)"
+            return None, "  (gear ratios must be greater than zero)"
         self._set_speeds(r["gear_speeds"])
         t150 = f"{r['time_0_150']:.1f} s" if r["time_0_150"] else "never"
-        text = (f"{head}\n  Speed Metric: {r['speed_metric']:.2f}\n"
-                f"  Top speed: {int(r['top_speed'])} km/h\n"
+        text = (f"  Top speed: {int(r['top_speed'])} km/h\n"
                 f"  Weight: {int(r['mass'])} kg   0-150: {t150}")
         if r["rolling_time"]:
             roll = f"  Rolling start {int(sm.ROLLING_START_KMH)}-150: {r['rolling_time']:.1f} s"
@@ -1096,7 +1146,7 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
             values = ratios + [final]
             if any(not (lo - 1e-9 <= v <= hi + 1e-9) for v, (lo, hi) in zip(values, bands)):
                 text += "\n  Some ratios are outside the game's recommended range (orange)"
-        return text + "\n  (estimate, may differ slightly)"
+        return r["speed_metric"], text + "\n  (estimate, may differ slightly)"
 
     # ----- Load / collect -----
     def load(self) -> None:
@@ -1121,6 +1171,8 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
         self._perf_info = utils.io.get_car_tuning(id)
         known = self._perf_info is not None and sm.has_car(self._perf_info["code"])
         ideal = sm.ideal_ranges(self._perf_info["code"]) if known else None
+        self._perf_baseline = self._compute_saved_metric(gears)
+        self._last_metric = None
         self._speed_vars = {}
         self.ideal = ideal
         for i, ratio in enumerate(gears["ratios"], start=1):
