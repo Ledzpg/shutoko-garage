@@ -963,7 +963,7 @@ def optimize(code: str, levels: dict, gears: list[float], final: float,
 
 
 def compute(code: str, levels: dict, gears: list[float], final: float,
-            setup: dict | None = None, grip: bool = True) -> dict | None:
+            setup: dict | None = None, grip: bool = True, reverse: float | None = None) -> dict | None:
     """Estimate the car's performance.
 
     ``levels`` maps a tune kind ('PowerUnit', 'Body', ...) to its level, either as stored in
@@ -1015,6 +1015,8 @@ def compute(code: str, levels: dict, gears: list[float], final: float,
         "start_info": start_info,
         "nitro_seconds": nitro_s,
         "gear_speeds": per_gear,
+        # Reverse gear at the redline, same model as the forward gears (not shown by the game)
+        "reverse_speed": (_gear_speeds(p, [reverse], final)[0] if reverse and reverse > 0 else None),
         "redline": p["redline"],
         "traction_limited_until": (nitro_info or start_info).get("traction_limited_until"),
         "traction_limited_until_full_boost": fb_info.get("traction_limited_until"),

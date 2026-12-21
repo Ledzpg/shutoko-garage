@@ -1,5 +1,9 @@
 import customtkinter as ctk
-from tkinter import messagebox
+import utils.i18n
+utils.i18n.set_language(utils.i18n.load_preference())
+utils.i18n.install(ctk)
+from utils.i18n import T, t, tr
+messagebox = utils.i18n.messagebox
 import utils.constants
 import utils.io
 import utils.utils
@@ -8,6 +12,7 @@ import utils.car_catalog
 import utils.car_setup
 import utils.speed_metric
 import utils.tune_profiles
+import utils.setting_help
 
 ctk.set_appearance_mode("System")
 ctk.set_default_color_theme("green")
@@ -71,9 +76,23 @@ class control_section(ctk.CTkFrame):
                                         command=self.button_credits)
         self.author_info.grid(row=9, column=0,
                               padx=20, pady=(0, 20), sticky="ews")
+
+        self.button_language = ctk.CTkButton(self, text=self.language_text(),
+                                             command=self.button_language_callback)
+        self.button_language.grid(row=11, column=0, padx=20, pady=(0, 20), sticky="sew")
         
         self.append_control_tooltips()
         self.grid_rowconfigure(6, weight=1)
+
+    @staticmethod
+    def language_text():
+        return T("Language: {name}", name=utils.i18n.LANGUAGES[utils.i18n.language()])
+
+    def button_language_callback(self) -> None:
+        """Switch to the next interface language and refresh every text on screen."""
+        utils.i18n.set_language(utils.i18n.next_language(), remember=True)
+        self.button_language.configure(text=self.language_text())
+        self.winfo_toplevel().refresh_language()
 
     # Callback for open button and initiator for loading data
     def button_open_callback(self, event=None) -> None:
@@ -121,7 +140,7 @@ class control_section(ctk.CTkFrame):
             try:
                 utils.car_setup.normalize_setup(setup)
             except ValueError as err:
-                messagebox.showerror("Vehicle Setup", f"Nothing was applied.\n\n{err}")
+                messagebox.showerror("Vehicle Setup", t("Nothing was applied.\n\n{err}", err=err))
                 return False
 
         # We save the player data first
@@ -146,7 +165,8 @@ class control_section(ctk.CTkFrame):
         last_data = self.vehicle_list.get_last_selected_vehicle()
         ret = utils.io.get_vehicle_preset(last_data)
         if ret:
-            messagebox.showinfo("Car Preset Exported!", f"#{last_data[0]}-{last_data[1]} Preset has been exported")
+            messagebox.showinfo("Car Preset Exported!", t("#{id}-{name} Preset has been exported",
+                                                         id=last_data[0], name=last_data[1]))
 
     def button_import_prst_callback(self) -> None:
         last_data = self.vehicle_list.get_last_selected_vehicle()
@@ -154,19 +174,21 @@ class control_section(ctk.CTkFrame):
         self.vehicle_upgrades.get_vehicle_upgrades()
         self.vehicle_setup.load()
         if ret:
-            messagebox.showinfo("Car Preset Imported!", f"Preset has been applied to #{last_data[0]}-{last_data[1]}")
+            messagebox.showinfo("Car Preset Imported!", t("Preset has been applied to #{id}-{name}",
+                                                         id=last_data[0], name=last_data[1]))
 
     def button_credits(self) -> None:
         messagebox.showinfo("Credits", f"{utils.constants.MAIN_AUTHOR}")
 
     def button_rm_car_callback (self) -> None:
         last_data = self.vehicle_list.get_last_selected_vehicle()
-        ret = messagebox.askyesno(f"Delete #{last_data[0]} {last_data[1]}",
-                            f"Are you sure to delete #{last_data[0]} {last_data[1]}?")
+        ret = messagebox.askyesno(t("Delete #{id} {name}", id=last_data[0], name=last_data[1]),
+                                  t("Are you sure to delete #{id} {name}?", id=last_data[0], name=last_data[1]))
         if ret:
             utils.io.rm_vehicle(last_data[0])
             self.open_act_vehicle_list_handler()
-            messagebox.showinfo("Car removed!", f"Car #{last_data[0]} {last_data[1]} has been removed")
+            messagebox.showinfo("Car removed!", t("Car #{id} {name} has been removed",
+                                                  id=last_data[0], name=last_data[1]))
 
     def button_add_car_callback (self) -> None:
         owned, _ = utils.io.get_car_list()
@@ -183,8 +205,8 @@ class control_section(ctk.CTkFrame):
         if action == "dealer":
             added = utils.io.unlock_dealer_cars(codes)
             messagebox.showinfo("Dealership",
-                                f"{added} car(s) unlocked in the dealership"
-                                f" ({len(codes) - added} already available).")
+                                t("{added} car(s) unlocked in the dealership ({already} already available).",
+                                  added=added, already=len(codes) - added))
             return
 
         for chassis in codes:
@@ -192,8 +214,7 @@ class control_section(ctk.CTkFrame):
             count = utils.io.increment_player_car_count(count)
             utils.io.add_vehicles(count, chassis)
         self.open_act_vehicle_list_handler()
-        messagebox.showinfo("New Car",
-                            f"{len(codes)} car(s) added to your garage!")
+        messagebox.showinfo("New Car", t("{count} car(s) added to your garage!", count=len(codes)))
     
     def button_patch_callback(self) -> None:
         if self.save_dir:
@@ -385,7 +406,7 @@ class vehicle_list_tab(ctk.CTkScrollableFrame):
         master.grid_rowconfigure(0, weight=1)
 
         # Label and Entry placeholder
-        self.equipped_car = ctk.CTkLabel(self, text=f"Load Save File First!")
+        self.equipped_car = ctk.CTkLabel(self, text="Load Save File First!")
         self.equipped_car.grid(row=0, column=0, padx=10, pady=(5,0), sticky="ew")
     
     # For deconstruct placeholder label and previous entries
@@ -656,6 +677,9 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
 
         self.loaded_id = 0
         self.vars = {}
+        self._wrap_labels = []
+        self._wrap_job = None
+        self.bind("<Configure>", lambda _e: self._schedule_wrap(), add="+")
         self.show_message("Select a car in 'Vehicles List' first.")
 
     # ----- Vehicle selector -----
@@ -670,7 +694,7 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
         self.selector.configure(values=labels)
         current = self.vehicle_list.get_last_selected_id() if hasattr(self, "vehicle_list") else 0
         match = [l for (i, _), l in zip(self._selector_cars, labels) if i == current]
-        self.selector_var.set(match[0] if match else ("Select a car" if labels else "Open a save first"))
+        self.selector_var.set(match[0] if match else (tr("Select a car") if labels else tr("Open a save first")))
 
     def _select_car_index(self, idx: int) -> None:
         if not 0 <= idx < len(self._selector_cars):
@@ -701,7 +725,31 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
         for widget in self.winfo_children():
             widget.destroy()
         self.vars = {}
+        self._wrap_labels = []
         self.loaded_id = 0
+
+    def _autowrap(self, label, margin: int = 70, minimum: int = 260):
+        """Make a long text wrap at the width the window really has, not at a fixed size."""
+        self._wrap_labels.append((label, margin, minimum))
+        label.after(30, self._refit_wraps)
+        return label
+
+    def _schedule_wrap(self) -> None:
+        if self._wrap_job is None:
+            self._wrap_job = self.after(40, self._refit_wraps)
+
+    def _refit_wraps(self) -> None:
+        self._wrap_job = None
+        width = self.winfo_width()
+        if width <= 1:
+            return
+        for label, margin, minimum in list(self._wrap_labels):
+            try:
+                target = max(minimum, width - margin)
+                if int(label.cget("wraplength")) != target:
+                    label.configure(wraplength=target)
+            except Exception:       # the label was destroyed by a reload
+                pass
 
     def show_message(self, text: str) -> None:
         self.clean_widget()
@@ -716,20 +764,49 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
 
     def _entry(self, name: str, label: str, value, width: int = 120) -> ctk.StringVar:
         self._row += 1
-        ctk.CTkLabel(self, text=label, wraplength=150, justify="left").grid(
-            row=self._row, column=0, padx=10, pady=3, sticky="w")
+        lbl = ctk.CTkLabel(self, text=label, wraplength=150, justify="left")
+        lbl.grid(row=self._row, column=0, padx=10, pady=3, sticky="w")
         var = ctk.StringVar(value=str(value))
-        ctk.CTkEntry(self, textvariable=var, width=width).grid(
-            row=self._row, column=1, padx=10, pady=3, sticky="e")
+        entry = ctk.CTkEntry(self, textvariable=var, width=width)
+        entry.grid(row=self._row, column=1, padx=10, pady=3, sticky="e")
+        self._attach_help(name, lbl, entry)
         self.vars[name] = var
         return var
+
+    def _reverse_row(self, value) -> None:
+        """Reverse ratio with the speed it reaches at the redline, aligned with the forward gears."""
+        self._row += 1
+        lbl = ctk.CTkLabel(self, text=T("Reverse gear"), wraplength=150, justify="left")
+        lbl.grid(row=self._row, column=0, padx=10, pady=3, sticky="w")
+        holder = ctk.CTkFrame(self, fg_color="transparent")
+        holder.grid(row=self._row, column=1, padx=10, pady=3, sticky="e")
+        var = ctk.StringVar(value=str(value))
+        entry = ctk.CTkEntry(holder, textvariable=var, width=54)
+        entry.pack(side="left")
+        self._reverse_speed_var = ctk.StringVar(value="")
+        ctk.CTkLabel(holder, textvariable=self._reverse_speed_var, width=62, anchor="e").pack(
+            side="left", padx=(4, 0))
+        self._attach_help("reverse", lbl, entry)
+        self.vars["reverse"] = var
+
+    def _attach_help(self, name: str, *widgets) -> None:
+        """Hover explanation of a field (see utils/setting_help.py); labels of ignored fields turn gray."""
+        found = utils.setting_help.help_for(name)
+        if found is None:
+            return
+        status, _ = found
+        if status:
+            widgets[0].configure(text_color="gray")
+        current = lambda n=name: utils.setting_help.help_for(n)[1]   # re-read each time: follows the language
+        for w in widgets:
+            utils.utils.ToolTip(w, current)
 
     def _ratio_row(self, name: str, label: str, value, lo: float, hi: float,
                    band=None, speed: bool = False) -> None:
         """Gear ratio with -/+ buttons and a slider, like the game's tune screen (step 0.001)."""
         self._row += 1
-        ctk.CTkLabel(self, text=label, wraplength=150, justify="left").grid(
-            row=self._row, column=0, padx=10, pady=3, sticky="w")
+        lbl = ctk.CTkLabel(self, text=label, wraplength=150, justify="left")
+        lbl.grid(row=self._row, column=0, padx=10, pady=3, sticky="w")
         holder = ctk.CTkFrame(self, fg_color="transparent")
         holder.grid(row=self._row, column=1, padx=10, pady=3, sticky="e")
         var = ctk.StringVar(value=str(value))
@@ -788,7 +865,9 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
         slider = RangeSlider(holder, lo, hi, band=band, width=84, command=on_slide)
         slider.pack(side="left", padx=4)
         hold_button("+", 0.001).pack(side="left", padx=(0, 4))
-        ctk.CTkEntry(holder, textvariable=var, width=54).pack(side="left")
+        ratio_entry = ctk.CTkEntry(holder, textvariable=var, width=54)
+        ratio_entry.pack(side="left")
+        self._attach_help(name, lbl, ratio_entry)
         if speed:
             speed_var = ctk.StringVar(value="")
             label_w = ctk.CTkLabel(holder, textvariable=speed_var, width=62, anchor="e")
@@ -803,11 +882,12 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
 
     def _option(self, name: str, label: str, values, value, width: int = 160) -> None:
         self._row += 1
-        ctk.CTkLabel(self, text=label, wraplength=150, justify="left").grid(
-            row=self._row, column=0, padx=10, pady=3, sticky="w")
+        lbl = ctk.CTkLabel(self, text=label, wraplength=150, justify="left")
+        lbl.grid(row=self._row, column=0, padx=10, pady=3, sticky="w")
         var = ctk.StringVar(value=str(value))
-        ctk.CTkComboBox(self, values=list(values), variable=var, width=width,
-                        state="readonly").grid(row=self._row, column=1, padx=10, pady=3, sticky="e")
+        combo = ctk.CTkComboBox(self, values=list(values), variable=var, width=width, state="readonly")
+        combo.grid(row=self._row, column=1, padx=10, pady=3, sticky="e")
+        self._attach_help(name, lbl, combo)
         self.vars[name] = var
 
     def _switch(self, name: str, label: str, value: bool) -> None:
@@ -864,8 +944,10 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
         self._marker_label = ctk.CTkLabel(metric_row, textvariable=self._marker_var, anchor="w",
                                           font=ctk.CTkFont(family="Consolas", size=16, weight="bold"))
         self._marker_label.pack(side="left", padx=(10, 0))
-        ctk.CTkLabel(perf, textvariable=self._perf_var, justify="left", anchor="w", wraplength=430,
-                     font=ctk.CTkFont(family="Consolas", size=14)).pack(anchor="w")
+        perf_label = ctk.CTkLabel(perf, textvariable=self._perf_var, justify="left", anchor="w",
+                                  wraplength=430, font=ctk.CTkFont(family="Consolas", size=14))
+        perf_label.pack(anchor="w")
+        self._autowrap(perf_label, margin=34)
         self._row += 1
         bar = ctk.CTkFrame(self, fg_color="transparent")
         bar.grid(row=self._row, column=0, columnspan=2, padx=10, pady=(2, 2), sticky="w")
@@ -902,11 +984,12 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
         ctk.CTkEntry(roll, textvariable=self.opt_start, width=46).pack(side="left", padx=(6, 0))
         self._row += 1
         self.opt_status = ctk.StringVar(value="")
-        ctk.CTkLabel(self, textvariable=self.opt_status, justify="left", anchor="w",
-                     text_color="gray", wraplength=400).grid(row=self._row, column=0, columnspan=2,
-                                             padx=10, pady=(0, 4), sticky="w")
+        status_label = ctk.CTkLabel(self, textvariable=self.opt_status, justify="left", anchor="w",
+                                    text_color="gray", wraplength=400)
+        status_label.grid(row=self._row, column=0, columnspan=2, padx=10, pady=(0, 4), sticky="w")
+        self._autowrap(status_label, margin=34)
         self._opt_job = None
-        for name in [f"gear{i}" for i in range(1, gear_count + 1)] + ["final"]:
+        for name in [f"gear{i}" for i in range(1, gear_count + 1)] + ["final", "reverse"]:
             self.vars[name].trace_add("write", lambda *_: self._update_performance())
         self._update_performance()
 
@@ -956,12 +1039,12 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
             self._opt_job["cancel"] = True      # second click cancels
             return
         if info is None or info["swapped"] or not sm.has_car(info["code"]):
-            self.opt_status.set("Not available for this car.")
+            self.opt_status.set(tr("Not available for this car."))
             return
         try:
             ratios, final = self._current_ratios()
         except ValueError:
-            self.opt_status.set("Type valid numbers in the gear fields first.")
+            self.opt_status.set(tr("Type valid numbers in the gear fields first."))
             return
         auto_first = self.opt_auto_first.get()
         try:
@@ -976,11 +1059,11 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
                     raise ValueError
                 first_window = (lo_v, hi_v)
         except ValueError:
-            self.opt_status.set("Check the 1st gear speeds (lowest first) and the rolling start speed (below 150).")
+            self.opt_status.set(tr("Check the 1st gear speeds (lowest first) and the rolling start speed (below 150)."))
             return
         cap = self._metric_cap()
         if cap is False:
-            self.opt_status.set("Max Speed Metric: type a number, or leave it empty for no limit.")
+            self.opt_status.set(tr("Max Speed Metric: type a number, or leave it empty for no limit."))
             return
         grip_setup = self._current_grip_setup()
         before = sm.compute(info["code"], info["levels"], ratios, final, setup=grip_setup)
@@ -988,7 +1071,7 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
                "before": before["speed_metric"] if before else None}
         self._opt_job = job
         self.opt_button.configure(text="Cancel")
-        self.opt_status.set("Searching... (a few seconds)")
+        self.opt_status.set(tr("Searching... (a few seconds)"))
         within = self.opt_ideal.get()
         balanced = self.opt_balanced.get()
 
@@ -1017,27 +1100,26 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
             return                                  # another car was opened meanwhile
         self.opt_button.configure(text="Find best gear ratios")
         if isinstance(result, Exception) or result is None:
-            self.opt_status.set("Could not find gears that fit these rules. Try a wider 1st gear "
-                                "speed range or turn off 'Stay in recommended range'.")
+            self.opt_status.set(tr("Could not find gears that fit these rules. Try a wider 1st gear "
+                                   "speed range or turn off 'Stay in recommended range'."))
             return
         for i, g in enumerate(result["gears"], start=1):
             self.vars[f"gear{i}"].set(f"{g:.3f}")
         self.vars["final"].set(f"{result['final']:.3f}")
         after = result["result"]["speed_metric"]
-        note = " (stopped early)" if job["cancel"] else ""
+        note = tr(" (stopped early)") if job["cancel"] else ""
         if not result.get("within_limit", True):
-            note += (" Could not get under the Speed Metric limit with gear ratios alone "
-                     "(closest found).")
+            note += tr(" Could not get under the Speed Metric limit with gear ratios alone (closest found).")
         if result.get("relaxed"):
-            note += " The recommended range could not give that 1st gear, so the full slider range was used."
-        self.opt_status.set(f"Speed Metric {job['before']:.2f} -> {after:.2f}{note}. "
-                            "Not saved until you press Apply Changes.")
+            note += tr(" The recommended range could not give that 1st gear, so the full slider range was used.")
+        self.opt_status.set(t("Speed Metric {before:.2f} -> {after:.2f}{note}. Not saved until you press Apply Changes.",
+                              before=job["before"], after=after, note=note))
 
     def _update_performance(self) -> None:
         try:
             metric, body = self._performance_text()
         except Exception:
-            metric, body = None, "  Not available"
+            metric, body = None, "  " + tr("Not available")
         self._last_metric = metric
         self._perf_var.set(body)
         self._show_metric(metric)
@@ -1048,7 +1130,7 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
             self._metric_var.set("")
             self._marker_var.set("")
             return
-        self._metric_var.set(f"Speed Metric: {metric:.2f}")
+        self._metric_var.set(t("Speed Metric: {value:.2f}", value=metric))
         base = getattr(self, "_perf_baseline", None)
         delta = round(metric - base, 2) if base is not None else 0.0
         if delta > 0:
@@ -1097,57 +1179,78 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
         sm = utils.speed_metric
         info = self._perf_info
         self._set_speeds(None)
+        self._reverse_speed_var.set("")
         if info is None or not sm.has_car(info["code"]):
-            return None, "  Not available for this car."
+            return None, "  " + tr("Not available for this car.")
         if info["swapped"]:
-            return None, "  Not available: this car has an engine swap."
+            return None, "  " + tr("Not available: this car has an engine swap.")
         try:
             ratios, final = self._current_ratios()
         except ValueError:
-            return None, "  (type valid numbers in the gear fields)"
-        r = sm.compute(info["code"], info["levels"], ratios, final, setup=self._current_grip_setup())
+            return None, "  " + tr("(type valid numbers in the gear fields)")
+        try:
+            reverse = float(self.vars["reverse"].get().replace(",", "."))
+        except ValueError:
+            reverse = None
+        r = sm.compute(info["code"], info["levels"], ratios, final, setup=self._current_grip_setup(),
+                       reverse=reverse)
         if r is None:
-            return None, "  (gear ratios must be greater than zero)"
+            return None, "  " + tr("(gear ratios must be greater than zero)")
         self._set_speeds(r["gear_speeds"])
-        t150 = f"{r['time_0_150']:.1f} s" if r["time_0_150"] else "never"
-        text = (f"  Top speed: {int(r['top_speed'])} km/h\n"
-                f"  Weight: {int(r['mass'])} kg   0-150: {t150}")
+        if r.get("reverse_speed"):
+            self._reverse_speed_var.set(f"{int(r['reverse_speed'])} km/h")
+        t150 = f"{r['time_0_150']:.1f} s" if r["time_0_150"] else tr("never")
+        text = ("  " + t("Top speed: {v} km/h", v=int(r["top_speed"])) + "\n  "
+                + t("Weight: {kg} kg   0-150: {time}", kg=int(r["mass"]), time=t150))
         if r["rolling_time"]:
-            roll = f"  Rolling start {int(sm.ROLLING_START_KMH)}-150: {r['rolling_time']:.1f} s"
+            roll = "  " + t("Rolling start {start}-150: {time:.1f} s", start=int(sm.ROLLING_START_KMH),
+                           time=r["rolling_time"])
             if r["rolling_time_nitro"]:
-                roll += f"  (nitro: {r['rolling_time_nitro']:.1f} s, lasts {r['nitro_seconds']:.0f} s)"
+                roll += "  " + t("(nitro: {time:.1f} s, lasts {last:.0f} s)",
+                                 time=r["rolling_time_nitro"], last=r["nitro_seconds"])
             text += "\n" + roll
             info = r.get("start_info") or {}
             if info:
-                text += (f"\n  Start: gear {info['gear']}, {info['rpm']:.0f} rpm"
-                         + (f", turbo {info['boost_bar']:.2f} bar" if r.get("has_turbo") else ""))
+                text += ("\n  " + t("Start: gear {gear}, {rpm:.0f} rpm", gear=info["gear"], rpm=info["rpm"])
+                         + (t(", turbo {bar:.2f} bar", bar=info["boost_bar"]) if r.get("has_turbo") else ""))
             if r.get("has_turbo") and r.get("rolling_time_no_lag"):
-                text += f"\n  Turbo lag costs {r['rolling_time'] - r['rolling_time_no_lag']:.1f} s here"
+                text += "\n  " + t("Turbo lag costs {time:.1f} s here",
+                                       time=r["rolling_time"] - r["rolling_time_no_lag"])
             g = r.get("grip_info")
             if r.get("traction_limited_until"):
-                suffix = " (TCS off)" if (g and not g["tcs"]) else ""
-                text += f"\n  Traction limited until {int(round(r['traction_limited_until']))} km/h{suffix}"
+                suffix = tr(" (TCS off)") if (g and not g["tcs"]) else ""
+                text += "\n  " + t("Traction limited until {v} km/h{suffix}",
+                                    v=int(round(r["traction_limited_until"])), suffix=suffix)
             elif r.get("traction_limited_until_full_boost"):
-                text += f"\n  Traction limited until {int(round(r['traction_limited_until_full_boost']))} km/h (at full boost)"
+                text += "\n  " + t("Traction limited until {v} km/h (at full boost)",
+                                    v=int(round(r["traction_limited_until_full_boost"])))
             if r.get("traction_first_gear_kmh") and g:
-                text += (f"\n  Grip min 1st gear: ~{int(round(r['traction_first_gear_kmh']))} km/h "
-                         f"({g['drive_label']}, {g['front_tire_type']}/{g['rear_tire_type']}, "
-                         f"TCS {'on' if g['tcs'] else 'off'})")
+                text += "\n  " + t("Grip min 1st gear: ~{v} km/h ({drive}, {front}/{rear}, TCS {tcs})",
+                                    v=int(round(r["traction_first_gear_kmh"])), drive=g["drive_label"],
+                                    front=g["front_tire_type"], rear=g["rear_tire_type"],
+                                    tcs=tr("on") if g["tcs"] else tr("off"))
         cap = self._metric_cap()
         if cap:
             gap = r["speed_metric"] - cap
-            text += (f"\n  Limit {cap:g}: over by {gap:.2f}" if gap > 0
-                     else f"\n  Limit {cap:g}: OK ({-gap:.2f} below)")
+            text += ("\n  " + (t("Limit {cap:g}: over by {gap:.2f}", cap=cap, gap=gap) if gap > 0
+                              else t("Limit {cap:g}: OK ({gap:.2f} below)", cap=cap, gap=-gap)))
         for i in range(len(ratios) - 1):
             if ratios[i] < ratios[i + 1]:
-                text += f"\n  Warning: gear {i + 2} is higher than gear {i + 1}"
+                text += "\n  " + t("Warning: gear {b} is higher than gear {a}", b=i + 2, a=i + 1)
                 break
         if self.ideal:
             bands = list(self.ideal[0]) + [self.ideal[1]]
             values = ratios + [final]
             if any(not (lo - 1e-9 <= v <= hi + 1e-9) for v, (lo, hi) in zip(values, bands)):
-                text += "\n  Some ratios are outside the game's recommended range (orange)"
-        return r["speed_metric"], text + "\n  (estimate, may differ slightly)"
+                text += "\n  " + tr("Some ratios are outside the game's recommended range (orange)")
+        return r["speed_metric"], text + "\n  " + tr("(estimate, may differ slightly)")
+
+    def refresh_language(self) -> None:
+        """Texts that are built in code (not stored in widgets) are generated again."""
+        self.sync_selector()
+        if getattr(self, "loaded_id", 0) and hasattr(self, "_perf_var"):
+            self._update_performance()
+            self._update_profile_status()
 
     # ----- Tune profiles (C1 / Wangan) -----
     def _profiles_panel(self) -> None:
@@ -1161,8 +1264,10 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
         self._row += 1
         box = ctk.CTkFrame(self, fg_color="transparent")
         box.grid(row=self._row, column=0, columnspan=2, padx=10, pady=(2, 2), sticky="w")
-        ctk.CTkLabel(box, textvariable=self._prof_status, justify="left", anchor="w", wraplength=430,
-                     font=ctk.CTkFont(size=13)).pack(anchor="w", pady=(0, 4))
+        prof_label = ctk.CTkLabel(box, textvariable=self._prof_status, justify="left", anchor="w",
+                                  wraplength=430, font=ctk.CTkFont(size=13))
+        prof_label.pack(anchor="w", pady=(0, 4))
+        self._autowrap(prof_label, margin=34)
         quiet = ("gray65", "gray35")
         for name in tp.PROFILE_NAMES:
             line = ctk.CTkFrame(box, fg_color="transparent")
@@ -1181,12 +1286,15 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
                       variable=self._prof_gears).pack(side="left", padx=(0, 12))
         ctk.CTkButton(tools, text="Undo", width=70, fg_color=quiet,
                       command=self._profile_undo_click).pack(side="left")
-        ctk.CTkLabel(box, justify="left", anchor="w", text_color="gray", wraplength=430,
+        note_label = ctk.CTkLabel(box, justify="left", anchor="w", text_color="gray", wraplength=430,
                      font=ctk.CTkFont(size=12),
                      text="Profiles are saved per car model in perfis_setup.json (next to the program). "
                           "Use fills the fields below; press Save to write it to the game. "
                           "Suggested values come from the car's physics and are not tested in the "
-                          "game; toe and torque balance are left as they are.").pack(anchor="w", pady=(4, 0))
+                          "game; toe and torque balance are left as they are. "
+                          "Hover over a setting name below for an explanation of what it does.")
+        note_label.pack(anchor="w", pady=(4, 0))
+        self._autowrap(note_label, margin=34)
 
     def _profile_code(self):
         info = getattr(self, "_perf_info", None)
@@ -1255,55 +1363,55 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
         code = self._profile_code()
         settings = self._form_settings()
         if code is None or not settings:
-            self._profile_message("Cannot save: this car is not recognized or a value is not a number.")
+            self._profile_message(tr("Cannot save: this car is not recognized or a value is not a number."))
             return
         gears = None
         if self._prof_gears.get():
             gears = self._form_gears()
             if gears is None:
-                self._profile_message("Cannot save: type valid numbers in the gear fields first.")
+                self._profile_message(tr("Cannot save: type valid numbers in the gear fields first."))
                 return
         if name in tp.get(code) and not messagebox.askyesno(
-                "Tune profiles", f"Replace the saved {name} profile of {code}?"):
+                "Tune profiles", t("Replace the saved {name} profile of {code}?", name=name, code=code)):
             return
         try:
             tp.save_profile(code, name, settings, gears)
         except OSError as err:
-            messagebox.showerror("Tune profiles", f"Could not write {tp.store_path()}\n\n{err}")
+            messagebox.showerror("Tune profiles", t("Could not write {path}\n\n{err}", path=tp.store_path(), err=err))
             return
-        self._profile_message(f"Saved the current values as {name}"
-                              f"{' (with gear ratios)' if gears else ''}.")
+        self._profile_message(t("Saved the current values as {name}{extra}.", name=name,
+                                extra=tr(" (with gear ratios)") if gears else ""))
 
     def _profile_use(self, name: str) -> None:
         tp = utils.tune_profiles
         code = self._profile_code()
         profile = tp.get(code).get(name) if code else None
         if profile is None:
-            self._profile_message(f"No {name} profile saved for this car yet. Set the car up and press "
-                                  f"'Save current', or try 'Suggested'.")
+            self._profile_message(t("No {name} profile saved for this car yet. Set the car up and press "
+                                    "'Save current', or try 'Suggested'.", name=name))
             return
         self._remember_for_undo()
         self._fill_settings(profile["settings"])
         note = ""
         if profile.get("gears") and not self._fill_gears(profile["gears"]):
-            note = " Gear ratios were not loaded (different number of gears)."
-        self._profile_message(f"{name} loaded.{note} Press Save to write it to the game.")
+            note = tr(" Gear ratios were not loaded (different number of gears).")
+        self._profile_message(t("{name} loaded.{note} Press Save to write it to the game.", name=name, note=note))
 
     def _profile_suggested(self, name: str) -> None:
         tp = utils.tune_profiles
         code = self._profile_code()
         preset = tp.suggested(code, name) if code else None
         if not preset:
-            self._profile_message("There are no suggested values for this car.")
+            self._profile_message(tr("There are no suggested values for this car."))
             return
         self._remember_for_undo()
         self._fill_settings(preset)
-        self._profile_message(f"Suggested {name} values loaded (not tested in the game). "
-                              "Use 'Save current' to keep them as your profile, or Save to write them.")
+        self._profile_message(t("Suggested {name} values loaded (not tested in the game). "
+                                "Use 'Save current' to keep them as your profile, or Save to write them.", name=name))
 
     def _profile_undo_click(self) -> None:
         if not self._prof_undo:
-            self._profile_message("Nothing to undo.")
+            self._profile_message(tr("Nothing to undo."))
             return
         settings, gears = self._prof_undo
         self._prof_undo = None
@@ -1311,7 +1419,7 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
             self._fill_settings(settings)
         if gears:
             self._fill_gears(gears)
-        self._profile_message("Previous values restored.")
+        self._profile_message(tr("Previous values restored."))
 
     def _on_form_change(self) -> None:
         if getattr(self, "_prof_busy", False):
@@ -1324,16 +1432,16 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
             tp = utils.tune_profiles
             code = self._profile_code()
             if code is None:
-                state = "This car is not recognized, so profiles are not available."
+                state = tr("This car is not recognized, so profiles are not available.")
             else:
                 saved = tp.get(code)
                 settings = self._form_settings() or {}
                 gears = self._form_gears()
                 same = [n for n in tp.PROFILE_NAMES if n in saved and tp.matches(saved[n], settings, gears)]
-                have = ", ".join(n for n in tp.PROFILE_NAMES if n in saved) or "none yet"
-                state = (f"{code}: saved profiles: {have}. "
-                         + (f"Current values = {' and '.join(same)}." if same
-                            else "Current values do not match a saved profile."))
+                have = ", ".join(n for n in tp.PROFILE_NAMES if n in saved) or tr("none yet")
+                state = (t("{code}: saved profiles: {have}. ", code=code, have=have)
+                         + (t("Current values = {names}.", names=tr(" and ").join(same)) if same
+                            else tr("Current values do not match a saved profile.")))
             self._prof_status.set((self._prof_msg + "\n" if self._prof_msg else "") + state)
         except Exception:
             self._prof_status.set("")
@@ -1357,7 +1465,7 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
         self._section("Gearing")
         gears = setup["gears"]
         self._row += 1
-        ctk.CTkLabel(self, text=f"Number of gears: {gears['count']} (cannot be changed)").grid(
+        ctk.CTkLabel(self, text=T("Number of gears: {count} (cannot be changed)", count=gears["count"])).grid(
             row=self._row, column=0, columnspan=2, padx=10, pady=3, sticky="w")
         sm = utils.speed_metric
         known = self._perf_info is not None and sm.has_car(self._perf_info["code"])
@@ -1368,10 +1476,10 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
         self.ideal = ideal
         for i, ratio in enumerate(gears["ratios"], start=1):
             band = ideal[0][i - 1] if ideal and i <= len(ideal[0]) else None
-            self._ratio_row(f"gear{i}", f"Gear {i}", ratio, *sm.GEAR_LIMITS, band=band, speed=True)
+            self._ratio_row(f"gear{i}", T("Gear {n}", n=i), ratio, *sm.GEAR_LIMITS, band=band, speed=True)
         self._ratio_row("final", "Final gear", gears["final"], *sm.FINAL_LIMITS,
                         band=ideal[1] if ideal else None)
-        self._entry("reverse", "Reverse gear", gears["reverse"])
+        self._reverse_row(gears["reverse"])
         self._performance_panel(len(gears["ratios"]))
 
         self.setting_keys = []
@@ -1392,15 +1500,15 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
         self._section("Tires")
         tires = setup["tires"]
         for side in ("front", "rear"):
-            self._option(f"tire_{side}_type", f"{side.title()} tire compound",
+            self._option(f"tire_{side}_type", T(f"{side.title()} tire compound"),
                          cs.TIRE_TYPES, tires[f"{side}_type"], width=120)
             for key, label in cs.TIRE_FIELDS:
-                self._entry(f"tire_{side}_{key}", f"{side.title()} {label.lower()}", tires[side][key])
+                self._entry(f"tire_{side}_{key}", T(f"{side.title()} {label.lower()}"), tires[side][key])
 
         self._section("Brake discs")
         for side in ("front", "rear"):
             for key, label in cs.BRAKE_FIELDS:
-                self._entry(f"brake_{side}_{key}", f"{side.title()} {label.lower()}",
+                self._entry(f"brake_{side}_{key}", T(f"{side.title()} {label.lower()}"),
                             setup["brakes"][side][key])
 
         for name in ("set_TCS", "set_TorqueBalane", "tire_front_type", "tire_rear_type"):
@@ -1418,10 +1526,10 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
         self._entry("main_index", "Factory body color index", paint["main_index"])
         self._entry("sub_index", "Factory sub color index (-1 = none)", paint["sub_index"])
         for slot, title in (("main", "Custom main color"), ("sub", "Custom sub color")):
-            self._switch(f"{slot}_enabled", f"{title}: enabled", paint[slot]["enabled"])
-            self._color(f"{slot}_color", f"{title}", paint[slot]["color"])
-            self._entry(f"{slot}_metal", f"{title}: metallic (0-1)", paint[slot]["metal"])
-            self._entry(f"{slot}_matte", f"{title}: matte (0-1)", paint[slot]["matte"])
+            self._switch(f"{slot}_enabled", T(f"{title}: enabled"), paint[slot]["enabled"])
+            self._color(f"{slot}_color", T(title), paint[slot]["color"])
+            self._entry(f"{slot}_metal", T(f"{title}: metallic (0-1)"), paint[slot]["metal"])
+            self._entry(f"{slot}_matte", T(f"{title}: matte (0-1)"), paint[slot]["matte"])
 
         self._section("License plate")
         plate = setup["plate"]
@@ -1509,7 +1617,7 @@ class App(ctk.CTk):
         super().__init__()
 
         # Set window attributes
-        self.title("Tokyo Xtreme Racer - Save Editor")
+        self.title(tr("Tokyo Xtreme Racer - Save Editor"))
         self.iconbitmap('./app.ico')
         self.geometry(f"{1030}x{760}")
 
@@ -1561,9 +1669,22 @@ class App(ctk.CTk):
         self.vehicle_setup_tab = self.tab_view.add("Vehicle Setup")
         self.vehicle_setup = vehicle_setup_tab(self.vehicle_setup_tab)
 
+        self.translate_tabs()
+
         # We set controllers & keybinds here
         self.set_controller()
         self.set_keybind()
+
+    def translate_tabs(self) -> None:
+        """Tab names stay in English inside the code; only the text on the tab buttons is translated."""
+        for name, button in self.tab_view._segmented_button._buttons_dict.items():
+            button.configure(text=tr(name))
+
+    def refresh_language(self) -> None:
+        self.title(tr("Tokyo Xtreme Racer - Save Editor"))
+        utils.i18n.retranslate(self)
+        self.translate_tabs()
+        self.vehicle_setup.refresh_language()
 
     def drag_sash(self, event) -> None:
         # Width of the middle column = mouse x relative to its left edge

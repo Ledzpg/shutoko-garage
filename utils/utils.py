@@ -1,5 +1,6 @@
 import tkinter as tk
 import customtkinter as ctk
+from utils.i18n import tr, t
 
 class ToolTip:
     def __init__(self, widget, text, delay=500) -> None:
@@ -25,7 +26,8 @@ class ToolTip:
 
     def show_tip(self, event=None) -> None:
         # Display text in tooltip window
-        if self.tip_window or not self.text:
+        text = self.text() if callable(self.text) else tr(self.text)
+        if self.tip_window or not text:
             return
             
         # Get mouse position relative to screen
@@ -43,7 +45,7 @@ class ToolTip:
         
         label = ctk.CTkLabel(
             frame, 
-            text=self.text,
+            text=text,
             bg_color='#ffffe0',
             text_color='black',
             justify="left",
@@ -72,7 +74,7 @@ class CheckboxDialog(ctk.CTkToplevel):
         height=400,
     ):
         super().__init__(master)
-        self.title(title)
+        self.title(tr(title))
         self.resizable(False, False)
         self.geometry(f"{width}x{height}")
         self.grab_set()   # lock focus
@@ -187,7 +189,7 @@ class CarPickerDialog(ctk.CTkToplevel):
     def __init__(self, master, cars, owned=None, title="Select Cars",
                  width=500, height=680):
         super().__init__(master)
-        self.title(title)
+        self.title(tr(title))
         self.geometry(f"{width}x{height}")
         self.minsize(width, 460)
         self.grab_set()
@@ -208,7 +210,7 @@ class CarPickerDialog(ctk.CTkToplevel):
         self.search_var = ctk.StringVar()
         self.search_var.trace_add("write", lambda *_: self.apply_filter())
         search = ctk.CTkEntry(outer, textvariable=self.search_var,
-                              placeholder_text="e.g. AE86, R35, KH")
+                              placeholder_text=tr("e.g. AE86, R35, KH"))
         search.pack(fill="x", padx=5, pady=(0, 6))
 
         self.kind_filter = ctk.CTkSegmentedButton(
@@ -225,7 +227,7 @@ class CarPickerDialog(ctk.CTkToplevel):
             code = car["code"]
             row = ctk.CTkFrame(self.scroll, fg_color="transparent")
             tag = "" if car["kind"] == "Original" else f"  [{car['kind']}]"
-            owned_tag = "  (in garage)" if code in self.owned else ""
+            owned_tag = t("  (in garage)") if code in self.owned else ""
             ctk.CTkCheckBox(row, text=f"{code}{tag}{owned_tag}",
                             variable=self.vars[code],
                             command=self.update_counter).pack(anchor="w", padx=5)
@@ -234,7 +236,7 @@ class CarPickerDialog(ctk.CTkToplevel):
             self.rows[code] = row
 
         ctk.CTkLabel(outer, text="Other chassis code (modded cars):").pack(anchor="w", padx=5)
-        self.manual = ctk.CTkEntry(outer, placeholder_text="type a code not in the list")
+        self.manual = ctk.CTkEntry(outer, placeholder_text=tr("type a code not in the list"))
         self.manual.pack(fill="x", padx=5, pady=(0, 8))
 
         btns = ctk.CTkFrame(outer, fg_color="transparent")
@@ -268,7 +270,8 @@ class CarPickerDialog(ctk.CTkToplevel):
 
     def update_counter(self) -> None:
         picked = sum(1 for v in self.vars.values() if v.get())
-        self.counter.configure(text=f"{picked} selected / {len(self.cars)} known cars")
+        self.counter.configure(text=t("{picked} selected / {total} known cars",
+                                                 picked=picked, total=len(self.cars)))
 
     def on_ok(self, action: str) -> None:
         picked = [c["code"] for c in self.cars if self.vars[c["code"]].get()]

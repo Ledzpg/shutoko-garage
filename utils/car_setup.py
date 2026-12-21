@@ -9,6 +9,8 @@ Only values that already exist in the car are edited. Nothing is added or
 removed, so the structure the game expects is never changed.
 """
 
+from utils.i18n import T, t, tr
+
 PLATE_PREFIX = "ECarLicensePlateArea::"
 TIRE_PREFIX = "ECarTireType::"
 
@@ -144,7 +146,7 @@ def linear_to_hex(color: dict) -> str:
 def hex_to_linear(text: str, alpha: float = 1.0) -> dict:
     text = text.strip().lstrip("#")
     if len(text) != 6:
-        raise ValueError("Color must look like #RRGGBB")
+        raise ValueError(tr("Color must look like #RRGGBB"))
     r, g, b = (int(text[i:i + 2], 16) / 255 for i in (0, 2, 4))
     return {"r": srgb_to_linear(r), "g": srgb_to_linear(g),
             "b": srgb_to_linear(b), "a": alpha}
@@ -242,14 +244,14 @@ def _int(value, label: str) -> int:
     try:
         return int(str(value).strip())
     except ValueError:
-        raise ValueError(f"{label}: '{value}' is not a whole number") from None
+        raise ValueError(t("{label}: '{value}' is not a whole number", label=tr(label), value=value)) from None
 
 
 def _float(value, label: str) -> float:
     try:
         return float(str(value).strip().replace(",", "."))
     except ValueError:
-        raise ValueError(f"{label}: '{value}' is not a number") from None
+        raise ValueError(t("{label}: '{value}' is not a number", label=tr(label), value=value)) from None
 
 
 def normalize_setup(setup: dict) -> dict:
@@ -264,55 +266,56 @@ def normalize_setup(setup: dict) -> dict:
         out["settings"][key] = _int(value, key)
 
     gears = setup["gears"]
-    ratios = [_float(r, f"Gear {i + 1}") for i, r in enumerate(gears["ratios"])]
-    final = _float(gears["final"], "Final gear")
-    reverse = _float(gears["reverse"], "Reverse gear")
+    ratios = [_float(r, T("Gear {n}", n=i + 1)) for i, r in enumerate(gears["ratios"])]
+    final = _float(gears["final"], tr("Final gear"))
+    reverse = _float(gears["reverse"], tr("Reverse gear"))
     if any(r <= 0 for r in ratios + [final, reverse]):
-        raise ValueError("Gear ratios must be greater than 0")
+        raise ValueError(tr("Gear ratios must be greater than 0"))
     out["gears"] = {"ratios": ratios, "final": final, "reverse": reverse}
 
     plate = setup["plate"]
     if plate["area"] not in PLATE_AREAS:
-        raise ValueError(f"Plate area '{plate['area']}' is not a game area")
+        raise ValueError(t("Plate area '{area}' is not a game area", area=plate["area"]))
     out["plate"]["area"] = plate["area"]
     for key, label in PLATE_NUMBERS:
         number = _int(plate[key], label)
         if number < 0:
-            raise ValueError(f"{label} cannot be negative")
+            raise ValueError(t("{label} cannot be negative", label=tr(label)))
         out["plate"][key] = number
 
     paint = setup["paint"]
     out["paint"] = {
         "genuine": bool(paint["genuine"]),
-        "main_index": _int(paint["main_index"], "Body color"),
-        "sub_index": _int(paint["sub_index"], "Sub color"),
+        "main_index": _int(paint["main_index"], tr("Body color")),
+        "sub_index": _int(paint["sub_index"], tr("Sub color")),
     }
     for slot in ("main", "sub"):
         data = paint[slot]
         hex_to_linear(data["color"])  # validates the text
-        metal = _float(data["metal"], f"{slot} metallic")
-        matte = _float(data["matte"], f"{slot} matte")
+        metal = _float(data["metal"], T(f"{slot} metallic"))
+        matte = _float(data["matte"], T(f"{slot} matte"))
         if not (0 <= metal <= 1 and 0 <= matte <= 1):
-            raise ValueError("Metallic and matte must be between 0 and 1")
+            raise ValueError(tr("Metallic and matte must be between 0 and 1"))
         out["paint"][slot] = {"enabled": bool(data["enabled"]), "color": data["color"],
                               "metal": metal, "matte": matte}
 
     tires = setup["tires"]
     for side in ("front", "rear"):
         if tires[f"{side}_type"] not in TIRE_TYPES:
-            raise ValueError(f"Unknown tire type '{tires[f'{side}_type']}'")
+            raise ValueError(t("Unknown tire type '{type}'", type=tires[f"{side}_type"]))
     out["tires"] = {"front_type": tires["front_type"], "rear_type": tires["rear_type"]}
     for side in ("front", "rear"):
         out["tires"][side] = {}
         for key, label in TIRE_FIELDS:
-            number = _int(tires[side][key], f"{side.title()} tire {label.lower()}")
+            number = _int(tires[side][key], T(f"{side.title()} tire {label.lower()}"))
             if number < 0:
-                raise ValueError(f"{side.title()} tire {label.lower()} cannot be negative")
+                raise ValueError(t("{label} cannot be negative",
+                                   label=T(f"{side.title()} tire {label.lower()}")))
             out["tires"][side][key] = number
 
     for side in ("front", "rear"):
         out["brakes"][side] = {key: _int(setup["brakes"][side][key],
-                                         f"{side.title()} brake {label.lower()}")
+                                         T(f"{side.title()} brake {label.lower()}"))
                                for key, label in BRAKE_FIELDS}
     return out
 
@@ -328,7 +331,7 @@ def write_setup(car: dict, setup: dict) -> None:
     ratios = setup["gears"]["ratios"]
     # The number of gears is not edited; only existing gears change
     if len(ratios) != trans["NumberOfGears_0"]["Int"]:
-        raise ValueError("The number of gears cannot be changed")
+        raise ValueError(tr("The number of gears cannot be changed"))
     stored = trans["GearRatios_0"]["Array"]["Base"]["Float"]
     for i, ratio in enumerate(ratios):
         if abs(stored[i] - ratio) > 1e-6:

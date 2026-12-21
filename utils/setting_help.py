@@ -1,0 +1,154 @@
+"""Short explanations of the Vehicle Setup fields, shown as tooltips.
+
+Each text says what the game does with the value. Facts come from the decoded game code (see
+docs/ANALISE-*.md); statements that are only common tuning advice are marked "(common advice)".
+Status: None = active, "visual" = only changes the look as far as the code shows,
+"dead" = the game ignores the value.
+"""
+
+from __future__ import annotations
+
+import re
+
+from utils.i18n import help_text, tr
+
+_H = {}  # base key -> (status, text)
+
+
+def _add(key: str, text: str, status: str | None = None) -> None:
+    _H[key] = (status, text.strip())
+
+
+# ---- Alignment ----
+_add("Camber", """
+Tilts the top of the tire (negative = leaning inward; the menu shows this value divided by 10).
+In the game's physics it adds a sideways force in corners (camber thrust) that grows with the angle and with the load on the tire.
+More negative: more cornering force from that axle.
+Less negative: less of that force; the code shows no direct effect on braking or traction.
+Rear camber is often kept smaller than the front for traction (common advice).""")
+_add("Toe", """
+Visual only as far as the game code shows: it rotates the wheel models, but the tire physics never reads the value.
+Positive = toe-in, negative = toe-out. Do not expect a handling change from it.""", "visual")
+
+# ---- Suspension ----
+_add("Spring", """
+Spring stiffness: rate = (value + 5) x 0.1 of the car's base spring.
+Higher: stiffer, less body roll and pitch, quicker response, but bumps reach the body harder.
+Lower: softer, more roll and dive, more weight shifting. Works together with the damper.""")
+_add("Dumper", """
+Damper strength: (value + 15) / 30 of the maximum.
+Higher: body movements settle faster and the car feels firmer.
+Lower: softer, but the body keeps bouncing after bumps.""")
+_add("DumperBalance", """
+How the damper force is split between rebound (the suspension extending) and compression: value % goes to rebound, the rest to compression. 50 = even.
+Above 50: stronger hold when the suspension extends (after bumps, when the load leaves the wheel).
+Below 50: more resistance when the suspension compresses (bumps, loading in corners and braking).""")
+_add("Stabilizer", """
+Anti-roll bar: 1x to 3x the car's base stiffness.
+Stiffer on an axle: less body roll, and that axle loses grip earlier in corners.
+Stiff front = more understeer; stiff rear = more oversteer.""")
+_add("RideHeight", """
+Moves the body: value x 0.02 of the offset, negative = lower (the menu shows this value divided by 10).
+The game applies it to the suspension geometry; how much it changes handling was not analyzed.
+Common advice: low for stability at speed, a bit higher if the car bottoms out on bumps.""")
+_add("Downforce", "The game ignores this value. Real downforce comes from the car's data and the body part.", "dead")
+
+# ---- Drivetrain ----
+_add("TorqueBalane", """
+All-wheel drive only. Percentage of drive torque sent to the REAR axle; the menu shows front:rear (20 = 80:20).
+More rear: the car rotates more under power. More front: more stable, tends to understeer.
+ATTESA E-TS cars start from this split and move torque forward when the rear slips; DCCD and ACD cars are driven by their controller under power.""")
+_add("LSDInitialTorque", """
+Differential preload, 0-10 (0% to 50%): the lock that is always present, even without torque.
+Higher: the diff locks sooner and harder at small wheel-speed differences.
+Warning: on 2WD cars, 0 here means the game does not create the LSD at all, even if Ratio is 10.""")
+_add("LSDRatio", """
+How strongly the differential can lock, 0-10 (0% to 100% of the maximum lock).
+Higher: stronger lock when the wheels turn at different speeds, so more traction on exit but more resistance to turning.""")
+_add("LSDType", """
+When the differential locks.
+1 way: only under acceleration.
+1.5 way: under acceleration, and about half as much when lifting or braking.
+2 way: equally in both directions (more stable on lift-off and braking, but more understeer on entry; common advice).""")
+_add("LSDCenter", """
+Center differential (all-wheel drive cars with a plain LSD center only).
+Preload / ratio work like the front and rear LSD. ATTESA E-TS, DCCD and ACD cars use a controller instead and ignore these two values.""")
+
+# ---- Brakes and aids ----
+_add("BrakeBalane", """
+Brake force on this axle: 0 = full, -10 = 60% (the game blends from 0.6 to 1.0).
+Lowering the rear sends more braking to the front (stable, but the front can lock or push).
+Lowering the front sends more to the rear (the car rotates, but the rear can lock).""")
+_add("TractionControl", "The game never reads this slider. Only the TCS switch below has an effect.", "dead")
+_add("TCS", """
+Traction control switch (1 = on).
+On: when a driven tire spins, its drive force is held at the grip limit, and the throttle is trimmed when two or more driven wheels slip.
+Off: a tire that slips loses its forward and side force on that frame, so wheelspin hurts both acceleration and cornering.""")
+_add("ABS", """
+ABS switch (1 = on).
+On: while braking above about 7 km/h the game limits braking to 80% of the tire's grip so the wheels do not lock fully.""")
+
+# ---- Wheel offset and tires ----
+_add("Offset", """
+Moves the wheels in or out (0-100 = 0% to 100% of the maximum offset).
+Mainly changes the look and the track width; its effect on handling was not analyzed.""")
+_add("TireCompound", """
+Tire compound. New-tire grip multiplier: Soft x1.2, Medium x1.1, Hard x1.0.
+The editor's launch and traction estimates use it.""")
+_add("TireSize", """
+Tire size value stored in the save (width, aspect ratio or rim size).
+The game takes the physical tire size from the car and the tire parts; what this field changes was not analyzed. Keep it close to what the game menus allow.""")
+_add("TirePulling", """
+How far the tire sits out from the wheel; it is part of the wheel offset calculation (0.1 x pulling).
+Mainly a look and track-width value; its effect on handling was not analyzed.""")
+_add("BrakeDisc", """
+Brake disc setting stored in the save. Its effect was not analyzed.
+Disc heat in the game only changes the glow and the squeal; there is no brake fade, so a hot disc does not brake less.""")
+
+# ---- Gearing ----
+_add("Gear", """
+Ratio of this gear. A higher number is a shorter gear: more acceleration, lower top speed in that gear.
+The speed at the right is the top speed in this gear at the redline. The light band on the slider is the game's recommended range.""")
+_add("FinalGear", """
+Multiplies every gear. A higher number shortens all gears (faster acceleration, lower top speed).
+The light band on the slider is the game's recommended range.""")
+_add("Reverse", "Ratio of reverse gear. It does not change forward acceleration or top speed. The speed on the right is the estimate at the redline (the game does not show it).")
+
+_STATUS_NOTE = {
+    "dead": "No effect in the game.\n",
+    "visual": "Mostly cosmetic.\n",
+}
+
+
+def _base_key(name: str) -> str | None:
+    if name.startswith("set_"):
+        key = name[4:]
+        if key.startswith("LSDCenter"):
+            return "LSDCenter"
+        if re.fullmatch(r"LSD(Front|Rear)InitialTorque", key):
+            return "LSDInitialTorque"
+        if re.fullmatch(r"LSD(Front|Rear)Ratio", key):
+            return "LSDRatio"
+        if key in ("LSDTypeFront", "LSDTypeRear"):
+            return "LSDType"
+        return re.sub(r"(Front|Rear)$", "", key)
+    if re.fullmatch(r"tire_(front|rear)_type", name):
+        return "TireCompound"
+    m = re.fullmatch(r"tire_(front|rear)_(\w+)", name)
+    if m:
+        return "TirePulling" if m.group(2).startswith("Pulling") else "TireSize"
+    if re.fullmatch(r"brake_(front|rear)_\w+", name):
+        return "BrakeDisc"
+    if re.fullmatch(r"gear\d+", name):
+        return "Gear"
+    return {"final": "FinalGear", "reverse": "Reverse"}.get(name)
+
+
+def help_for(name: str):
+    """(status, tooltip text) for a form field name, or None when there is nothing to say."""
+    base = _base_key(name) or ""
+    entry = _H.get(base)
+    if entry is None:
+        return None
+    status, text = entry
+    return status, tr(_STATUS_NOTE.get(status, "")) + help_text(base, text)
