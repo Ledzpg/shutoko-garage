@@ -106,6 +106,12 @@ TURBO_RPM_SCALE = 7000.0
 TURBO_RPM_MIN = 1000.0
 TURBO_RISE_GAIN = 0.125
 TURBO_WG_MAX = 4.0
+# Seconds the turbine has been spinning at full throttle when the race is released. The boost gauge
+# on the HUD shows (boost * throttle - (1 - throttle) * 0.8), so a positive reading before the GO means
+# the throttle is high, not low. The player's BNR34 (screenshots: 5000 rpm and 0.17 bar at 59 km/h, then
+# 0.31 bar 0.168 s after the GO) fits a turbine that has been driven for about 0.35 s; how the game
+# decides this moment is not known, so it is a calibration on one car.
+TURBO_PRESTART_S = 0.35
 
 
 def _turbo_state(p: dict):
@@ -137,40 +143,113 @@ def _turbo_step(s: list, rpm: float, dt: float, shifting: bool = False) -> float
     return (1.0 + pressure) / (1.0 + max_boost)
 
 
-def _cruise_throttle(p: dict, ratio: float, v: float) -> float:
-    """Throttle (0-1) needed to hold speed ``v`` (m/s) in a gear with total ratio ``ratio``."""
-    vm = max(v - 1.0, 0.0)
-    drag = 0.645 * p["cd"] * p["area"] * vm * vm
-    roll = min(vm * p["weight"] * 9.8, p["weight"] * 0.0098 * p["rrc"]) if vm > 0.0 else 0.0
-    rpm = max(v / p["radius"] * ratio * RAD_TO_RPM, IDLE_FLOOR)
-    torque = _interp(p["tmap"], rpm / p["max_rpm"]) * p["torque_kgm"] * 9.8
-    available = torque / p["radius"] * ratio
-    return min(max((drag + roll) / available, 0.05), 1.0) if available > 0.0 else 1.0
-
-
-def _turbo_cruise_state(p: dict, ratio: float, v: float):
-    """Turbo state of a car that has been cruising at speed ``v`` (m/s) in a gear: the turbine has
-    settled at the speed that the cruise throttle and rpm give. Returns (state, info) or (None, info)."""
+def _turbo_start_state(p: dict, ratio: float, v: float):
+    """Turbo state at the GO of a rolling start: the car is at speed ``v`` (m/s) in a gear with total
+    ratio ``ratio`` and the turbine has been driven at full throttle for TURBO_PRESTART_S seconds.
+    Returns (state, info) or (None, info) for a car without turbo."""
     rpm = max(v / p["radius"] * ratio * RAD_TO_RPM, IDLE_FLOOR)
     state = _turbo_state(p)
-    info = {"rpm": rpm, "throttle": None, "boost_percent": 0.0}
+    info = {"rpm": rpm, "boost_percent": 0.0, "boost_bar": 0.0}
     if state is None:
         return None, info
-    thr = _cruise_throttle(p, ratio, v)
-    scaled = max(min(rpm / state[5], 1.0) * TURBO_RPM_SCALE, TURBO_RPM_MIN)
-    drive = scaled * thr * TURBO_WG_MAX * state[4] * TURBO_RISE_GAIN
-    omega = drive / TURBO_DRAG                       # where d(omega)/dt = 0
-    raw = omega * omega * TURBO_K
-    state[0], state[2] = omega, raw
-    pressure = min(raw * thr - (1.0 - thr) * 0.8, state[3])
-    info["throttle"] = thr
-    info["boost_percent"] = max(pressure, 0.0) / state[3] * 100.0
+    step = 1.0 / 60.0
+    for _ in range(int(TURBO_PRESTART_S / step + 0.5)):
+        _turbo_step(state, rpm, step)
+    gauge = min(state[2], state[3])                  # what the boost gauge on the HUD shows
+    info["boost_bar"] = gauge
+    info["boost_percent"] = gauge / state[3] * 100.0
     return state, info
+
+
+# --- Tire grip, load transfer, AWD split and TRC (decoded from VehicleBehavior & BPs) ---
+TIRE_COMPOUND_GRIP = {"Soft": 1.2, "Medium": 1.1, "Hard": 1.0}  # DT_TireDegradationInfo (fresh)
+DEFAULT_TIRE_GRIP = 1.45                                        # DA_BP_* front/rear_tire_grip
+TRC_ADJ_COEF = 0.5                                              # Default__BP_BaseVehicleX_C::trc_adj_coef
+TRC_TIME = 0.5                                                  # Default__BP_BaseVehicleX_C::trc_time (s)
+NORMALIZED_LOAD_MAX = 3.0                                       # USusModelComponent::Update clamp
+ATTESA_MOVE_RATE = 0.3                                          # BP_GameVehicle::ApplyLsdCenter
+DCCD_MOVE_RATE = 0.3                                            # BP_GameVehicle::ApplyLsdCenter
+
+
+def _grip_parameters(car: dict, parts: dict, lv: dict, setup: dict | None = None) -> dict:
+    """Tire grip, chassis geometry, drivetrain split and TCS settings used in traction limiting."""
+    setup = setup or {}
+    if isinstance(setup.get("tires"), dict):
+        front_type = setup["tires"].get("front_type") or "Medium"
+        rear_type = setup["tires"].get("rear_type") or "Medium"
+    else:
+        front_type = setup.get("front_tire_type") or "Medium"
+        rear_type = setup.get("rear_tire_type") or "Medium"
+
+    if isinstance(setup.get("settings"), dict):
+        tcs = bool(setup["settings"].get("TCS", 1))
+        tq_bal = setup["settings"].get("TorqueBalane")
+    else:
+        tcs = bool(setup.get("tcs", True))
+        tq_bal = setup.get("torque_balance")
+
+    ft_part = _part(parts, "FrontTire", lv["FrontTire"])[0]
+    rt_part = _part(parts, "RearTire", lv["RearTire"])[0]
+    mu_front = car.get("FrontTireGrip", DEFAULT_TIRE_GRIP) * ft_part * TIRE_COMPOUND_GRIP.get(front_type, 1.0)
+    mu_rear = car.get("RearTireGrip", DEFAULT_TIRE_GRIP) * rt_part * TIRE_COMPOUND_GRIP.get(rear_type, 1.0)
+
+    total_base = car["FWeight"] + car["RWeight"]
+    f_frac = car["FWeight"] / total_base
+    r_frac = 1.0 - f_frac
+    wb = car.get("Wheelbase", 2600.0) / 1000.0
+    cg = car.get("CenterOfGravity", 400.0) / 1000.0
+    dt_type = car["DriveType"]
+    cd_type = car.get("CenterDiffType", 0)
+    if dt_type == 0:
+        init_rear_rate = 0.0
+        drive_label = "FWD"
+    elif dt_type == 4:
+        if tq_bal is not None:
+            init_rear_rate = min(max(float(tq_bal) * 0.01, 0.0), 1.0)
+        else:
+            init_rear_rate = float(car.get("RearDriveRate", 0.5))
+        drive_label = "AWD"
+    else:
+        init_rear_rate = 1.0
+        drive_label = "RWD"
+
+    return {
+        "mu_front": mu_front,
+        "mu_rear": mu_rear,
+        "front_tire_type": front_type,
+        "rear_tire_type": rear_type,
+        "f_frac": f_frac,
+        "r_frac": r_frac,
+        "wb": wb,
+        "cg": cg,
+        "dt_type": dt_type,
+        "cd_type": cd_type,
+        "init_rear_rate": init_rear_rate,
+        "drive_label": drive_label,
+        "tcs": tcs,
+    }
+
+
+def _grip_state(p: dict) -> dict:
+    """Fresh mutable traction/TRC state for one simulated run."""
+    g = p["grip"]
+    return {
+        "params": g,
+        "trc_timer": 0.0,
+        "trc_accele": 1.0,
+        "detection_trc": False,
+        "prev_acc": 0.0,
+        "front_rate": 1.0 - g["init_rear_rate"],
+        "rear_spun": False,
+        "limited_until_kmh": 0.0,
+        "spin_time_s": 0.0,
+        "trc_triggers": 0,
+    }
 
 
 def _sim_gear(max_rpm, redline, torque_kgm, tmap, gear, final, weight, radius, cd, area,
               min_acc, dt, rpm0, v0, t0, check_speeds, shift_up_rpm, rrc, results,
-              boost_mult=1.0, boost_until=0.0, turbo=None):
+              boost_mult=1.0, boost_until=0.0, turbo=None, grip=None):
     """Accelerate in one gear. Returns (speed m/s, end rpm, time)."""
     ratio = gear * final
     inv_r = 1.0 / radius
@@ -178,13 +257,128 @@ def _sim_gear(max_rpm, redline, torque_kgm, tmap, gear, final, weight, radius, c
     inv_w = 1.0 / weight
     inv_max = 1.0 / max_rpm
     v, t, rpm = v0, t0, rpm0
+    has_grip = grip is not None
+    if has_grip:
+        g = grip["params"]
+        nf0 = weight * g["f_frac"] * 9.8
+        nr0 = weight * g["r_frac"] * 9.8
+        nf_max = nf0 * NORMALIZED_LOAD_MAX
+        nr_max = nr0 * NORMALIZED_LOAD_MAX
+        mu_f = g["mu_front"]
+        mu_r = g["mu_rear"]
+        wt_k = weight * g["cg"] / g["wb"]
+        dt_type = g["dt_type"]
+        cd_type = g["cd_type"]
+        init_f = 1.0 - g["init_rear_rate"]
+        tcs = g["tcs"]
+        trc_timer = grip["trc_timer"]
+        trc_accele = grip["trc_accele"]
+        detection_trc = grip["detection_trc"]
+        prev_acc = grip["prev_acc"]
+        front_rate = grip["front_rate"]
+        rear_spun = grip["rear_spun"]
+        lim_kmh = grip["limited_until_kmh"]
+        spin_s = grip["spin_time_s"]
+        trc_hits = grip["trc_triggers"]
+
+    def _flush_grip():
+        grip["trc_timer"] = trc_timer
+        grip["trc_accele"] = trc_accele
+        grip["detection_trc"] = detection_trc
+        grip["prev_acc"] = prev_acc
+        grip["front_rate"] = front_rate
+        grip["rear_spun"] = rear_spun
+        grip["limited_until_kmh"] = lim_kmh
+        grip["spin_time_s"] = spin_s
+        grip["trc_triggers"] = trc_hits
+
     while True:
-        torque = _interp(tmap, rpm * inv_max) * torque_kgm * 9.8
+        accele = 1.0
+        if has_grip and tcs and detection_trc:
+            trc_timer -= dt
+            if trc_timer <= 0.0:
+                trc_timer = 0.0
+                detection_trc = False
+            else:
+                alpha = trc_timer / TRC_TIME
+                accele = 1.0 - alpha + trc_accele * alpha
+
+        torque = _interp(tmap, rpm * inv_max) * torque_kgm * 9.8 * accele
         if turbo is not None:
             torque *= _turbo_step(turbo, rpm, dt)
         if t < boost_until:
             torque *= boost_mult            # nitro on
         drive = inv_r * ratio * torque
+
+        spinning = False
+        if has_grip:
+            dn = wt_k * prev_acc
+            nf = nf0 - dn
+            if nf < 0.0:
+                nf = 0.0
+            elif nf > nf_max:
+                nf = nf_max
+            nr = nr0 + dn
+            if nr < 0.0:
+                nr = 0.0
+            elif nr > nr_max:
+                nr = nr_max
+            fmax_f = nf * mu_f
+            fmax_r = nr * mu_r
+
+            if dt_type == 0:
+                f_rate, r_rate = 1.0, 0.0
+            elif dt_type == 4:
+                if cd_type == 4:  # ATTESA E-TS (0x14539d280)
+                    f_rear_est = drive * (1.0 - front_rate)
+                    if rear_spun or f_rear_est > fmax_r:
+                        target_f = 0.5
+                    elif fmax_r > 0.0 and f_rear_est / fmax_r > 0.5:
+                        target_f = (f_rear_est - 0.5 * fmax_r) / f_rear_est
+                    else:
+                        target_f = init_f
+                    front_rate += ATTESA_MOVE_RATE * (target_f - front_rate)
+                elif cd_type == 2:  # DCCD, straight line (0x14539d540)
+                    target_f = init_f + (0.5 - init_f) * accele
+                    front_rate += DCCD_MOVE_RATE * (target_f - front_rate)
+                elif cd_type == 3:  # ACD
+                    front_rate = 0.5
+                else:
+                    front_rate = init_f
+                f_rate = front_rate
+                r_rate = 1.0 - f_rate
+            else:
+                f_rate, r_rate = 0.0, 1.0
+
+            ff_req = drive * f_rate
+            fr_req = drive * r_rate
+            spin_f = f_rate > 0.0 and ff_req > fmax_f
+            spin_r = r_rate > 0.0 and fr_req > fmax_r
+            rear_spun = spin_r
+            ff = (fmax_f if tcs else 0.0) if spin_f else ff_req
+            fr = (fmax_r if tcs else 0.0) if spin_r else fr_req
+            if spin_f or spin_r:
+                spinning = True
+                v_kmh = v * 3.6
+                if v_kmh > lim_kmh:
+                    lim_kmh = v_kmh
+                spin_s += dt
+                if tcs:
+                    trc_rate = 1.0
+                    if spin_f:
+                        r_f = accele * fmax_f / ff_req
+                        if r_f < trc_rate:
+                            trc_rate = r_f
+                    if spin_r:
+                        r_r = accele * fmax_r / fr_req
+                        if r_r < trc_rate:
+                            trc_rate = r_r
+                    trc_accele = trc_rate * TRC_ADJ_COEF
+                    trc_timer = TRC_TIME
+                    detection_trc = True
+                    trc_hits += 1
+            drive = ff + fr
+
         if v >= 1.0:
             vm = v - 1.0
             drag = 0.645 * cd * area * vm * vm
@@ -193,22 +387,31 @@ def _sim_gear(max_rpm, redline, torque_kgm, tmap, gear, final, weight, radius, c
             drag = roll = 0.0
         t += dt
         acc = max(drive - drag - roll, 0.0) * inv_w
+        if has_grip:
+            prev_acc = acc
         v_old = v
         v = acc * dt + v
         for s in check_speeds:
             if s not in results and s > v_old * 3.6 and not s > v * 3.6:
                 results[s] = t
         rpm = max(v * inv_r * (ratio * RAD_TO_RPM), IDLE_FLOOR)
-        done = (shift_up_rpm != 0.0 and rpm >= shift_up_rpm) or min_acc > acc
+        done = (shift_up_rpm != 0.0 and rpm >= shift_up_rpm) or (not spinning and min_acc > acc)
+        if has_grip and t - t0 >= 60.0:
+            _flush_grip()
+            return v, min(rpm, redline), t
         if rpm >= redline:
+            if has_grip:
+                _flush_grip()
             return radius / ratio * (redline * RPM_TO_RAD), min(rpm, redline), t
         if done:
+            if has_grip:
+                _flush_grip()
             return v, min(rpm, redline), t
 
 
 def _run_gears(p: dict, gears: list, final: float, shift_up: list, check_speeds: list,
                start: int = 0, v_start: float = 0.0, boost_mult: float = 1.0, boost_until: float = 0.0,
-               turbo=None):
+               turbo=None, grip=None):
     """Drive through the gears (from a standstill, or from ``v_start`` m/s in gear ``start``).
     Returns (end rpms, top speeds m/s, {speed: time})."""
     results: dict = {}
@@ -224,13 +427,19 @@ def _run_gears(p: dict, gears: list, final: float, shift_up: list, check_speeds:
         v, out_rpm, t = _sim_gear(p["max_rpm"], p["redline"], p["torque_kgm"], p["tmap"], gear, final,
                                   p["weight"], p["radius"], p["cd"], p["area"], 0.01, 0.016667,
                                   rpm, v, t, check_speeds, su, p["rrc"], results,
-                                  boost_mult, boost_until, turbo)
+                                  boost_mult, boost_until, turbo, grip)
         if i != n - 1:
             t += p["gear_change_time"]
             rpm = max(gears[i + 1] / gear * out_rpm, IDLE_FLOOR)
             if turbo is not None:            # boost target drops to zero while the gear changes
                 for _ in range(int(p["gear_change_time"] / 0.016667 + 0.5)):
                     _turbo_step(turbo, rpm, 0.016667, True)
+            if grip is not None:
+                grip["prev_acc"] = 0.0
+                grip["rear_spun"] = False
+                grip["trc_timer"] = max(grip["trc_timer"] - p["gear_change_time"], 0.0)
+                if grip["trc_timer"] <= 0.0:
+                    grip["detection_trc"] = False
         out_rpms.append(out_rpm)
         tops.append(v)
     results.setdefault(v * 3.6, t)
@@ -316,7 +525,7 @@ def _mass(car: dict, pu0: dict, level: dict, parts: dict, lv: dict, boost: float
     return total
 
 
-def _parameters(code: str, levels: dict) -> dict | None:
+def _parameters(code: str, levels: dict, setup: dict | None = None) -> dict | None:
     cars, parts = _data()
     entry = cars.get(code)
     if entry is None:
@@ -370,6 +579,7 @@ def _parameters(code: str, levels: dict) -> dict | None:
         "gear_change_time": gear_change,
         "boost": boost,
         "rise": ex_rise * it_rise,
+        "grip": _grip_parameters(car, parts, lv, setup),
     }
 
 
@@ -394,28 +604,68 @@ def nitro_seconds(levels: dict) -> float:
     return row[1] / NITRO_CONSUMPTION if row[1] > 0 else 0.0
 
 
+def traction_first_gear_kmh(p: dict, nitro: bool = False) -> float:
+    """Lowest 1st-gear top speed (km/h) where peak engine torque stays within tire grip."""
+    g = p["grip"]
+    peak_tq = max(_interp(p["tmap"], r / p["max_rpm"]) for r in range(1000, int(p["max_rpm"]), 50))
+    peak_tq *= p["torque_kgm"] * 9.8 * (NITRO_TORQUE_COEF if nitro else 1.0)
+    nf0 = p["weight"] * g["f_frac"] * 9.8
+    nr0 = p["weight"] * g["r_frac"] * 9.8
+    h_l = g["cg"] / g["wb"]
+    dt_type = g["dt_type"]
+    if dt_type == 0:  # FWD
+        f_static = nf0 * g["mu_front"]
+        f_wt = nf0 * g["mu_front"] / (1.0 + g["mu_front"] * h_l)
+    elif dt_type == 4:  # AWD
+        init_f = 1.0 - g["init_rear_rate"]
+        ef_f = max(init_f, 0.5) if g["cd_type"] == 4 else (0.5 if g["cd_type"] in (2, 3) else init_f)
+        ef_r = 1.0 - ef_f
+        f_static = min(nf0 * g["mu_front"] / max(ef_f, 1e-6), nr0 * g["mu_rear"] / max(ef_r, 1e-6))
+        f_wt = min(
+            nf0 * g["mu_front"] / (ef_f + g["mu_front"] * h_l),
+            nr0 * g["mu_rear"] / max(ef_r - g["mu_rear"] * h_l, 0.05),
+        )
+    else:  # RWD
+        f_static = nr0 * g["mu_rear"]
+        f_wt = nr0 * g["mu_rear"] / max(1.0 - g["mu_rear"] * h_l, 0.05)
+    f_lim = min(f_static, f_wt)
+    return peak_tq * p["redline"] * RPM_TO_RAD * 3.6 / max(f_lim, 1.0)
+
+
 def rolling_start(p: dict, gears: list, final: float, shift_up: list,
                   start_kmh: float = ROLLING_START_KMH, target_kmh: float = ROLLING_TARGET_KMH,
-                  nitro_s: float = 0.0, lag: bool = True) -> tuple[float, dict]:
+                  nitro_s: float = 0.0, lag: bool = True, grip: bool = True,
+                  gear_speeds: list[float] | None = None) -> tuple[float, dict]:
     """Seconds to go from ``start_kmh`` to ``target_kmh`` (nitro on from the start, if any), plus
-    details of the start: gear, rpm, cruise throttle and the boost the turbo holds at that moment.
-    With ``lag`` the turbo starts from the state it has while cruising at ``start_kmh`` and has to
-    spool up from there when the throttle is floored (cars without turbo are not affected)."""
+    details of the start: gear, rpm, turbo boost and traction limiting.
+    With ``lag`` the turbo starts from the state it has at the GO (see TURBO_PRESTART_S) and has to
+    spool up from there (cars without turbo are not affected)."""
     v0 = start_kmh / 3.6
-    speeds = _gear_speeds(p, gears, final)
+    speeds = gear_speeds if gear_speeds is not None else _gear_speeds(p, gears, final)
     # the car starts in the lowest gear that is not already near the redline at that speed
     first = next((i for i, sp in enumerate(speeds) if sp >= start_kmh * 1.08), len(gears) - 1)
-    turbo, info = _turbo_cruise_state(p, gears[first] * final, v0)
+    turbo, info = _turbo_start_state(p, gears[first] * final, v0)
     info["gear"] = first + 1
+    gs = _grip_state(p) if grip else None
     _, _, times = _run_gears(p, gears, final, shift_up, [target_kmh], first, v0,
-                             NITRO_TORQUE_COEF, nitro_s, turbo if lag else None)
+                             NITRO_TORQUE_COEF, nitro_s, turbo if lag else None, gs)
+    if gs is not None:
+        info["traction_limited_until"] = gs["limited_until_kmh"] if gs["limited_until_kmh"] > 0.0 else None
+        info["spin_time_s"] = gs["spin_time_s"]
+        info["trc_triggers"] = gs["trc_triggers"]
+    else:
+        info["traction_limited_until"] = None
+        info["spin_time_s"] = 0.0
+        info["trc_triggers"] = 0
     return times.get(target_kmh, 999.0), info
 
 
 def rolling_start_time(p: dict, gears: list, final: float, shift_up: list,
                        start_kmh: float = ROLLING_START_KMH, target_kmh: float = ROLLING_TARGET_KMH,
-                       nitro_s: float = 0.0, lag: bool = True) -> float:
-    return rolling_start(p, gears, final, shift_up, start_kmh, target_kmh, nitro_s, lag)[0]
+                       nitro_s: float = 0.0, lag: bool = True, grip: bool = True,
+                       gear_speeds: list[float] | None = None) -> float:
+    return rolling_start(p, gears, final, shift_up, start_kmh, target_kmh, nitro_s, lag, grip,
+                         gear_speeds=gear_speeds)[0]
 
 
 GEAR_LIMITS = (0.5, 9.999)      # slider range of the gears on the game's tune screen
@@ -428,8 +678,8 @@ def _shift_points(p: dict, gears: list, final: float) -> list:
     return [max(r - SHIFT_UP_MINUS_RPM, 1000.0) for r in redlines]
 
 
-def _metric(p: dict, gears: list, final: float) -> tuple[float, float, float]:
-    """(Speed Metric, top speed km/h, time 0-150 km/h) for already prepared parameters."""
+def _metric_full(p: dict, gears: list, final: float) -> tuple[float, float, float, list]:
+    """(Speed Metric, top speed km/h, time 0-150 km/h, shift_up) for already prepared parameters."""
     # Run 1: how fast each gear goes up to the redline (gives the shift points)
     redlines, tops, _ = _run_gears(p, gears, final, [0.0], [150.0])
     shift_up = [max(r - SHIFT_UP_MINUS_RPM, 1000.0) for r in redlines]
@@ -438,7 +688,12 @@ def _metric(p: dict, gears: list, final: float) -> tuple[float, float, float]:
     time_150 = times.get(150.0, 999.0)
     top_speed = tops[-1] * 3.6
     metric = int((top_speed + 1000.0 / max(time_150, 1.0)) * 100 + 1e-6) / 100.0
-    return metric, top_speed, time_150
+    return metric, top_speed, time_150, shift_up
+
+
+def _metric(p: dict, gears: list, final: float) -> tuple[float, float, float]:
+    """(Speed Metric, top speed km/h, time 0-150 km/h) for already prepared parameters."""
+    return _metric_full(p, gears, final)[:3]
 
 
 def ideal_ranges(code: str) -> tuple[list[tuple[float, float]], tuple[float, float]] | None:
@@ -483,19 +738,21 @@ def _first_gear_speed(p: dict, gear: float, final: float) -> float:
 
 def optimize(code: str, levels: dict, gears: list[float], final: float,
              within_ideal: bool = True, progress=None, cancel=None,
-             balanced: bool = False, first_gear_kmh=BALANCED_FIRST_GEAR_KMH,
-             start_kmh: float = ROLLING_START_KMH, max_metric: float | None = None) -> dict | None:
+             balanced: bool = False, first_gear_kmh=None,
+             start_kmh: float = ROLLING_START_KMH, max_metric: float | None = None,
+             setup: dict | None = None, grip: bool = True) -> dict | None:
     """Look for the gear ratios with the highest Speed Metric for the installed parts.
 
     Gears always stay in descending order. With ``within_ideal`` they also stay inside the
     game's recommended band; otherwise they only have to fit the slider ranges.
     ``progress(fraction)`` is called now and then; ``cancel()`` returning True stops early.
 
-    ``balanced`` adds two rules: 1st gear must top out between ``first_gear_kmh`` (to launch
-    hard without wheelspin), and every upshift that drops the engine into a weak part of its
-    torque curve costs Speed Metric points, so the gear steps stay even.
+    ``balanced`` optimizes the rolling start while penalizing uneven upshift drops. When
+    ``first_gear_kmh`` is None, 1st gear is bounded below by the tire-grip limit calculated
+    from the car's weight transfer, drivetrain split and tire setup; otherwise it stays inside
+    the manual ``(lo, hi)`` km/h window.
     """
-    p = _parameters(code, levels)
+    p = _parameters(code, levels, setup=setup)
     stock = default_gears(code)
     if p is None or stock is None:
         return None
@@ -507,7 +764,15 @@ def optimize(code: str, levels: dict, gears: list[float], final: float,
     cache: dict = {}
     speed_cache: dict = {}
     evaluations = [0]
-    lo_v, hi_v = first_gear_kmh
+    nitro_s = nitro_seconds(levels)
+    v_grip = traction_first_gear_kmh(p, nitro=nitro_s > 0)
+    if first_gear_kmh is None:
+        floor_v = start_kmh * 1.10
+        lo_v = max(v_grip - 3.0, floor_v)
+        hi_v = max(v_grip + 3.0, floor_v + 6.0)
+    else:
+        lo_v, hi_v = first_gear_kmh
+    seed_targets = [(lo_v + hi_v) / 2.0]
     rpm_scan = range(1000, int(p["max_rpm"]), 50)
     peak_power = max(_interp(p["tmap"], r / p["max_rpm"]) * r for r in rpm_scan)
 
@@ -530,8 +795,10 @@ def optimize(code: str, levels: dict, gears: list[float], final: float,
             return False
         if not all(x[i] >= x[i + 1] for i in range(n - 1)):
             return False
-        if balanced and not (lo_v <= first_speed(x[0], x[n]) <= hi_v):
-            return False
+        if balanced:
+            g1_spd = first_speed(x[0], x[n])
+            if not (lo_v <= g1_spd <= hi_v):
+                return False
         # No wasted gears: each one has to be clearly faster than the previous one
         sp = speeds(x)
         return all(sp[i + 1] >= sp[i] * MIN_GEAR_SPEED_GAIN for i in range(n - 1))
@@ -552,21 +819,29 @@ def optimize(code: str, levels: dict, gears: list[float], final: float,
         return (BALANCED_WEIGHT * total + BALANCED_STEP_WEIGHT * jumps
                 + BALANCED_PROGRESSIVE_WEIGHT * regress)
 
-    nitro_s = nitro_seconds(levels)
-
     def score(x):
         key = tuple(round(v, 3) for v in x)
         if key not in cache:
             evaluations[0] += 1
             gl, fin = list(key[:n]), key[n]
-            m, top, t = _metric(p, gl, fin)
-            value = m
-            if balanced:
-                roll = rolling_start_time(p, gl, fin, _shift_points(p, gl, fin), start_kmh, nitro_s=nitro_s)
+            if balanced and max_metric is None:
+                redlines, tops, _ = _run_gears(p, gl, fin, [0.0], [150.0])
+                shift_up = [max(r - SHIFT_UP_MINUS_RPM, 1000.0) for r in redlines]
+                top = tops[-1] * 3.6
+                roll = rolling_start_time(p, gl, fin, shift_up, start_kmh,
+                                          nitro_s=nitro_s, grip=grip, gear_speeds=speeds(key))
                 value = int((top + 1000.0 / max(roll, 1.0)) * 100) / 100.0
-            if max_metric is not None and m > max_metric:
-                # Over the limit: a steep slope that pulls the search back under it
-                value -= 500.0 + 100.0 * (m - max_metric)
+                t = None
+            else:
+                m, top, t, shift_up = _metric_full(p, gl, fin)
+                value = m
+                if balanced:
+                    roll = rolling_start_time(p, gl, fin, shift_up, start_kmh,
+                                              nitro_s=nitro_s, grip=grip, gear_speeds=speeds(key))
+                    value = int((top + 1000.0 / max(roll, 1.0)) * 100) / 100.0
+                if max_metric is not None and m > max_metric:
+                    # Over the limit: a steep slope that pulls the search back under it
+                    value -= 500.0 + 100.0 * (m - max_metric)
             cache[key] = (value - penalty(key[:n]), top, t)
         return cache[key][0]
 
@@ -594,10 +869,13 @@ def optimize(code: str, levels: dict, gears: list[float], final: float,
 
     # Starting points: the stock and current gearing, each moved to several final gears
     # (only gear x final matters for the physics, so the product is kept)
-    def fit_first_gear(x):
-        """Move 1st gear so that it tops out in the middle of the wanted window (bisection)."""
-        target = (lo_v + hi_v) / 2
-        lo_g, hi_g = bounds[0]
+    def fit_first_gear(x, target):
+        """Move 1st gear so that it tops out at ``target`` km/h (bisection near kinematic ratio)."""
+        g_kin = p["radius"] * (p["redline"] * RPM_TO_RAD) / (target / 3.6) / x[n]
+        lo_g = max(bounds[0][0], g_kin * 0.7)
+        hi_g = min(bounds[0][1], g_kin * 1.3)
+        if lo_g > hi_g:
+            return None
         if first_speed(lo_g, x[n]) < target or first_speed(hi_g, x[n]) > target:
             return None                         # not reachable with this final gear
         for _ in range(40):
@@ -612,28 +890,45 @@ def optimize(code: str, levels: dict, gears: list[float], final: float,
     bases = [(gears, final)] + ([stock] if len(stock[0]) == n else [])
     for base_g, base_f in bases:
         for f in [f_bounds[0] + (f_bounds[1] - f_bounds[0]) * k / 4 for k in range(5)] + [base_f]:
-            x = clip([g * base_f / f for g in base_g] + [f])
-            x = [round(v, 3) for v in x]
-            if balanced:
-                g1 = fit_first_gear(x)
+            x0 = clip([g * base_f / f for g in base_g] + [f])
+            x0 = [round(v, 3) for v in x0]
+            if not balanced:
+                for i in range(n - 2, -1, -1):
+                    x0[i] = max(x0[i], x0[i + 1])
+                x0 = clip(x0)
+                if valid(x0):
+                    starts.append(x0)
+                continue
+            for target in seed_targets:
+                g1 = fit_first_gear(x0, target)
                 if g1 is None:
                     continue
-                ratio = g1 / x[0]
-                x = clip([g * ratio for g in x[:n]] + [x[n]])
-                x[0] = g1
-                x = [round(v, 3) for v in x]
-            # make the order descending without leaving the bounds
-            for i in range(n - 2, -1, -1):
-                x[i] = max(x[i], x[i + 1])
-            x = clip(x)
-            if valid(x):
-                starts.append(x)
+                g_top = min(max(base_g[-1] * base_f / f, bounds[n - 1][0]), bounds[n - 1][1])
+                max_top = g1 / (MIN_GEAR_SPEED_GAIN ** (n - 1)) if n > 1 else g1
+                if g_top >= max_top:
+                    g_top = max(bounds[n - 1][0], max_top * 0.98)
+                candidates = []
+                if n > 1 and g_top < g1:
+                    geo = [round(g1 * (g_top / g1) ** (i / (n - 1)), 3) for i in range(n)] + [round(f, 3)]
+                    candidates.append(geo)
+                ratio = g1 / x0[0]
+                scaled = [round(g * ratio, 3) for g in x0[:n]] + [round(f, 3)]
+                scaled[0] = g1
+                candidates.append(scaled)
+                for cand in candidates:
+                    x = clip(cand)
+                    x[0] = g1
+                    for i in range(n - 2, -1, -1):
+                        x[i] = max(x[i], x[i + 1])
+                    x = clip(x)
+                    if valid(x):
+                        starts.append(x)
     if not starts:
         if balanced and within_ideal:
-            # The recommended band cannot give a 1st gear in the wanted window: allow the full slider range
+            # The recommended band cannot give a valid 1st gear: allow the full slider range
             out = optimize(code, levels, gears, final, within_ideal=False, progress=progress,
                            cancel=cancel, balanced=True, first_gear_kmh=first_gear_kmh,
-                           start_kmh=start_kmh, max_metric=max_metric)
+                           start_kmh=start_kmh, max_metric=max_metric, setup=setup, grip=grip)
             if out is not None:
                 out["relaxed"] = True
             return out
@@ -648,31 +943,44 @@ def optimize(code: str, levels: dict, gears: list[float], final: float,
             progress((k + 1) / len(ranked))
         if cancel and cancel():
             break
-    result = compute(code, levels, best_x[:n], best_x[n])
+    result = compute(code, levels, best_x[:n], best_x[n], setup=setup, grip=grip)
     within = max_metric is None or result["speed_metric"] <= max_metric
     return {"gears": best_x[:n], "final": best_x[n], "result": result, "evaluations": evaluations[0],
-            "penalty": penalty(best_x[:n]), "relaxed": False, "within_limit": within}
+            "penalty": penalty(best_x[:n]), "relaxed": False, "within_limit": within,
+            "traction_first_gear_kmh": v_grip}
 
 
-def compute(code: str, levels: dict, gears: list[float], final: float) -> dict | None:
+def compute(code: str, levels: dict, gears: list[float], final: float,
+            setup: dict | None = None, grip: bool = True) -> dict | None:
     """Estimate the car's performance.
 
     ``levels`` maps a tune kind ('PowerUnit', 'Body', ...) to its level, either as stored in
     the save ('EVehicleTuneLevel::Level3') or as 'Level3' / 'Normal'.
+    ``setup`` optionally supplies tire compounds, TCS and TorqueBalane for traction limiting
+    (never applied to Speed Metric or per-gear top speeds).
     Returns None when the car is unknown or the gears are not usable.
     """
     if not gears or final <= 0 or any(g <= 0 for g in gears):
         return None
-    p = _parameters(code, levels)
+    p = _parameters(code, levels, setup=setup)
     if p is None:
         return None
 
     metric, top_speed, time_150 = _metric(p, gears, final)
     shift_up = _shift_points(p, gears, final)
     nitro_s = nitro_seconds(levels)
-    roll, start_info = rolling_start(p, gears, final, shift_up)
-    roll_nitro = rolling_start_time(p, gears, final, shift_up, nitro_s=nitro_s) if nitro_s > 0 else None
-    roll_ideal = rolling_start_time(p, gears, final, shift_up, lag=False) if p["boost"] > 0 else roll
+    roll, start_info = rolling_start(p, gears, final, shift_up, grip=grip)
+    if nitro_s > 0:
+        roll_nitro, nitro_info = rolling_start(p, gears, final, shift_up, nitro_s=nitro_s, grip=grip)
+    else:
+        roll_nitro, nitro_info = None, None
+    roll_ideal = (rolling_start_time(p, gears, final, shift_up, lag=False, grip=grip)
+                  if p["boost"] > 0 else roll)
+    if nitro_s > 0:
+        _, fb_info = rolling_start(p, gears, final, shift_up, nitro_s=nitro_s, lag=False, grip=grip)
+    else:
+        _, fb_info = rolling_start(p, gears, final, shift_up, lag=False, grip=grip)
+    g = p["grip"]
 
     # The tune screen's per-gear speeds use a coarser simulation per gear
     per_gear = []
@@ -696,4 +1004,16 @@ def compute(code: str, levels: dict, gears: list[float], final: float) -> dict |
         "nitro_seconds": nitro_s,
         "gear_speeds": per_gear,
         "redline": p["redline"],
+        "traction_limited_until": (nitro_info or start_info).get("traction_limited_until"),
+        "traction_limited_until_full_boost": fb_info.get("traction_limited_until"),
+        "traction_first_gear_kmh": traction_first_gear_kmh(p, nitro=nitro_s > 0),
+        "grip_info": {
+            "drive_label": g["drive_label"],
+            "mu_front": g["mu_front"],
+            "mu_rear": g["mu_rear"],
+            "front_tire_type": g["front_tire_type"],
+            "rear_tire_type": g["rear_tire_type"],
+            "tcs": g["tcs"],
+            "init_rear_rate": g["init_rear_rate"],
+        },
     }

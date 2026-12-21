@@ -863,6 +863,9 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
         self.opt_balanced = ctk.BooleanVar(value=True)
         ctk.CTkSwitch(bar, text="Balanced (even steps, good launch)", variable=self.opt_balanced).pack(
             side="top", anchor="w", pady=(6, 0))
+        self.opt_auto_first = ctk.BooleanVar(value=True)
+        ctk.CTkSwitch(bar, text="Auto 1st gear from tire grip", variable=self.opt_auto_first).pack(
+            side="top", anchor="w", pady=(6, 0))
         launch = ctk.CTkFrame(bar, fg_color="transparent")
         launch.pack(side="top", anchor="w", pady=(6, 0))
         ctk.CTkLabel(launch, text="1st gear top speed (km/h):").pack(side="left")
@@ -908,6 +911,28 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
                   for i in range(1, self._perf_gear_count + 1)]
         return ratios, float(self.vars["final"].get().replace(",", "."))
 
+    def _current_grip_setup(self) -> dict:
+        front_type = self.vars["tire_front_type"].get() if "tire_front_type" in self.vars else "Medium"
+        rear_type = self.vars["tire_rear_type"].get() if "tire_rear_type" in self.vars else "Medium"
+        tcs = True
+        if "set_TCS" in self.vars:
+            try:
+                tcs = int(str(self.vars["set_TCS"].get()).strip()) != 0
+            except ValueError:
+                tcs = True
+        tq_bal = None
+        if "set_TorqueBalane" in self.vars:
+            try:
+                tq_bal = float(str(self.vars["set_TorqueBalane"].get()).strip().replace(",", "."))
+            except ValueError:
+                tq_bal = None
+        return {
+            "front_tire_type": front_type,
+            "rear_tire_type": rear_type,
+            "tcs": tcs,
+            "torque_balance": tq_bal,
+        }
+
     def _optimize_clicked(self) -> None:
         import threading
         sm = utils.speed_metric
@@ -923,11 +948,18 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
         except ValueError:
             self.opt_status.set("Type valid numbers in the gear fields first.")
             return
+        auto_first = self.opt_auto_first.get()
         try:
-            lo_v, hi_v = float(self.opt_lo.get().replace(",", ".")), float(self.opt_hi.get().replace(",", "."))
             start_v = float(self.opt_start.get().replace(",", "."))
-            if not 0 < lo_v <= hi_v or not 0 <= start_v < 150:
+            if not 0 <= start_v < 150:
                 raise ValueError
+            if auto_first:
+                first_window = None
+            else:
+                lo_v, hi_v = float(self.opt_lo.get().replace(",", ".")), float(self.opt_hi.get().replace(",", "."))
+                if not 0 < lo_v <= hi_v:
+                    raise ValueError
+                first_window = (lo_v, hi_v)
         except ValueError:
             self.opt_status.set("Check the 1st gear speeds (lowest first) and the rolling start speed (below 150).")
             return
@@ -935,7 +967,8 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
         if cap is False:
             self.opt_status.set("Max Speed Metric: type a number, or leave it empty for no limit.")
             return
-        before = sm.compute(info["code"], info["levels"], ratios, final)
+        grip_setup = self._current_grip_setup()
+        before = sm.compute(info["code"], info["levels"], ratios, final, setup=grip_setup)
         job = {"cancel": False, "result": None, "id": self.loaded_id,
                "before": before["speed_metric"] if before else None}
         self._opt_job = job
@@ -948,8 +981,8 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
             try:
                 job["result"] = sm.optimize(info["code"], info["levels"], ratios, final,
                                             within_ideal=within, cancel=lambda: job["cancel"],
-                                            balanced=balanced, first_gear_kmh=(lo_v, hi_v),
-                                            start_kmh=start_v, max_metric=cap)
+                                            balanced=balanced, first_gear_kmh=first_window,
+                                            start_kmh=start_v, max_metric=cap, setup=grip_setup)
             except Exception as err:
                 job["result"] = err
 
@@ -1020,7 +1053,7 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
             ratios, final = self._current_ratios()
         except ValueError:
             return head + "\n  (type valid numbers in the gear fields)"
-        r = sm.compute(info["code"], info["levels"], ratios, final)
+        r = sm.compute(info["code"], info["levels"], ratios, final, setup=self._current_grip_setup())
         if r is None:
             return head + "\n  (gear ratios must be greater than zero)"
         self._set_speeds(r["gear_speeds"])
@@ -1036,9 +1069,19 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
             info = r.get("start_info") or {}
             if info:
                 text += (f"\n  Start: gear {info['gear']}, {info['rpm']:.0f} rpm"
-                         + (f", turbo at {info['boost_percent']:.0f}% boost" if r.get("has_turbo") else ""))
+                         + (f", turbo {info['boost_bar']:.2f} bar" if r.get("has_turbo") else ""))
             if r.get("has_turbo") and r.get("rolling_time_no_lag"):
                 text += f"\n  Turbo lag costs {r['rolling_time'] - r['rolling_time_no_lag']:.1f} s here"
+            g = r.get("grip_info")
+            if r.get("traction_limited_until"):
+                suffix = " (TCS off)" if (g and not g["tcs"]) else ""
+                text += f"\n  Traction limited until {int(round(r['traction_limited_until']))} km/h{suffix}"
+            elif r.get("traction_limited_until_full_boost"):
+                text += f"\n  Traction limited until {int(round(r['traction_limited_until_full_boost']))} km/h (at full boost)"
+            if r.get("traction_first_gear_kmh") and g:
+                text += (f"\n  Grip min 1st gear: ~{int(round(r['traction_first_gear_kmh']))} km/h "
+                         f"({g['drive_label']}, {g['front_tire_type']}/{g['rear_tire_type']}, "
+                         f"TCS {'on' if g['tcs'] else 'off'})")
         cap = self._metric_cap()
         if cap:
             gap = r["speed_metric"] - cap
@@ -1116,6 +1159,11 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
             for key, label in cs.BRAKE_FIELDS:
                 self._entry(f"brake_{side}_{key}", f"{side.title()} {label.lower()}",
                             setup["brakes"][side][key])
+
+        for name in ("set_TCS", "set_TorqueBalane", "tire_front_type", "tire_rear_type"):
+            if name in self.vars:
+                self.vars[name].trace_add("write", lambda *_: self._update_performance())
+        self._update_performance()
 
         self._section("Paint")
         paint = setup["paint"]
