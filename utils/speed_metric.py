@@ -734,6 +734,8 @@ def _gear_speeds(p: dict, gears: list, final: float) -> list[float]:
 
 
 BALANCED_FIRST_GEAR_KMH = (85.0, 90.0)   # speed of 1st gear at the redline, as shown next to it
+AUTO_FIRST_GEAR_MAX_KMH = 115.0          # the automatic 1st gear never tops out above this (see auto_first_gear_window)
+AUTO_FIRST_GEAR_CAPPED_SPAN = 10.0       # width of the search window when that limit applies
 BALANCED_POWER_FLOOR = 0.90              # after an upshift the engine should land where power >= 90% of its peak
 BALANCED_TORQUE_FLOOR = 0.65             # ... and torque >= 65% of its peak
 BALANCED_WEIGHT = 150.0                  # Speed Metric points lost per 100% of power/torque missing
@@ -746,6 +748,36 @@ MIN_GEAR_SPEED_GAIN = 1.03               # every gear must top out at least 3% f
 def _first_gear_speed(p: dict, gear: float, final: float) -> float:
     """1st gear speed in km/h the way the tune screen shows it."""
     return _gear_speeds(p, [gear], final)[0]
+
+
+def auto_first_gear_window(v_grip: float, start_kmh: float = ROLLING_START_KMH) -> tuple[float, float]:
+    """(lo, hi) km/h searched for the automatic 1st gear, from the static tire-grip limit ``v_grip``.
+
+    That limit assumes peak torque (and nitro) during the whole 1st gear. On light AWD cars with a lot
+    of torque it asks for a 1st gear of 150-200 km/h, which starts far below the turbo's range and
+    launches much slower in the time simulation, where 1st gears near 100 km/h show no wheelspin loss.
+    So the window is capped at AUTO_FIRST_GEAR_MAX_KMH (chosen from simulations, not a game rule)."""
+    floor_v = start_kmh * 1.10
+    lo_v = max(v_grip - 3.0, floor_v)
+    hi_v = max(v_grip + 3.0, floor_v + 6.0)
+    cap = max(AUTO_FIRST_GEAR_MAX_KMH, floor_v + 6.0)
+    if hi_v > cap:
+        hi_v = cap
+        lo_v = max(min(lo_v, cap - AUTO_FIRST_GEAR_CAPPED_SPAN), floor_v)
+    return lo_v, hi_v
+
+
+def launch_time(code: str, levels: dict, gears: list[float], final: float,
+                start_kmh: float = ROLLING_START_KMH, setup: dict | None = None) -> float | None:
+    """Rolling start time (s) the balanced search works with: nitro on when installed, tire grip limited."""
+    if not gears or final <= 0 or any(g <= 0 for g in gears):
+        return None
+    p = _parameters(code, levels, setup=setup)
+    if p is None:
+        return None
+    roll = rolling_start_time(p, gears, final, _shift_points(p, gears, final), start_kmh,
+                              nitro_s=nitro_seconds(levels))
+    return roll if roll < 999.0 else None
 
 
 def optimize(code: str, levels: dict, gears: list[float], final: float,
@@ -761,8 +793,8 @@ def optimize(code: str, levels: dict, gears: list[float], final: float,
 
     ``balanced`` optimizes the rolling start while penalizing uneven upshift drops. When
     ``first_gear_kmh`` is None, 1st gear is bounded below by the tire-grip limit calculated
-    from the car's weight transfer, drivetrain split and tire setup; otherwise it stays inside
-    the manual ``(lo, hi)`` km/h window.
+    from the car's weight transfer, drivetrain split and tire setup (capped, see
+    ``auto_first_gear_window``); otherwise it stays inside the manual ``(lo, hi)`` km/h window.
     """
     p = _parameters(code, levels, setup=setup)
     stock = default_gears(code)
@@ -779,9 +811,7 @@ def optimize(code: str, levels: dict, gears: list[float], final: float,
     nitro_s = nitro_seconds(levels)
     v_grip = traction_first_gear_kmh(p, nitro=nitro_s > 0)
     if first_gear_kmh is None:
-        floor_v = start_kmh * 1.10
-        lo_v = max(v_grip - 3.0, floor_v)
-        hi_v = max(v_grip + 3.0, floor_v + 6.0)
+        lo_v, hi_v = auto_first_gear_window(v_grip, start_kmh)
     else:
         lo_v, hi_v = first_gear_kmh
     seed_targets = [(lo_v + hi_v) / 2.0]

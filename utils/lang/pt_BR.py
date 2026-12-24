@@ -193,6 +193,8 @@ STRINGS = {
     "Traction limited until {v} km/h (at full boost)": "Tração limitada até {v} km/h (com turbo cheio)",
     "Grip min 1st gear: ~{v} km/h ({drive}, {front}/{rear}, TCS {tcs})":
         "Aderência mín. da 1ª marcha: ~{v} km/h ({drive}, {front}/{rear}, TCS {tcs})",
+    "(worst case; the automatic 1st gear stays at {v} km/h or less)":
+        "(pior caso; a 1ª marcha automática fica em até {v} km/h)",
     "on": "ligado", "off": "desligado",
     "Limit {cap:g}: over by {gap:.2f}": "Limite {cap:g}: {gap:.2f} acima",
     "Limit {cap:g}: OK ({gap:.2f} below)": "Limite {cap:g}: OK ({gap:.2f} abaixo)",
@@ -212,6 +214,8 @@ STRINGS = {
     "Balanced (even steps, good launch)": "Equilibrado (saltos uniformes, boa largada)",
     "Auto 1st gear from tire grip": "1ª marcha automática pela aderência",
     "1st gear top speed (km/h):": "Velocidade máx. da 1ª marcha (km/h):",
+    "(not used)": "(não usado)",
+    "(automatic)": "(automática)",
     "to": "até",
     "Max Speed Metric (empty = no limit):": "Speed Metric máximo (vazio = sem limite):",
     "Rolling start speed (km/h):": "Velocidade da largada rolando (km/h):",
@@ -232,6 +236,9 @@ STRINGS = {
         "Nenhum conjunto de marchas dentro destas regras supera o atual (Speed Metric {before:.2f}; o melhor dentro das regras é {after:.2f}). Nada foi alterado. Tente desligar 'Ficar na faixa recomendada' ou 'Equilibrado', ou ampliar as velocidades da 1ª marcha.",
     "Speed Metric {before:.2f} -> {after:.2f}{note}. Not saved until you press Apply Changes.":
         "Speed Metric {before:.2f} -> {after:.2f}{note}. Só será salvo quando você apertar Aplicar alterações.",
+    "(lower, in exchange for a faster launch)": "(menor, em troca de uma largada mais rápida)",
+    "Launch {start:g}-150 km/h: {before:.2f} s -> {after:.2f} s.":
+        "Largada {start:g}-150 km/h: {before:.2f} s -> {after:.2f} s.",
 
     # ---- perfis ----
     "Use C1": "Usar C1", "Use Wangan": "Usar Wangan",

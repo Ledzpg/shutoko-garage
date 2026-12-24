@@ -1080,19 +1080,25 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
         ctk.CTkSwitch(bar, text="Stay in recommended range", variable=self.opt_ideal).pack(
             side="top", anchor="w", pady=(6, 0))
         self.opt_balanced = ctk.BooleanVar(value=True)
-        ctk.CTkSwitch(bar, text="Balanced (even steps, good launch)", variable=self.opt_balanced).pack(
-            side="top", anchor="w", pady=(6, 0))
+        ctk.CTkSwitch(bar, text="Balanced (even steps, good launch)", variable=self.opt_balanced,
+                      command=self._update_first_gear_state).pack(side="top", anchor="w", pady=(6, 0))
         self.opt_auto_first = ctk.BooleanVar(value=True)
-        ctk.CTkSwitch(bar, text="Auto 1st gear from tire grip", variable=self.opt_auto_first).pack(
-            side="top", anchor="w", pady=(6, 0))
+        ctk.CTkSwitch(bar, text="Auto 1st gear from tire grip", variable=self.opt_auto_first,
+                      command=self._update_first_gear_state).pack(side="top", anchor="w", pady=(6, 0))
         launch = ctk.CTkFrame(bar, fg_color="transparent")
         launch.pack(side="top", anchor="w", pady=(6, 0))
         ctk.CTkLabel(launch, text="1st gear top speed (km/h):").pack(side="left")
         self.opt_lo = ctk.StringVar(value="85")
         self.opt_hi = ctk.StringVar(value="90")
-        ctk.CTkEntry(launch, textvariable=self.opt_lo, width=46).pack(side="left", padx=(6, 2))
+        self.opt_lo_entry = ctk.CTkEntry(launch, textvariable=self.opt_lo, width=46)
+        self.opt_lo_entry.pack(side="left", padx=(6, 2))
         ctk.CTkLabel(launch, text="to").pack(side="left")
-        ctk.CTkEntry(launch, textvariable=self.opt_hi, width=46).pack(side="left", padx=(2, 0))
+        self.opt_hi_entry = ctk.CTkEntry(launch, textvariable=self.opt_hi, width=46)
+        self.opt_hi_entry.pack(side="left", padx=(2, 0))
+        self._entry_text_color = self.opt_lo_entry.cget("text_color")
+        self.opt_first_hint = ctk.CTkLabel(launch, text="", text_color="gray")
+        self.opt_first_hint.pack(side="left", padx=(8, 0))
+        self._update_first_gear_state()
         cap = ctk.CTkFrame(bar, fg_color="transparent")
         cap.pack(side="top", anchor="w", pady=(6, 0))
         ctk.CTkLabel(cap, text="Max Speed Metric (empty = no limit):").pack(side="left")
@@ -1114,6 +1120,19 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
         for name in [f"gear{i}" for i in range(1, gear_count + 1)] + ["final", "reverse"]:
             self.vars[name].trace_add("write", lambda *_: self._update_performance())
         self._update_performance()
+
+    def _update_first_gear_state(self) -> None:
+        """The manual 1st gear speeds only count in balanced mode with the automatic 1st gear off."""
+        if not self.opt_balanced.get():
+            hint = "(not used)"
+        elif self.opt_auto_first.get():
+            hint = "(automatic)"
+        else:
+            hint = ""
+        for entry in (self.opt_lo_entry, self.opt_hi_entry):
+            entry.configure(state="disabled" if hint else "normal",
+                            text_color="gray" if hint else self._entry_text_color)
+        self.opt_first_hint.configure(text=hint)
 
     def _metric_cap(self):
         """Speed Metric limit typed by the user: a number, None when empty, False when invalid."""
@@ -1168,13 +1187,13 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
         except ValueError:
             self.opt_status.set(tr("Type valid numbers in the gear fields first."))
             return
-        auto_first = self.opt_auto_first.get()
+        balanced = self.opt_balanced.get()
         try:
             start_v = float(self.opt_start.get().replace(",", "."))
             if not 0 <= start_v < 150:
                 raise ValueError
-            if auto_first:
-                first_window = None
+            if self.opt_auto_first.get() or not balanced:
+                first_window = None             # the manual speeds are not used (their fields are disabled)
             else:
                 lo_v, hi_v = float(self.opt_lo.get().replace(",", ".")), float(self.opt_hi.get().replace(",", "."))
                 if not 0 < lo_v <= hi_v:
@@ -1195,14 +1214,19 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
         self.opt_button.configure(text="Cancel")
         self.opt_status.set(tr("Searching... (a few seconds)"))
         within = self.opt_ideal.get()
-        balanced = self.opt_balanced.get()
 
         def work():
             try:
-                job["result"] = sm.optimize(info["code"], info["levels"], ratios, final,
-                                            within_ideal=within, cancel=lambda: job["cancel"],
-                                            balanced=balanced, first_gear_kmh=first_window,
-                                            start_kmh=start_v, max_metric=cap, setup=grip_setup)
+                found = sm.optimize(info["code"], info["levels"], ratios, final,
+                                    within_ideal=within, cancel=lambda: job["cancel"],
+                                    balanced=balanced, first_gear_kmh=first_window,
+                                    start_kmh=start_v, max_metric=cap, setup=grip_setup)
+                if found is not None and balanced:
+                    job["launch"] = (start_v,
+                                     sm.launch_time(info["code"], info["levels"], ratios, final, start_v, grip_setup),
+                                     sm.launch_time(info["code"], info["levels"], found["gears"], found["final"],
+                                                    start_v, grip_setup))
+                job["result"] = found if found is not None else ValueError("no gears fit these rules")
             except Exception as err:
                 job["result"] = err
 
@@ -1226,24 +1250,43 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
                                    "speed range or turn off 'Stay in recommended range'."))
             return
         after = result["result"]["speed_metric"]
-        if job.get("cap") is None and job["before"] is not None and after < job["before"] - 0.005:
+        start_v, launch_before, launch_after = job.get("launch") or (None, None, None)
+        lower = job["before"] is not None and after < job["before"] - 0.005
+        # Balanced mode looks for a good launch, so it may trade Speed Metric for a clearly faster one
+        faster_launch = launch_after is not None and (launch_before is None
+                                                      or launch_after <= launch_before - self.MIN_LAUNCH_GAIN_S)
+        if job.get("cap") is None and lower and not faster_launch:
             # The current gears are outside the rules (e.g. 1st gear below the allowed speeds), so the best
             # set inside them is worse than what the car already has. Do not replace a better tune with it.
             self.opt_status.set(t("No gear set inside these rules beats the current one (Speed Metric {before:.2f}; "
                                   "the best inside the rules is {after:.2f}). Nothing was changed. Try turning off "
                                   "'Stay in recommended range' or 'Balanced', or widen the 1st gear speeds.",
-                                  before=job["before"], after=after))
+                                  before=job["before"], after=after)
+                                + self._launch_text(start_v, launch_before, launch_after))
             return
         for i, g in enumerate(result["gears"], start=1):
             self.vars[f"gear{i}"].set(f"{g:.3f}")
         self.vars["final"].set(f"{result['final']:.3f}")
-        note = tr(" (stopped early)") if job["cancel"] else ""
+        note = tr(" (lower, in exchange for a faster launch)") if job.get("cap") is None and lower else ""
+        if job["cancel"]:
+            note += tr(" (stopped early)")
         if not result.get("within_limit", True):
             note += tr(" Could not get under the Speed Metric limit with gear ratios alone (closest found).")
         if result.get("relaxed"):
             note += tr(" The recommended range could not give that 1st gear, so the full slider range was used.")
         self.opt_status.set(t("Speed Metric {before:.2f} -> {after:.2f}{note}. Not saved until you press Apply Changes.",
-                              before=job["before"], after=after, note=note))
+                              before=job["before"], after=after, note=note.rstrip("."))
+                            + self._launch_text(start_v, launch_before, launch_after))
+
+    MIN_LAUNCH_GAIN_S = 0.05    # smallest launch gain that justifies a lower Speed Metric in balanced mode
+
+    @staticmethod
+    def _launch_text(start_v, before, after) -> str:
+        """' Launch 59-150 km/h: 2.45 s -> 2.20 s.' (empty when it was not calculated)."""
+        if before is None or after is None:
+            return ""
+        return " " + t("Launch {start:g}-150 km/h: {before:.2f} s -> {after:.2f} s.",
+                       start=start_v, before=before, after=after)
 
     def _update_performance(self) -> None:
         try:
@@ -1359,6 +1402,9 @@ class vehicle_setup_tab(ctk.CTkScrollableFrame):
                                     v=int(round(r["traction_first_gear_kmh"])), drive=g["drive_label"],
                                     front=g["front_tire_type"], rear=g["rear_tire_type"],
                                     tcs=tr("on") if g["tcs"] else tr("off"))
+                if r["traction_first_gear_kmh"] > sm.AUTO_FIRST_GEAR_MAX_KMH:
+                    text += "\n  " + t("(worst case; the automatic 1st gear stays at {v} km/h or less)",
+                                        v=int(sm.AUTO_FIRST_GEAR_MAX_KMH))
         cap = self._metric_cap()
         if cap:
             gap = r["speed_metric"] - cap
