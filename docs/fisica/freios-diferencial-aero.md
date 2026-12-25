@@ -2,6 +2,8 @@
 
 [Índice](README.md) · Anterior: [Suspensão e alinhamento](suspensao.md) · Próxima: [Trânsito](transito.md)
 
+As fórmulas do jogo, com os nomes das funções e os valores de cada peça, estão no fim da página: [Fórmulas e análise do código](#fórmulas-e-análise-do-código).
+
 ## Freios
 
 Cada nível de freio tem uma meta: a distância para parar a partir de 100 km/h.
@@ -10,7 +12,7 @@ Cada nível de freio tem uma meta: a distância para parar a partir de 100 km/h.
 | :--- | :-: | :-: | :-: | :-: | :-: | :-: |
 | Metros | 35 | 33 | 31 | 29 | 27 | 25 |
 
-O jogo calcula a força para isso, `massa × velocidade² ÷ (2 × distância)`, e a divide entre os eixos. Quem para o carro continua sendo o pneu: uma força acima da [aderência](aderencia.md) só trava a roda.
+O jogo calcula a força para isso, `massa × velocidade² ÷ (2 × distância)`, e manda **de 80 a 87% dela para a frente**, conforme o carro. Quem para o carro continua sendo o pneu: uma força acima da [aderência](aderencia.md) só trava a roda.
 
 - **O equilíbrio dos freios** vai de −10 a 0 em cada eixo e só tira força: 0 é 100%, −10 é 60%.
 - **O ABS** segura a roda em 80% do limite do pneu. Ela nunca trava, mas abre mão de um quinto da força.
@@ -35,4 +37,125 @@ Uma peça de LSD melhor reage mais rápido: de 0,5 s na original para 0,1 s na m
 - **O arrasto** cresce com o quadrado da velocidade. O dobro da velocidade, quatro vezes o arrasto. A peça de carroceria o reduz em até 25%.
 - **O downforce** vem só da peça de carroceria, do nível 3 em diante, e é mais forte no 5. Sem ela, todo carro tem uma leve sustentação.
 - **Aerofólios, para-choques e saias** são só aparência. Nenhum muda o arrasto nem o downforce.
-- **O vácuo** diminui o arrasto e leva o downforce junto: cuidado nas curvas rápidas logo atrás de alguém.
+- **O vácuo** corta até 70% do arrasto e leva o downforce junto: cuidado nas curvas rápidas logo atrás de alguém. O efeito é total até um terço de segundo do carro da frente e acaba a 1 segundo.
+
+## Fórmulas e análise do código
+
+### Freios
+
+`BPFL_SelectedCar::ComputeBrakeTune` calcula a massa que cada eixo precisa parar, e `BPFL_Utility::Compute Stop Force` transforma isso em força:
+
+```math
+F_{parar} = m \cdot \frac{v^2}{2 \cdot \max(d,\ 1)}
+```
+
+`v` é 27,78 m/s (100 km/h) e `d` a distância da tabela lá em cima. As massas de cada roda, com `m_F` e `m_R` o peso original de cada eixo:
+
+```math
+m_{extra} = 0{,}65 \cdot \frac{m_R + 100}{2}
+```
+
+```math
+m_{frente} = \frac{m_F + 100}{2} + m_{extra} \qquad m_{tras} = \frac{m_R + 100}{2} - m_{extra}
+```
+
+0,65 é o `BrakeForceFrontCoef` de todos os carros. O equilíbrio do menu multiplica a força do eixo:
+
+```math
+k_{equil} = 0{,}6 + 0{,}4 \cdot \frac{menu + 10}{10}
+```
+
+Com o ABS ligado, acima de 2 m/s:
+
+```math
+F_{freio} \leq 0{,}8 \cdot F_{max}
+```
+
+O freio de mão só age nas rodas de trás, cada uma com a força para parar metade do carro.
+
+### Temperatura dos discos
+
+```math
+\Delta T = \frac{E}{C} - \left(T^4 - T_{ar}\right) \cdot k \cdot \max(v,\ 1) \cdot \Delta t
+```
+
+`E` é a energia da freada e `C` quanto calor o disco guarda. A temperatura para em 800 °C, ou 1.000 °C no nível 5.
+
+### Diferencial
+
+`UDifferential::Update` procura este bloqueio, com `a` o acelerador:
+
+```math
+L_{alvo} = L_0 + a \cdot (L_{max} - L_0) \qquad L_0 = \frac{initial}{20} \cdot L_{max} \qquad L_{max} = \frac{ratio}{10}
+```
+
+| Tipo | 1 way | 1,5 way | 2 way |
+| :--- | :-: | :-: | :-: |
+| Acelerando | a fórmula acima | a fórmula acima | a fórmula acima |
+| Sem acelerador | 0 | metade de L_max | L_max |
+
+O bloqueio de agora anda até ele aos poucos:
+
+```math
+L \leftarrow L + \frac{\Delta t}{t_{reacao}} \cdot (L_{alvo} - L)
+```
+
+| Nível do LSD | 0 | 1 | 2 | 3 |
+| :--- | :-: | :-: | :-: | :-: |
+| Tempo de reação (s) | 0,50 | 0,50 | 0,25 | 0,10 |
+| Multiplicador do bloqueio | 1,0 | 1,0 | 1,0 | 1,0 |
+
+As duas rodas recebem tudo o que aguentam quando
+
+```math
+L \cdot (T_{esq} + T_{dir}) \geq |T_{esq} - T_{dir}|
+```
+
+e, se não, a que tem mais aderência fica limitada a
+
+```math
+T_{alta} = T_{baixa} \cdot \frac{1 + L}{1 - L}
+```
+
+### Ar
+
+```math
+F_{ar} = 0{,}645 \cdot C_d \cdot k_{carr} \cdot A \cdot (v - 1)^2 \cdot k_{vacuo}
+```
+
+```math
+F_{down} = -0{,}645 \cdot (C_{l,carro} + C_{l,carr}) \cdot 0{,}3 \cdot W \cdot L \cdot (v - 1)^2 \cdot k_{vacuo}
+```
+
+W e L são a largura e o comprimento do carro. `C_l,carro` é 0,008 em todos.
+
+| Carroceria | 0 | 1 | 2 | 3 | 4 | 5 |
+| :--- | :-: | :-: | :-: | :-: | :-: | :-: |
+| Arrasto (k_carr) | 1,00 | 0,95 | 0,90 | 0,85 | 0,80 | 0,75 |
+| Downforce (C_l,carr) | 0 | 0 | 0 | −0,1 | −0,2 | −0,5 |
+
+No BNR34 com a carroceria 5, a 300 km/h, isso dá cerca de 540 kg a mais sobre os pneus.
+
+### Vácuo
+
+`BP_GameVehicle::GetToeEffectCoef` mede a distância até cada carro à frente e fica com o maior efeito. `ToeComponent::ComputeCoef` dá o valor, com `d` em metros e `v` a sua velocidade em m/s, até 100:
+
+```math
+e = \min\left(1{,}02 \cdot \left[1 - \left(\frac{d}{v}\right)^4\right],\ 1\right) \qquad k_{vacuo} = 0{,}92 - 0{,}62 \cdot e
+```
+
+Dividir a distância pela velocidade dá o tempo entre os dois carros. Então o vácuo alcança **1 segundo**:
+
+| Tempo até o carro da frente | até 0,37 s | 0,5 s | 0,75 s | 0,9 s | 1 s |
+| :--- | :-: | :-: | :-: | :-: | :-: |
+| Arrasto e downforce a menos | 70% | 67% | 51% | 30% | 8% |
+
+A 300 km/h, 0,37 segundo são 31 metros. É também só até aí que o ar do radiador cai pela metade.
+
+### O que a análise mostrou
+
+- **Os freios da frente fazem de 80 a 87% da força**, conforme o carro, bem mais que a parte do peso que está ali. Por isso, em uma freada forte, quem chega ao limite são os pneus da frente.
+- **Os discos esfriam pela conta errada.** A lei física pede a temperatura do ar à quarta potência, e o jogo esqueceu a potência.
+- **A temperatura do disco não volta para a força do freio.** Ela só é lida pelo brilho e pelo som.
+- **O multiplicador do bloqueio existe e vale 1 em todos os níveis.** Outra coluna da tabela vai de 0,2 a 1,0, mas não é ela que entra nesta conta.
+- **O vácuo é forte**: 70% a menos de arrasto, contra 25% da melhor carroceria.

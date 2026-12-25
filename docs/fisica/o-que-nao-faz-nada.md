@@ -23,3 +23,29 @@ Encontramos estes durante a leitura. Pesam pouco ao dirigir, mas explicam alguns
 - **A mola traseira lê o coeficiente da dianteira.** Nenhum carro hoje tem valores diferentes para as duas, então na prática nada muda.
 - **Os discos de freio esfriam por uma fórmula errada.** Falta elevar a temperatura do ar à quarta potência. Só muda quanto tempo eles brilham.
 - **Carros de tração em duas rodas ficam sem LSD com initial torque 0**, seja qual for o ratio.
+
+## Fórmulas e análise do código
+
+Para dizer que um ajuste não faz nada, procuramos quem o grava e quem o lê, nos arquivos do jogo e no programa. Estes são gravados ou guardados, e a física nunca os lê:
+
+| Ajuste | Nome no jogo | O que encontramos |
+| :--- | :--- | :--- |
+| Força do controle de tração | `trc_coef` | Gravado por `RefrectionSettingInfo`. Ninguém lê. |
+| Valor de downforce | `ECarSetting::Downforce` | A função que aplica os ajustes nem tem um caso para ele. |
+| Pneu esticado | `FrontTirePulling`, `RearTirePulling` | Na pista, `Compute Wheel Offset` recebe 0 no lugar. |
+| Divisão de torque com ACD | `TorqueBalane` | `ApplyLsdCenter` usa 0,5 fixo quando o diferencial é ACD. |
+| Buzina | `IA_NIG_Horn` | Só na lista de controles. |
+| AYC e S-AYC | `ComputeSplitRateByAYC` | Só `Apply Lsd Front Rear` a chama, e nada chama essa. |
+| Força do bloqueio por nível de LSD | `lsd_lock_rate_coef` | É lido, mas vale 1 em todos os níveis. |
+
+### As contas dos deslizes
+
+**Disco de freio.** O jogo faz `T⁴ − T_ar`. A lei física é
+
+```math
+T^4 - T_{ar}^4
+```
+
+**LSD com initial torque 0.** O diferencial só é criado se `initial > 0` ou se o carro for 4x4. Sem ele, o [bloqueio](freios-diferencial-aero.md#diferencial) é zero.
+
+**Mola traseira.** `Compute Suspension Tune` usa `front_default_suspension_coef` nos dois eixos.

@@ -2,6 +2,8 @@
 
 [Índice](README.md) · Anterior: [Freios, diferencial e ar](freios-diferencial-aero.md) · Próxima: [O que não faz nada](o-que-nao-faz-nada.md)
 
+As fórmulas do jogo, com os nomes das funções e os valores de cada peça, estão no fim da página: [Fórmulas e análise do código](#fórmulas-e-análise-do-código).
+
 O jogo não enche a pista inteira de carros. Ele mantém só alguns em volta de você: cria uns à frente e apaga os que ficam para trás.
 
 ## Onde eles aparecem
@@ -86,3 +88,37 @@ Os 10 m são o comprimento de dois carros.
 | 300 km/h | 0,9 s | 1,2 s |
 
 É por isso que a aderência conta tanto no trânsito: **o que limita o desvio é o pneu e o peso do carro**, bem mais do que as molas ou as barras estabilizadoras. Usamos esses números para escolher os ajustes C1 e Wangan do programa.
+
+## Fórmulas e análise do código
+
+O trânsito é criado por `BP_RaceManager`, com as quantidades da tabela `DT_OtherCarAreaInfo` (`DT_OtherCarAreaInfo_Hard` na dificuldade Hard).
+
+### Distância entre os carros
+
+```math
+d = \frac{2 \cdot D}{n}
+```
+
+`D` é a distância em que eles aparecem e `n` o número de carros da tabela.
+
+### Espera até o próximo
+
+`computeOtherCarSpawnTime` transforma a distância em tempo, com as velocidades em m/s:
+
+```math
+t = \max\left(\frac{d}{v_{voce} - v_{transito}},\ t_{min}\right) \qquad 1 \leq t_{min} \leq 15
+```
+
+A diferença de velocidade nunca conta como menos de 1 km/h. Na contramão as duas velocidades são somadas.
+
+| Constante | Valor |
+| :--- | :-: |
+| Distância em que aparecem | 350 m, × 1,4 no Wangan e na Yokohane |
+| Distância em que somem | 380 m, × 1,4 nos mesmos lugares |
+| Velocidade | 60 km/h; 90 km/h em batalha no Hard |
+
+### O que a análise mostrou
+
+- **Eles não trocam de faixa.** A inteligência é a dos rivais (`BTService_LaneChange`), mas fora de batalha a tabela de regras só dá uma opção, o centro da faixa atual.
+- **O congestionamento está desligado.** `UpdateCourseTrafficJam` só chama `ClearTrafficJamInfo`. Procuramos `AddTrafficJamInfo` em todos os arquivos do jogo, e nada a chama.
+- **A buzina está desligada.** `IA_NIG_Horn` só aparece na lista de controles, e a condição que faria um carro sair da frente (`bRangedHorn`) nunca é ligada.

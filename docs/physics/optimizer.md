@@ -31,4 +31,30 @@ When it sets up a car to stay under a limit, the program keeps the best tires, b
 
 ## What it does not know
 
-The calculation uses new tires and has no traffic. Corners follow a simple rule, from the grip of the front tires and the weight. In 40 random combinations of car and parts, the battle time was within 2% of our full simulator. The numbers on screen are close, but the road has the last word.
+The calculation uses new tires and has no traffic. Corners follow a simple rule, from the grip of the front tires and the weight. Over 40 random combinations of car and parts, the battle time came out 1% to 4% shorter than in our full simulator. That hardly changes the choice: in 10 cases, the gears from the program lost at most 0.4% to a search done in the full simulator. The numbers on screen are close, but the road has the last word.
+
+## Formulas
+
+The balanced search looks for the shortest time in a 5 km battle, with `p` the seconds per kilometer on each road:
+
+```math
+t_{battle} = t_{59 \rightarrow 150} + 2.5 \cdot (p_{C1} + p_{Wangan})
+```
+
+The roads are stored in stretches of 25 m, with the slope and the speed a reference car takes each corner at. The program adjusts it to your car:
+
+```math
+v_{corner} = v_{ref} \cdot \left(\frac{g}{1.5}\right)^{0.53} \cdot \left(\frac{m}{m_{best}}\right)^{-0.28}
+```
+
+`g` is the sideways grip of the front tires (1.5 at the best level), `m` the weight with your parts and `m_best` the weight with the best ones. Before each corner it brakes in time:
+
+```math
+v_{before} = \min\left(v_{corner},\ \sqrt{v_{after}^2 + 2 \cdot a_{brake} \cdot 25}\right)
+```
+
+Between corners it uses the same formulas for [push, drag and rolling](speed-metric.md#formulas-and-code-analysis) as the game, with the push limited by [grip](grip.md#formulas-and-code-analysis) and the slope added.
+
+A set of gears loses points when 1st does not go past 65 km/h, when a gear does not reach at least 3% more than the one before, or when the ratio falls by more than 1.5 times between two gears. Differences under 0.03 s do not change your gears.
+
+The code is in [`utils/road_gears.py`](../../utils/road_gears.py).

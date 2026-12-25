@@ -19,6 +19,10 @@ O Shutoko Garage abre o seu save, mostra os carros como o jogo mostra e calcula 
 
 ![Neon com tipo e cor, e o botão que copia o visual para outros carros](docs/img/neon.pt.png)
 
+**Troca as rodas.** São 62 modelos de 11 marcas, em 296 cores, escolhidos pela imagem. Dá para usar uma roda na frente e outra atrás, mudar o aro e a largura do pneu dentro do que o carro aceita, e voltar às rodas originais quando quiser.
+
+![Rodas dianteiras e traseiras de um Skyline GT-R, com a escolha de modelo e de cor](docs/img/wheels.pt.png)
+
 **Mostra todos os carros do jogo.** São 150 carros com foto, ficha técnica e curvas de potência e torque originais. Escolha a cor e adicione um deles à garagem.
 
 ![Ficha do RX-7 Type RZ com as curvas de potência e torque](docs/img/catalog.pt.png)

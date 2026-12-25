@@ -23,3 +23,29 @@ We found these while reading it. They matter little when driving, but explain so
 - **The rear spring reads the front coefficient.** No car today has different values for the two, so nothing changes in practice.
 - **Brake discs cool by the wrong formula.** The air temperature is missing a fourth power. It only changes how long they glow.
 - **Two-wheel drive cars lose the LSD with initial torque 0**, whatever the ratio is.
+
+## Formulas and code analysis
+
+To say that a setting does nothing, we looked for who writes it and who reads it, in the game's files and program. These are written or stored, and the physics never reads them:
+
+| Setting | Name in the game | What we found |
+| :--- | :--- | :--- |
+| Traction control strength | `trc_coef` | Written by `RefrectionSettingInfo`. Nobody reads it. |
+| Downforce value | `ECarSetting::Downforce` | The function that applies the settings does not even have a case for it. |
+| Stretched tire | `FrontTirePulling`, `RearTirePulling` | On the road, `Compute Wheel Offset` gets 0 instead. |
+| Torque split with ACD | `TorqueBalane` | `ApplyLsdCenter` uses a fixed 0.5 when the differential is an ACD. |
+| Horn | `IA_NIG_Horn` | Only in the list of controls. |
+| AYC and S-AYC | `ComputeSplitRateByAYC` | Only `Apply Lsd Front Rear` calls it, and nothing calls that one. |
+| Lock strength by LSD level | `lsd_lock_rate_coef` | It is read, but it is 1 at every level. |
+
+### The math behind the slips
+
+**Brake disc.** The game does `T⁴ − T_air`. The physical law is
+
+```math
+T^4 - T_{air}^4
+```
+
+**LSD with initial torque 0.** The differential is only created if `initial > 0` or if the car is AWD. Without it the [lock](brakes-differential-aero.md#differential) is zero.
+
+**Rear spring.** `Compute Suspension Tune` uses `front_default_suspension_coef` on both axles.

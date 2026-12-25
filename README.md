@@ -19,6 +19,10 @@ Shutoko Garage opens your save, shows your cars the way the game does, and works
 
 ![Neon with its type and color, and the button that copies the look to other cars](docs/img/neon.en.png)
 
+**Changes the wheels.** 62 models from 11 makers, in 296 colors, picked by picture. You can run one wheel at the front and another at the rear, change the rim and the tire width within what the car accepts, and go back to the original wheels whenever you want.
+
+![Front and rear wheels of a Skyline GT-R, with the choice of model and color](docs/img/wheels.en.png)
+
 **Shows every car in the game.** 150 cars with picture, spec sheet and stock power and torque curves. Pick a color and add one to your garage.
 
 ![Spec sheet of the RX-7 Type RZ with its power and torque curves](docs/img/catalog.en.png)

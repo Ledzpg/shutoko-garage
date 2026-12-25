@@ -31,4 +31,30 @@ Para montar um carro abaixo de um limite, o programa mantém os melhores pneus, 
 
 ## O que ele não sabe
 
-A conta usa pneus novos e não tem trânsito. As curvas usam uma regra simples, com a aderência dos pneus da frente e o peso. Em 40 combinações sorteadas de carro e peças, o tempo da batalha ficou a menos de 2% do nosso simulador completo. Os números da tela ficam perto, mas a pista tem a última palavra.
+A conta usa pneus novos e não tem trânsito. As curvas usam uma regra simples, com a aderência dos pneus da frente e o peso. Em 40 combinações sorteadas de carro e peças, o tempo da batalha ficou de 1% a 4% menor que no nosso simulador completo. Isso quase não muda a escolha: em 10 casos, as marchas do programa perderam no máximo 0,4% para uma busca feita no simulador completo. Os números da tela ficam perto, mas a pista tem a última palavra.
+
+## Fórmulas
+
+O equilibrado procura o menor tempo de uma batalha de 5 km, com `p` os segundos por quilômetro em cada pista:
+
+```math
+t_{batalha} = t_{59 \rightarrow 150} + 2{,}5 \cdot (p_{C1} + p_{Wangan})
+```
+
+As pistas estão guardadas em trechos de 25 m, com a subida e a velocidade em que um carro de referência faz cada curva. O programa a ajusta ao seu carro:
+
+```math
+v_{curva} = v_{ref} \cdot \left(\frac{g}{1{,}5}\right)^{0{,}53} \cdot \left(\frac{m}{m_{melhor}}\right)^{-0{,}28}
+```
+
+`g` é a aderência lateral dos pneus da frente (1,5 no melhor nível), `m` o peso com as suas peças e `m_melhor` o peso com as melhores. Antes de cada curva ele freia a tempo:
+
+```math
+v_{antes} = \min\left(v_{curva},\ \sqrt{v_{depois}^2 + 2 \cdot a_{freio} \cdot 25}\right)
+```
+
+Entre as curvas, usa as mesmas fórmulas de [empurrão, arrasto e rolamento](speed-metric.md#fórmulas-e-análise-do-código) do jogo, com o empurrão limitado pela [aderência](aderencia.md#fórmulas-e-análise-do-código) e a subida somada.
+
+Um conjunto perde pontos quando a 1ª não passa de 65 km/h, quando uma marcha não chega a pelo menos 3% mais que a anterior, ou quando a queda entre duas marchas passa de 1,5 vez. Diferenças menores que 0,03 s não trocam as suas marchas.
+
+O código está em [`utils/road_gears.py`](../../utils/road_gears.py).

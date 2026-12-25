@@ -2,6 +2,8 @@
 
 [Contents](README.md) · Previous: [Brakes, differential and air](brakes-differential-aero.md) · Next: [What does nothing](what-does-nothing.md)
 
+The game's formulas, with function names and the values of each part, are at the end of the page: [Formulas and code analysis](#formulas-and-code-analysis).
+
 The game does not fill the whole road with cars. It keeps only a few around you: it creates some ahead and removes the ones left behind.
 
 ## Where they appear
@@ -86,3 +88,37 @@ The 10 m are the length of two cars.
 | 300 km/h | 0.9 s | 1.2 s |
 
 This is why grip matters so much in traffic: **what limits the dodge is the tire and the weight of the car**, far more than the springs or the anti-roll bars. We used these numbers to choose the program's C1 and Wangan settings.
+
+## Formulas and code analysis
+
+Traffic is created by `BP_RaceManager`, with the amounts in the table `DT_OtherCarAreaInfo` (`DT_OtherCarAreaInfo_Hard` on Hard difficulty).
+
+### Distance between cars
+
+```math
+d = \frac{2 \cdot D}{n}
+```
+
+`D` is the distance where they appear and `n` the number of cars in the table.
+
+### Wait for the next one
+
+`computeOtherCarSpawnTime` turns the distance into time, with the speeds in m/s:
+
+```math
+t = \max\left(\frac{d}{v_{you} - v_{traffic}},\ t_{min}\right) \qquad 1 \leq t_{min} \leq 15
+```
+
+The speed difference never counts as less than 1 km/h. For oncoming traffic the two speeds are added.
+
+| Constant | Value |
+| :--- | :-: |
+| Distance where they appear | 350 m, × 1.4 on the Wangan and the Yokohane |
+| Distance where they vanish | 380 m, × 1.4 in the same places |
+| Speed | 60 km/h; 90 km/h in battle on Hard |
+
+### What the analysis showed
+
+- **They do not change lanes.** Their brain is the one rivals use (`BTService_LaneChange`), but outside battles the table of rules gives a single option, the center of the current lane.
+- **Traffic jams are off.** `UpdateCourseTrafficJam` only calls `ClearTrafficJamInfo`. We searched every file of the game for `AddTrafficJamInfo`, and nothing calls it.
+- **The horn is off.** `IA_NIG_Horn` appears only in the list of controls, and the condition that would make a car move over (`bRangedHorn`) is never turned on.
