@@ -15,7 +15,7 @@ from .kit import (BODY, BOLD, C, NUM, TITLE, Btn, Check, Levels, Overlay, Paint,
 from .look_copy import CopyLook
 from .neon import NeonPicker
 from .paint_picker import PaintPicker
-from .widgets import CarList, Compare, EngineChart, GearChart, GearRow, Plate, Reels, Tiles
+from .widgets import CarList, Compare, EngineChart, GearChart, GearHead, GearRow, Plate, Reels, Tiles
 
 START_KMH = sm.ROLLING_START_KMH
 GAIN = 0.05                      # seconds of launch that are worth mentioning
@@ -235,6 +235,7 @@ class Gears(Page):
         self.chart.pack(fill="x", pady=(0, 10))
         self.list = frame(left)
         self.list.pack(fill="x")
+        self.head = GearHead(self.list)
         self.gears: list[GearRow] = []
         self.final = GearRow(self.list, tr("Final"), *F.FINAL_RANGE, lambda v: self.change("final", v))
         self.reverse = GearRow(self.list, tr("Reverse"), *F.GEAR_RANGE, lambda v: self.change("reverse", v))
@@ -257,20 +258,26 @@ class Gears(Page):
             row = GearRow(self.list, F.ordinal(i + 1), *F.GEAR_RANGE, lambda v, i=i: self.change(f"gear:{i}", v))
             Tip(row, lambda: setting_help.help_for("gear1")[1])
             self.gears.append(row)
-        for w in self.gears + [self.final, self.reverse]:
+        for w in self.gears + [self.head, self.final, self.reverse]:
             w.pack_forget()
+        new = self.search.suggestion()
+        if new:
+            self.head.pack(fill="x")
         ideal = sm.ideal_ranges(car.code) if sm.has_car(car.code) else None
         r = self.garage.result if self.garage.fresh else None
         for i, row in enumerate(self.gears[:car.gear_count]):
             name = f"gear:{i}"
             band = ideal[0][i] if ideal and i < len(ideal[0]) else None
             row.set(car.get(name), band, f"{int(r['gear_speeds'][i])} km/h" if r else row.speed if not self.garage.fresh else "",
-                    saved is not None and car.get(name) != saved.get(name))
+                    saved is not None and car.get(name) != saved.get(name),
+                    bool(new), new and new["gears"][i], f"{int(new['speeds'][i])} km/h" if new else "")
             row.pack(fill="x")
-        self.final.set(car.get("final"), ideal[1] if ideal else None, "", saved is not None and car.get("final") != saved.get("final"))
+        self.final.set(car.get("final"), ideal[1] if ideal else None, "", saved is not None and car.get("final") != saved.get("final"),
+                       bool(new), new and new["final"])
         self.final.pack(fill="x")
         back = f"{int(r['reverse_speed'])} km/h" if r and r.get("reverse_speed") else ""
-        self.reverse.set(car.get("reverse"), None, back, saved is not None and car.get("reverse") != saved.get("reverse"))
+        self.reverse.set(car.get("reverse"), None, back, saved is not None and car.get("reverse") != saved.get("reverse"), bool(new), new and car.get("reverse"),
+                         f"{int(r['reverse_speed'] * car.get('final') / new['final'])} km/h" if new and back else "")
         self.reverse.pack(fill="x")
         gears, _ = car.gears()
         bad = next((i for i in range(len(gears) - 1) if gears[i] < gears[i + 1]), None)
@@ -282,7 +289,8 @@ class Gears(Page):
         r, old = self.garage.result, self.garage.saved_result
         speeds = [int(v) for v in r["gear_speeds"]] if r else []
         before = [int(v) for v in old["gear_speeds"]] if old else None
-        self.chart.set(speeds, before if r and before and before != speeds else None)
+        self.chart.set(speeds, before if r and before and before != speeds else None,
+                       [int(v) for v in new["speeds"]] if r and (new := self.search.suggestion()) else None)
         self.details.show(r)
 
 
@@ -380,13 +388,13 @@ class GearSearch:
     def _rules(self):
         """What the search depends on besides the gears themselves."""
         car = self.page.car
-        return (car.id, self.mode.value, self.ideal.value, self.auto.value, tuple(e.get() for _, e in self.boxes.values()),
+        return (car.id, car.code, self.mode.value, self.ideal.value, self.auto.value, tuple(e.get() for _, e in self.boxes.values()),
                 tuple(sorted(car.levels().items())), tuple(sorted(car.grip_setup().items(), key=str)))
 
     def changed(self) -> None:
         if self.job:
             self.job["cancel"] = True
-        self.refresh()
+        self.page.numbers()
 
     def refresh(self) -> None:
         balanced = self.mode.value == "balanced"
@@ -427,6 +435,11 @@ class GearSearch:
             self.go.set(tr("Back to the previous gears") if using else tr("Use these gears"), "raised" if using else "primary", True)
             self.go.pack(fill="x")
             self.again.pack(fill="x", pady=(6, 0))
+
+    def suggestion(self):
+        """The gears found for the car as it is now, while they are not in use."""
+        found = None if self.job else self.found.get(self._rules())
+        return found if isinstance(found, dict) and not self._using(found) else None
 
     def _using(self, found) -> bool:
         gears, final = self.page.car.gears()
@@ -469,6 +482,7 @@ class GearSearch:
             w.pack_forget()
         self.go.set(tr("Searching… click to stop"), "raised", True)
         self.go.pack(fill="x")
+        self.page.numbers()                    # an older suggestion leaves the screen
         within = self.ideal.value
 
         def work():
@@ -487,7 +501,7 @@ class GearSearch:
 
     def _fail(self, text) -> None:
         self.found[self._rules()] = text
-        self.refresh()
+        self.page.numbers()
 
     def poll(self, job, rules, before, start, cap, balanced) -> None:
         if not self.go.winfo_exists():
@@ -518,13 +532,13 @@ class GearSearch:
                 if job["cancel"]:
                     note.append(tr("Search stopped early."))
                 self.found[rules] = {
-                    "gears": [round(g, 3) for g in best["gears"]], "final": round(best["final"], 3), "before": before, "note": " ".join(note),
+                    "gears": [round(g, 3) for g in best["gears"]], "final": round(best["final"], 3), "speeds": new["gear_speeds"], "before": before, "note": " ".join(note),
                     "items": [(label, a, b, d, difference(a, b, d, small)[0] or tr("same"), difference(a, b, d, small)[1])
                               for label, a, b, d, small in (
                                   ("Speed Metric", now["speed_metric"], new["speed_metric"], 2, False),
                                   (t("Launch {a} to 150, in s", a=num(start, 0)), l0, l1, 2, True),
                                   (tr("Top speed"), int(now["top_speed"]), int(new["top_speed"]), 0, False))]}
-        self.refresh()
+        self.page.numbers()
 
 
 # ---------- suspension, differential and brakes ----------

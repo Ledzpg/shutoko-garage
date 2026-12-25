@@ -22,7 +22,7 @@ from .kit import BODY, BOLD, C, TITLE, Btn, Paint, Text, frame, line, popup
 from .opponents import Opponents
 from .player import Player, Unlocks
 
-NAME, VERSION = "Shutoko Garage", "1.0.0"
+NAME, VERSION = "Shutoko Garage", "1.0.1"
 AREAS = (("garage", "Garage", Garage), ("catalog", "Cars of the game", Catalog), ("opponents", "Opponents", Opponents),
          ("player", "Player", Player), ("unlocks", "Unlocks", Unlocks))
 

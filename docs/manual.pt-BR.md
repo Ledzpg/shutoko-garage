@@ -6,7 +6,7 @@
 
 Seus carros ficam à esquerda, com o Speed Metric de cada um. Clique em um para abrir; os números do topo acompanham tudo o que você muda. **Ctrl+Z** desfaz, um passo por vez.
 
-- **Marchas.** Cada marcha com a sua velocidade. A parte grossa da barra é a faixa que o jogo recomenda; um valor fora dela muda de cor. A busca das melhores marchas tem dois objetivos: *Equilibrado* e *Maior Speed Metric*. Você vê a comparação antes de qualquer mudança. [Como funciona](fisica/otimizador.md).
+- **Marchas.** Cada marcha com a sua velocidade. A parte grossa da barra é a faixa que o jogo recomenda; um valor fora dela muda de cor. A busca das melhores marchas tem dois objetivos: *Equilibrado* e *Maior Speed Metric*. A relação e a velocidade sugeridas para cada marcha aparecem ao lado das atuais, e em linha tracejada no gráfico, antes de qualquer mudança. [Como funciona](fisica/otimizador.md).
 - **Suspensão**, **diferencial e freios**, **pneus.** Os mesmos números e limites dos menus do jogo. Um sintoma, como sair de frente ao frear, vira sugestões do que mudar. Os perfis C1 e Wangan preenchem um ponto de partida para o carro, ou guardam o seu.
 - **Peças.** O nível de cada peça, com as curvas de potência e torque: linha cheia para o que está na tela, tracejada para o que está no save.
 - **Visual.** Cores de fábrica e personalizadas, metálico e fosco. O editor de placa segue as regras do jogo para cada tipo de carro e região, e **Corrigir a placa** conserta uma que o jogo recusaria.

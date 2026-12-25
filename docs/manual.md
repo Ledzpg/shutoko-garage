@@ -6,7 +6,7 @@
 
 Your cars are on the left, with the Speed Metric of each. Click one to open it; the numbers at the top follow everything you change. **Ctrl+Z** undoes, one step at a time.
 
-- **Gears.** Each gear with its speed. The thick part of the bar is the range the game recommends; a value outside it changes color. **Find the best gears** has two goals: *Balanced* and *Highest Speed Metric*. You see the comparison before anything changes. [How it works](physics/optimizer.md).
+- **Gears.** Each gear with its speed. The thick part of the bar is the range the game recommends; a value outside it changes color. **Find the best gears** has two goals: *Balanced* and *Highest Speed Metric*. The suggested ratio and speed of each gear appear beside the current ones, and as a dashed line on the chart, before anything changes. [How it works](physics/optimizer.md).
 - **Suspension**, **differential and brakes**, **tires.** The same numbers and limits as the game's menus. *What is the car doing?* turns a symptom, such as understeer when braking, into changes. The C1 and Wangan profiles fill in a starting point for the car, or keep your own.
 - **Parts.** Level of each part, with power and torque curves: solid for what is on screen, dashed for what is in the save.
 - **Look.** Factory and custom colors, metallic and matte. The plate editor follows the game's rules for each kind of car and region, and **Fix the plate** corrects one the game would refuse.

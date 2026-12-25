@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import tkinter as tk
 
 from utils.i18n import t, tr
@@ -161,11 +162,29 @@ class GearChart(Paint):
 
     def __init__(self, master) -> None:
         super().__init__(master, 300, 232, "bg")
-        self.now, self.saved = [], None
+        self.now, self.saved, self.new = [], None, None
 
-    def set(self, now, saved=None) -> None:
-        self.now, self.saved = now, saved
+    def set(self, now, saved=None, new=None) -> None:
+        """new: speeds of the suggested gears, drawn instead of the saved ones"""
+        self.now, self.saved, self.new = now, None if new else saved, new
+        self.size(height=258 if new else 232)
         self.redraw()
+
+    def _dashed(self, pts, color, on=9, off=6) -> None:
+        """Dashes drawn one by one: Windows turns the dashes of thick lines into dots."""
+        left, drawing = on, True
+        for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+            size, at = math.hypot(x1 - x0, y1 - y0), 0.0
+            while at < size:
+                step = min(left, size - at)
+                if drawing:
+                    a, b = at / size, (at + step) / size
+                    self.create_line(*[self.px(v) for v in (x0 + (x1 - x0) * a, y0 + (y1 - y0) * a, x0 + (x1 - x0) * b, y0 + (y1 - y0) * b)],
+                                     fill=col(color), width=max(1, self.px(2.5)))
+                at, left = at + step, left - step
+                if left < 1e-6:
+                    drawing = not drawing
+                    left = on if drawing else off
 
     @staticmethod
     def _climb(speeds):
@@ -178,15 +197,28 @@ class GearChart(Paint):
     def draw(self) -> None:
         w, h = self.w, self.h
         self.box(0, 0, w, h, 12, "pn")
-        self.text(16, 24, tr("Engine speed in each gear, up to that gear's top speed"), 15, "mu")
+        title = tr("Engine speed in each gear, up to that gear's top speed")
+        if self.new and self.measure(title, 15) > w - 260:
+            title = tr("Engine speed in each gear")
+        self.text(16, 24, title, 15, "mu")
         if self.saved:
             self.text(w - 16, 24, tr("Dashed: saved gears"), 15, "mu", BODY, "e")
-        x0, x1, top, base = 16, w - 16, 72, h - 32
+        if self.new:
+            x = w - 16
+            for label, color, dash in ((tr("Suggested"), "up", True), (tr("Current"), "ink", False)):
+                self.text(x, 24, label, 15, color, BOLD, "e")
+                x -= self.measure(label, 15, BOLD) + 8
+                if dash:
+                    self._dashed([(x - 26, 24), (x, 24)], color)
+                else:
+                    self.create_line(self.px(x - 26), self.px(24), self.px(x), self.px(24), fill=col(color), width=max(1, self.px(2.5)))
+                x -= 26 + 22
+        x0, x1, top, base = 16, w - 16, 98 if self.new else 72, h - 32
         speeds = self._climb(self.now)
         if not speeds:
             self.text(w / 2, (top + base) / 2, tr("No performance data for this car"), 16, "mu", BODY, "center")
             return
-        span = max([420.0] + self.now + (self.saved or [])) + 4
+        span = max([420.0] + self.now + (self.saved or []) + (self.new or [])) + 4
         X = lambda v: x0 + (x1 - x0) * v / span
         full = base - top
 
@@ -208,11 +240,14 @@ class GearChart(Paint):
         if self.saved:
             self.create_line(*flat(saw(self._climb(self.saved))), fill=col("mu"), width=max(1, self.px(1.5)), dash=(5, 4))
         self.create_line(*flat(pts), fill=col("ink"), width=max(1, self.px(2.5)), joinstyle="round")
-        last_x = 1e9
-        for v in reversed(speeds):
-            if last_x - X(v) >= 34:
-                self.text(X(v), top - 14, str(int(v)), 16, "ink", TITLE, "e")
-                last_x = X(v)
+        if self.new:
+            self._dashed(saw(self._climb(self.new)), "up")
+        for values, y, color in ((speeds, top - (38 if self.new else 14), "ink"), (self._climb(self.new or []), top - 14, "up")):
+            last_x = 1e9
+            for v in reversed(values):
+                if last_x - X(v) >= 34:
+                    self.text(X(v), y, str(int(v)), 16, color, TITLE, "e")
+                    last_x = X(v)
         for v in range(0, int(span) + 1, 100):
             if X(v) < x1 - 10:
                 self.text(X(v), h - 16, str(v) if v else "0 km/h", 13, "mu")
@@ -291,6 +326,7 @@ class GearRow(Paint, _Typing):
         super().__init__(master, 300, 47, "bg", focusable=True)
         self.name, self.lo, self.hi, self.on_change = name, lo, hi, on_change
         self.value, self.band, self.speed, self.changed, self.over, self.drag = lo, None, "", False, None, False
+        self.compare, self.new, self.new_speed = False, None, ""
         self.hold = Hold(self)
         self.bind("<Button-1>", self._press)
         self.bind("<B1-Motion>", lambda e: self.drag and self._to(e.x))
@@ -301,18 +337,26 @@ class GearRow(Paint, _Typing):
             self.bind(key, lambda e, d=d: (self._step(d), "break")[1])
         self.bind("<Return>", lambda e: self._type())
 
-    def set(self, value, band, speed, changed) -> None:
-        new = (value, band, speed, changed)
-        if new != (self.value, self.band, self.speed, self.changed):
-            self.value, self.band, self.speed, self.changed = new
+    EXTRA = 176                     # room for the suggested ratio and speed
+
+    def set(self, value, band, speed, changed, compare=False, new=None, new_speed="") -> None:
+        """compare: leave room for the suggestion; new: the suggested ratio, or None when there is none for this row"""
+        state = (value, band, speed, changed, compare, new, new_speed)
+        if state != (self.value, self.band, self.speed, self.changed, self.compare, self.new, self.new_speed):
+            self.value, self.band, self.speed, self.changed, self.compare, self.new, self.new_speed = state
             self.redraw()
 
     @property
+    def right(self):
+        """Where the columns of the current gears end."""
+        return self.w - (self.EXTRA if self.compare else 0)
+
+    @property
     def _bar(self):
-        return 122, self.w - 204
+        return 122, self.right - 204
 
     def _zone(self, x):
-        x, w = x / self.k, self.w
+        x, w = x / self.k, self.right
         if 56 <= x < 100:
             return "-"
         if w - 194 <= x < w - 150:
@@ -362,14 +406,14 @@ class GearRow(Paint, _Typing):
                 self.change(parse_number(text))
             except ValueError:
                 self.bell()
-        self.open_box(self.w - 150, 5, 70, 36, num(self.value, 3), done)
+        self.open_box(self.right - 150, 5, 70, 36, num(self.value, 3), done)
 
     @property
     def outside(self):
         return bool(self.band) and not self.band[0] - .005 <= self.value <= self.band[1] + .005
 
     def draw(self) -> None:
-        w = self.w
+        w = self.right
         self.text(0, 22, self.name, 16 if self.measure(self.name, 16, BOLD) <= 52 else 14, "ink", BOLD)
         for x, sign in ((56, "−"), (w - 194, "+")):
             key = "-" if sign == "−" else "+"
@@ -381,11 +425,37 @@ class GearRow(Paint, _Typing):
         if self.band:
             self.box(X(self.band[0]), 19, max(4, X(self.band[1]) - X(self.band[0])), 8, 4, "bd")
         color = "wn" if self.outside else "ac" if self.changed else "ink"
+        moved = self.new is not None and round(self.new, 3) != round(self.value, 3)
+        if moved:
+            self.box(X(self.new) - 4, 12, 8, 22, 3, "bg", "up", 2)
         self.box(X(self.value) - 4, 12, 8, 22, 3, color)
         self.text(w - 84, 23, num(self.value, 3), 18, color, TITLE, "e")
         if self.speed:
             self.text(w, 23, self.speed, 16, "mu", BODY, "e")
-        self.rule(0, 46, w)
+        if self.compare:
+            self.box(w + 18, 0, self.EXTRA - 18, 47, 0, "pn")
+            if self.new is not None:
+                self.text(self.w - 94, 23, num(self.new, 3), 18, "up" if moved else "mu", TITLE, "e")
+                self.text(self.w - 12, 23, self.new_speed, 16, "up" if self.new_speed != self.speed else "mu", BODY, "e")
+            else:
+                self.text(self.w - 94, 23, "–", 18, "mu", TITLE, "e")
+        self.rule(0, 46, self.w)
+
+
+class GearHead(Paint):
+    """Titles of the current and suggested columns."""
+
+    def __init__(self, master) -> None:
+        super().__init__(master, 300, 56, "bg")
+
+    def draw(self) -> None:
+        w = self.w - GearRow.EXTRA
+        self.box(w + 18, 0, GearRow.EXTRA - 18, 64, 12, "pn")
+        for right, title, color in ((w, tr("Current"), "ink"), (self.w - 12, tr("Suggested"), "up")):
+            self.text(right, 16, title, 17, color, TITLE, "e")
+            self.text(right - 82, 40, tr("Ratio"), 14, "mu", BODY, "e")
+            self.text(right, 40, tr("Speed"), 14, "mu", BODY, "e")
+        self.rule(0, 55, self.w)
 
 
 class Compare(Paint):
