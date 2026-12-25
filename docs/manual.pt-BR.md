@@ -30,6 +30,7 @@ Todos os 150 carros, com busca. Pela ficha dá para adicionar o carro à garagem
 
 *Exigentes* lista os 43 que só aceitam certos carros. Cada página mostra o requisito, onde e quando o oponente aparece, o seu histórico e os seus carros:
 
+- **Quando aparece:** um sinal marca o que você já cumpriu. Em contagens, distâncias e tempos, aparece em que ponto está o seu save, como equipes vencidas ou visitas a um estacionamento.
 - **Pronto para a batalha:** atende ao requisito.
 - **Ajustar este carro:** muda só o que falta, como a região da placa ou o neon. Ctrl+Z desfaz.
 - **Logos nas laterais:** para o oponente que pede 20 vinis, escolha um desenho e o programa alinha logos de equipes e oponentes que você já venceu neste save, no menor tamanho (10%). Dá para escolher quais entram e colocar de cabeça para baixo. A carroceria comporta 40 vinis.

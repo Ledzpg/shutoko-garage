@@ -431,43 +431,83 @@ def record(save) -> dict:
     return out
 
 
+def _visits(user: dict, place: int) -> int:
+    pas = ("Hakozaki", "Shibaura", "Daikoku", "Heiwajima_Inbound", "Heiwajima_Outbound", "Tatsumi", "Yoyogi")
+    seen = user.get("NumOfVisitsParkingArea_0", {}).get("Map", [])
+    return next((e["value"].get("Int", 0) for e in seen if e["key"].get("Enum", "").endswith(pas[place])), 0)
+
+
+def _segment_best(user: dict, key: str) -> float | None:
+    """Best time in s on a timed segment, or None when it was never done."""
+    records = user.get("SegmentSpeedTrapRecords_0", {}).get("Struct", {}).get("Struct", {}).get("SegmentRecords_0", {}).get("Map", [])
+    for e in records:
+        if e["key"].get("Name") == key:
+            best = e["value"]["Struct"]["Struct"].get("BestRecords_0", {}).get("Array", {}).get("Struct", {}).get("value", [])
+            return best[0]["Struct"].get("Time_0", {}).get("Double") if best else None
+    return None
+
+
 def _condition(c: list, save, wins: dict) -> tuple[str, bool | None]:
+    """The condition as text, with how far the save is while it is not met, and whether it is met.
+    The game leaves out of the save what is still zero or off, so a missing number is a 0."""
     what, *v = c
     beat = lambda r: wins.get(r, (0,))[0]
-    big = lambda n: format(n, ",")
     from .i18n import language
-    if language() == "pt_BR":
-        big = lambda n: format(n, ",").replace(",", ".")
+
+    def big(n, digits=0):
+        out = format(n, f",.{digits}f")
+        return out.translate({44: ".", 46: ","}) if language() == "pt_BR" else out
+
     if what == "beat":
         return t("Beat {name}", name=name(v[0])), beat(v[0]) > 0
-    if what == "beat_n":
-        return t("Beat {name} {n} times", name=name(v[0]), n=v[1]), beat(v[0]) >= v[1]
     if what == "weekday":
         return tr(DAYS[v[0]]), None
     player = save.player if save else lambda key: 0
     user = save.user if save else {}
+    count = lambda key: user.get(key, {}).get("Int", 0)
+
+    def counted(text, value, goal, shown="so far: {n}", digits=0):
+        if not save or value >= goal:
+            return text, bool(save) or None
+        return f"{text} ({t(shown, n=big(value, digits))})", False
+
+    if what == "beat_n":
+        return counted(t("Beat {name} {n} times", name=name(v[0]), n=v[1]), beat(v[0]), v[1])
+    if what == "visits":
+        return counted(t("Visit {place} {n} times or more", place=tr(PARKING[v[1]]), n=v[0]), _visits(user, v[1]), v[0])
+    if what == "segment":
+        text, best = t("Do the {name} segment in {n} s or less", name=v[1], n=v[0]), _segment_best(user, v[2])
+        if not save or best is None or best <= v[0]:
+            return text, None if not save else best is not None
+        return f"{text} ({t('your best: {n} s', n=big(best, 2))})", False
+    flags = {"limit": ("Have a part tuned beyond the maximum level by a Legendary Tuner", "EquipBreakingLimitsTune_0"),
+             "pier": ("Have hit a Ginza bridge pier", "HitBridgePier_0")}
+    if what in flags:
+        text, key = flags[what]
+        return tr(text), user.get(key, {}).get("Bool", False) if save else None
     table = {
         "days": ("Play for {n} days or more", lambda: player("Day_0")), "every": ("Only on days that are multiples of {n}", None),
-        "rivals": ("Beat {n} rivals or more", lambda: user.get("NumOfRivalDefeated_0", {}).get("Int", 0)), "teams": ("Beat {n} teams or more", None),
+        "rivals": ("Beat {n} rivals or more", lambda: count("NumOfRivalDefeated_0")), "teams": ("Beat {n} teams or more", lambda: count("NumOfTeamDefeated_0")),
         "wins": ("Win {n} battles or more", lambda: player("WinNum_0")), "cp_total": ("Earn {n} CP in the whole career", lambda: player("CumulativeAcquisitionCP_0")),
         "speed": ("Reach {n} km/h", None), "km_type": ("Drive {n} km with one kind of car", None), "km": ("Drive {n} km in total", lambda: player("TotalMileages_0")),
         "owned": ("Have {n} cars or more", lambda: len(save.cars()) if save else 0),
         # the game compares the best streak ever, which is in the save, and not the current one
         "streak": ("Win {n} battles in a row", lambda: player("MaxWiningStreak_0")), "level": ("Driver level {n}", None),
         "battles": ("Do {n} battles or more", lambda: sum(player(k) for k in ("WinNum_0", "LoseNum_0", "DrawNum_0"))),
-        "cp": ("Have {n} CP in the wallet", lambda: player("Cp_0")), "wanderers": ("Beat {n} wanderers or more", lambda: sum(w[0] > 0 for r, w in wins.items() if r.startswith("Wan_"))),
-        "clean": ("Do {n} clean corners in a row", None), "push": ("Push another car from behind for a long stretch", None),
-        "limit": ("Have a part tuned beyond the maximum level by a Legendary Tuner", None), "pier": ("Have hit a Ginza bridge pier", None),
+        # the game's own count: Cinderella Past Midnight and Rolling Master are bosses, even with a Wan_ id
+        "cp": ("Have {n} CP in the wallet", lambda: player("Cp_0")), "wanderers": ("Beat {n} wanderers or more", lambda: count("NumOfWandererDefeated_0")),
+        "clean": ("Do {n} clean corners in a row", lambda: count("MaxCleanCornaring_0")),
+        # in m, counted every 100 m on the same car; it starts over after 1 s without touching it
+        "push": ("Push the same car from behind for {n} m", lambda: user.get("MaxDistanceCarPushed_0", {}).get("Double", 0)),
         "event": ("Hear the rumor about this opponent at a parking area", None)}
-    if what == "visits":
-        return t("Visit {place} {n} times or more", place=tr(PARKING[v[1]]), n=v[0]), None
-    if what == "segment":
-        return t("Do the {name} segment in {n} s or less", name=v[1], n=v[0]), None
     if what not in table:
         return tr("A condition of the story"), None
     text, value = table[what]
-    n = v[0] if v else 0
-    return t(text, n=big(n)) if "{n}" in text else tr(text), value() >= n if value and save else None
+    text = t(text, n=big(v[0])) if v else tr(text)
+    if not value:
+        return text, None
+    shown = {"streak": "your best: {n}", "clean": "your best: {n}", "push": "your best: {n} m", "cp": "now: {n}", "owned": "now: {n}"}.get(what, "so far: {n}")
+    return counted(text, value(), v[0], shown, 1 if what == "km" else 0)
 
 
 def when(rival: str, save=None, wins: dict | None = None) -> list[tuple[str, bool | None]]:

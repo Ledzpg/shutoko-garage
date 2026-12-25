@@ -30,6 +30,7 @@ All 150 cars, with search. From the sheet you can add the car to your garage, wi
 
 *Demanding* lists the 43 who only battle certain cars. Each page shows the requirement, where and when the opponent shows up, your record, and your cars:
 
+- **When this opponent shows up:** a check marks what you have already done. For counts, distances and times, you see where your save stands, such as teams beaten or visits to a parking area.
 - **Ready to battle:** it meets the requirement.
 - **Adjust this car:** changes only what is missing, such as the plate region or the neon. Ctrl+Z undoes it.
 - **Logos on the sides:** for the opponent who asks for 20 vinyls, pick a layout and the program lines up logos of teams and opponents you have beaten in this save, at the smallest size (10%). You can choose which ones go and turn them upside down. The body holds 40 vinyls.

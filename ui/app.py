@@ -22,7 +22,7 @@ from .kit import BODY, BOLD, C, TITLE, Btn, Paint, Text, frame, line, popup
 from .opponents import Opponents
 from .player import Player, Unlocks
 
-NAME, VERSION = "Shutoko Garage", "1.0.7"
+NAME, VERSION = "Shutoko Garage", "1.0.8"
 AREAS = (("garage", "Garage", Garage), ("catalog", "Cars of the game", Catalog), ("opponents", "Opponents", Opponents),
          ("player", "Player", Player), ("unlocks", "Unlocks", Unlocks))
 
@@ -127,11 +127,14 @@ class App(ctk.CTk):
             b.grid(row=0, column=1 + i, padx=(0, 4))
         self.file = Text(top, "", 15, "mu", width=10)
         self.file.grid(row=0, column=7, padx=(8, 10))
-        Btn(top, tr("Open another save"), self.ask_open, "quiet", 44, size=15).grid(row=0, column=8, padx=(0, 8))
+        self.another = Btn(top, tr("Open another save"), self.ask_open, "quiet", 44, size=15)
+        self.another.grid(row=0, column=8, padx=(0, 8))
         self.theme = Btn(top, "", self.switch_theme, "quiet", 44, size=15)
         self.theme.grid(row=0, column=9, padx=(0, 8))
         self.more = Btn(top, tr("More"), self.menu, "quiet", 44, size=15)
         self.more.grid(row=0, column=10)
+        self.top = top
+        top.bind("<Configure>", lambda e: self._fit_top())
         line(self).grid(row=1, column=0, sticky="ew")
         self.holder = frame(self)
         self.holder.grid(row=2, column=0, sticky="nsew")
@@ -149,8 +152,23 @@ class App(ctk.CTk):
         self.go(self.area)
         self.count()
 
+    def _fit_top(self) -> None:
+        """In a narrow window the file name goes away first, then the theme button, which moves to the More menu."""
+        if self.top.winfo_width() <= 1:
+            return
+        spare = self.top.winfo_width() / self.more.k - 154 - sum(b.lw + 4 for b in self.nav.values()) - self.another.lw - 8 - self.more.lw
+        theme = spare >= self.theme.lw + 8
+        file = spare >= self.theme.lw + 8 + self.file.lw + 18
+        for w, shown in ((self.theme, theme), (self.file, file)):
+            if shown != bool(w.winfo_manager()):
+                w.grid() if shown else w.grid_remove()
+
+    def _theme_name(self) -> str:
+        return tr("Light theme") if kit.dark() else tr("Dark theme")
+
     def _theme_text(self) -> None:
-        self.theme.set(tr("Light theme") if kit.dark() else tr("Dark theme"))
+        self.theme.set(self._theme_name())
+        self._fit_top()
 
     def switch_theme(self) -> None:
         mode = "light" if kit.dark() else "dark"
@@ -196,6 +214,8 @@ class App(ctk.CTk):
                 items.append((tr("Undo (Ctrl+Z)"), self.undo))
             items.append(None)
         other = i18n.LANGUAGES[i18n.next_language()]
+        if not self.theme.winfo_manager():
+            items.append((self._theme_name(), self.switch_theme))
         items += [(t("Language: {name}", name=other), self.switch_language), (tr("Credits"), lambda: Credits(self, VERSION))]
         popup(self.more, items, 280)
 
@@ -346,6 +366,7 @@ class App(ctk.CTk):
                     self.areas.pop(key).frame.destroy()
             self.file.set(os.path.basename(path))
             self.file.size(width=self.file.measure(os.path.basename(path), 15) + 6)
+            self._fit_top()
             self.go(self.area)
             self.count()
         self._work(tr("Opening the save…"), lambda: SaveFile(path), done)
