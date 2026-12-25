@@ -103,14 +103,22 @@ def _torque_map(level: dict) -> list:
     return out
 
 
-# --- Turbo lag (decoded from the game's engine code) ---------------------------------------
+# --- Turbo lag (decoded from the game's engine code, turbine update at 0x145b8aa20) ---------------
 # The turbine speed follows  d(omega)/dt = (drive - omega * drag) / INERTIA  with
-# drive = rpm_scaled * (4 - wastegate_timer) * rise_coef / 8, and the boost pressure is
-# omega^2 * K, capped at the car's max boost. Engine torque scales with (1 + boost).
+# drive = rpm_scaled * throttle * (4 - wastegate_timer) * rise_coef / 8, and the boost pressure is
+# omega^2 * K, capped at the car's max boost. The nitro does not enter: it multiplies the torque later.
 # rise_coef is not the parts' boost_rise_coef itself: SetTurboParameter / SetTurbineOmegaRiseCoef
 # (0x145b8a630, 0x145b8a5e0) store max(sqrt(boost_rise_coef), 1.0) in UPowerUnitModelIcu+0x1d0.
 # TURBO_DRAG is the native default (UPowerUnitModelIcu+0x450); in-game SetTurboParameter
 # (0x145b8a600) overrides it with PowerUnit index 7 (0.03 at lv 0-4, 0.025 at 5-6, 0.02 at 7-9).
+# Torque (0x145b8b4d0): the game keeps two curves, the full one and the same divided by (1 + max boost),
+# and mixes them with the weight (1 + boost) / (1 + max boost). See _turbo_torque.
+#
+# At the GO of a battle: the cars are placed at 60 km/h and the autopilot drives during the 3 s of the
+# countdown with the throttle (almost) closed, so the turbine is empty. The exception is the anti-lag of
+# the level 9 engine (PowerUnit index 6): with the throttle below 10% it drives the turbine with
+# rpm_scaled * ALS_SCALE. The player's BNR34 confirms it: 0.17 bar at 5000 rpm with the AUTOPILOT on and
+# 0.31 bar 0.161 s after the GO; this model gives 0.15 and 0.30 with nothing adjusted.
 TURBO_DRAG = 0.02
 TURBO_INERTIA = 0.02
 TURBO_K = 1.5e-10
@@ -118,13 +126,9 @@ TURBO_RPM_SCALE = 7000.0
 TURBO_RPM_MIN = 1000.0
 TURBO_RISE_GAIN = 0.125
 TURBO_WG_MAX = 4.0
-# Seconds the turbine has been spinning at full throttle when the race is released. The boost gauge
-# on the HUD shows (boost * throttle - (1 - throttle) * 0.8), so a positive reading before the GO means
-# the throttle is high, not low. The player's BNR34 (screenshots: 5000 rpm and 0.17 bar at 59 km/h, then
-# 0.31 bar 0.168 s after the GO) fits a turbine that has been driven for about 0.45 s (it was 0.35 s
-# before the square root of boost_rise_coef was applied); how the game decides this moment is not
-# known, so it is a calibration on one car.
-TURBO_PRESTART_S = 0.45
+TURBO_VACUUM = 0.8               # bar the closed throttle takes from the gauge
+ALS_SCALE = 0.2                  # als_boost_scale (UPowerUnitModelIcu+0x440)
+ALS_MIN_RPM = 1500.0             # scaled rpm the anti-lag needs
 
 
 def _turbo_rise(boost_rise_coef: float) -> float:
@@ -140,8 +144,15 @@ def _turbo_state(p: dict):
             p.get("turbo_drag", TURBO_DRAG)]
 
 
-def _turbo_step(s: list, rpm: float, dt: float, shifting: bool = False) -> float:
-    """Advance the turbo by dt at full throttle; returns the torque factor (1+boost)/(1+max boost)."""
+def _turbo_torque(pressure: float, max_boost: float) -> float:
+    """Share of the full torque the engine makes at this boost (1.0 at max boost)."""
+    empty = 1.0 / (1.0 + max_boost)
+    weight = min(max((1.0 + pressure) * empty, 0.0), 1.0)
+    return empty + (1.0 - empty) * weight
+
+
+def _turbo_step(s: list, rpm: float, dt: float, shifting: bool = False, throttle: float = 1.0) -> float:
+    """Advance the turbo by dt; returns the torque factor (see _turbo_torque)."""
     max_boost = s[3]
     target = 0.0 if shifting else max_boost
     scaled = min(rpm / s[5], 1.0) * TURBO_RPM_SCALE
@@ -151,31 +162,32 @@ def _turbo_step(s: list, rpm: float, dt: float, shifting: bool = False) -> float
         s[1] = max(s[1] - 2.0 * dt, 0.0)
     else:
         s[1] = min(s[1] + dt, TURBO_WG_MAX)
-    drive = scaled * (TURBO_WG_MAX - s[1]) * s[4] * TURBO_RISE_GAIN
+    drive = scaled * throttle * (TURBO_WG_MAX - s[1]) * s[4] * TURBO_RISE_GAIN
     omega = s[0] + (drive - s[0] * s[6]) / TURBO_INERTIA * dt
     if omega < 0.0:
         omega = 0.0
     s[0] = omega
     raw = omega * omega * TURBO_K
     s[2] = raw
-    pressure = raw if raw < target else target
+    pressure = min(raw * throttle - (1.0 - throttle) * TURBO_VACUUM, target)
     if len(s) > 7:                                   # someone wants to know how the run went
         s[7].append((rpm, pressure, shifting))
-    return (1.0 + pressure) / (1.0 + max_boost)
+    return _turbo_torque(pressure, max_boost)
 
 
 def _turbo_start_state(p: dict, ratio: float, v: float):
-    """Turbo state at the GO of a rolling start: the car is at speed ``v`` (m/s) in a gear with total
-    ratio ``ratio`` and the turbine has been driven at full throttle for TURBO_PRESTART_S seconds.
+    """Turbo state at the GO of a battle: the car rolls at speed ``v`` (m/s) in a gear with total ratio
+    ``ratio`` with the throttle closed, so only the anti-lag (level 9 engine) keeps the turbine spinning.
     Returns (state, info) or (None, info) for a car without turbo."""
     rpm = max(v / p["radius"] * ratio * RAD_TO_RPM, IDLE_FLOOR)
     state = _turbo_state(p)
     info = {"rpm": rpm, "boost_percent": 0.0, "boost_bar": 0.0}
     if state is None:
         return None, info
-    step = 1.0 / 60.0
-    for _ in range(int(TURBO_PRESTART_S / step + 0.5)):
-        _turbo_step(state, rpm, step)
+    scaled = max(min(rpm / p["max_rpm"], 1.0) * TURBO_RPM_SCALE, TURBO_RPM_MIN)
+    if p.get("anti_lag") and scaled > ALS_MIN_RPM:
+        state[0] = scaled * ALS_SCALE / state[6]
+        state[2] = state[0] * state[0] * TURBO_K
     gauge = min(state[2], state[3])                  # what the boost gauge on the HUD shows
     info["boost_bar"] = gauge
     info["boost_percent"] = gauge / state[3] * 100.0
@@ -326,7 +338,7 @@ def _sim_gear(max_rpm, redline, torque_kgm, tmap, gear, final, weight, radius, c
 
         torque = _interp(tmap, rpm * inv_max) * torque_kgm * 9.8 * accele
         if turbo is not None:
-            torque *= _turbo_step(turbo, rpm, dt)
+            torque *= _turbo_step(turbo, rpm, dt, throttle=accele)
         if t < boost_until:
             torque *= boost_mult            # nitro on
         drive = inv_r * ratio * torque
@@ -468,10 +480,16 @@ def _run_gears(p: dict, gears: list, final: float, shift_up: list, check_speeds:
 
 
 # ---------------------------------------------------------------- car model
-def _max_boost(level: dict) -> float:
-    return level["MaxBoostNum"] if level["IsTurbo"] else 0.0
+def _max_boost(level: dict, kind: int, coef: float) -> float:
+    """Max boost in bar. The game works it out from torque and displacement (Compute Engine Tune) and
+    ignores the table's own MaxBoostNum, which is wrong at levels 1-4 of some opponent cars."""
+    if not level["IsTurbo"]:
+        return 0.0
+    litres = level["Displacement"] * 0.001 * (1.5 if kind == ROTARY_KIND else 1.0)
+    return level["MaxTorque_kg_m"] / (litres * coef) - 1.0
 
 
+ROTARY_KIND = 8
 _ENGINE_COEF = {0: 0.048, 1: 0.064, 2: 0.08, 3: 0.096, 4: 0.08, 5: 0.096, 6: 0.096,
                 7: 0.112, 8: 0.08, 9: 0.112, 10: 0.12}
 _PIPE_LENGTH = {0: 0.6, 1: 0.6, 2: 0.4, 3: 0.25, 4: 0.6, 6: 0.6}
@@ -479,7 +497,7 @@ _PIPE_LENGTH = {0: 0.6, 1: 0.6, 2: 0.4, 3: 0.25, 4: 0.6, 6: 0.6}
 
 def _engine_weight(kind: int, displacement: float, inspiration: int) -> float:
     extra = displacement * (0.02 if inspiration == 1 else 0.0075 if inspiration == 2 else 0.0)
-    if kind == 8:
+    if kind == ROTARY_KIND:
         extra *= 2
     return displacement * _ENGINE_COEF.get(kind, 0.08) + extra
 
@@ -496,6 +514,11 @@ def _intake_weight(eff: list, displacement: float, boost: float) -> float:
     return displacement * 0.001 * (boost + 1.0) * eff[0]
 
 
+# Share of the rear load added to the front one when the game sizes the discs. No car file sets it,
+# so every car uses the default built into the game.
+BRAKE_FORCE_FRONT_COEF = 0.65
+
+
 def _brake_part(sg: float, inch: float, thickness: float, rate: float) -> float:
     r = inch * 2.54 * 0.5
     return r * r * math.pi * thickness * rate * sg * 0.001
@@ -504,7 +527,7 @@ def _brake_part(sg: float, inch: float, thickness: float, rate: float) -> float:
 def _brake_delta(car: dict, eq: list, normal: list) -> float:
     offset = 100
     rear = (car["RWeight"] + offset) // 2
-    front = rear * car.get("BrakeForceFrontCoef", 0.0) + (car["FWeight"] + offset) // 2
+    front = rear * car.get("BrakeForceFrontCoef", BRAKE_FORCE_FRONT_COEF) + (car["FWeight"] + offset) // 2
     if front > rear:
         f_ratio, r_ratio = 1.0, rear / front
     else:
@@ -540,7 +563,7 @@ def _mass(car: dict, pu0: dict, level: dict, parts: dict, lv: dict, boost: float
               - _engine_weight(car["EngineKind"], car["Displacement"], car["EngineInspiration"]))
     total += _brake_delta(car, P("Brake"), N("Brake"))
     total += (P("Suspension")[3] - N("Suspension")[3]) * 0.01 * (car["FWeight"] + car["RWeight"])
-    lsd_torque = car["MaxTorque"] * 9.8 * car["Gear1"] * car["GearFinal"]
+    lsd_torque = car["MaxTorque"] * car["Gear1"] * car["GearFinal"]
     total += math.sqrt(lsd_torque) * (P("LSD")[0] - N("LSD")[0]) * {4: 3.0, 6: 0.0}.get(drive, 1.0)
     total += P("Nitro")[0]
     return total
@@ -557,9 +580,8 @@ def _parameters(code: str, levels: dict, setup: dict | None = None) -> dict | No
     pu_no = min(_level_number(lv["PowerUnit"]), MAX_PU_LEVEL)
     level = entry["pu"][pu_no]
     pu0 = entry["pu"][0]
-    boost = _max_boost(level)
-
     P = lambda kind: _part(parts, kind, lv[kind])
+    boost = _max_boost(level, car["EngineKind"], P("PowerUnit")[3])
     ex, it, pup = P("ExhaustSystem"), P("IntakeSystem"), P("PowerUnit")
     ex_coef = 1.0
     if lv["ExhaustSystem"] != "Normal":
@@ -603,6 +625,7 @@ def _parameters(code: str, levels: dict, setup: dict | None = None) -> dict | No
         "gear_change_time": gear_change,
         "boost": boost,
         "rise": ex_rise * it_rise,
+        "anti_lag": len(pup) > 6 and pup[6] != 0,
         "turbo_drag": pup[7] if len(pup) > 7 and pup[7] > 0 else TURBO_DRAG,
         "grip": _grip_parameters(car, parts, lv, setup),
     }
@@ -619,7 +642,7 @@ def default_gears(code: str) -> tuple[list[float], float] | None:
 # --- Nitro (read from the game's vehicle blueprint) ---------------------------------------
 NITRO_TORQUE_COEF = 1.5          # engine torque is multiplied by this while the nitro burns
 NITRO_CONSUMPTION = 1000.0       # capacity units used per second (tune capacity: 15000/30000/45000)
-ROLLING_START_KMH = 59.0         # speed of the game's rolling start (confirmed by the player)
+ROLLING_START_KMH = 59.0         # speed at the GO: the game places the cars at 60 km/h and they roll through the countdown
 ROLLING_TARGET_KMH = 150.0
 
 
@@ -663,7 +686,7 @@ def rolling_start(p: dict, gears: list, final: float, shift_up: list,
                   gear_speeds: list[float] | None = None) -> tuple[float, dict]:
     """Seconds to go from ``start_kmh`` to ``target_kmh`` (nitro on from the start, if any), plus
     details of the start: gear, rpm, turbo boost and traction limiting.
-    With ``lag`` the turbo starts from the state it has at the GO (see TURBO_PRESTART_S) and has to
+    With ``lag`` the turbo starts from the state it has at the GO (see _turbo_start_state) and has to
     spool up from there (cars without turbo are not affected)."""
     v0 = start_kmh / 3.6
     speeds = gear_speeds if gear_speeds is not None else _gear_speeds(p, gears, final)

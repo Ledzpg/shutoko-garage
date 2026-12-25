@@ -28,7 +28,7 @@ Um diferencial aberto dá o mesmo torque às duas rodas, então a que tem menos 
 - **1 way** (1 via) só bloqueia acelerando. **1.5 way** (1,5 via) também bloqueia sem acelerador, pela metade. **2 way** (2 vias) bloqueia por inteiro nos dois.
 - **Em carros de tração em duas rodas, initial torque 0 desliga o LSD**, seja qual for o ratio. Use pelo menos 1.
 
-Uma peça de LSD melhor também reage mais rápido, de 0,5 s para 0,1 s. Se ela também deixa o bloqueio mais forte, não conseguimos fechar: a tabela da peça tem um número que sugere isso, mas não confirmamos para onde ele vai.
+Uma peça de LSD melhor reage mais rápido: de 0,5 s na original para 0,1 s na melhor. **Ela não deixa o bloqueio mais forte.** O jogo tem um multiplicador para isso, mas ele vale 1 em todos os níveis: a força do bloqueio vem só dos ajustes do menu.
 
 ## Ar
 

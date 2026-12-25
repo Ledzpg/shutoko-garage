@@ -258,7 +258,7 @@ def about_engine(now) -> str:
     turbo = now["boost"] is not None
     out = [tr("Game's garage: the number the game shows for this car. It counts the turbo as always full, even at low rpm.") if turbo
            else tr("Game's garage: the number the game shows for this car.")]
-    text = [tr("From a standstill: an estimate of what the engine gives with the throttle floored. It is what the lines draw.")]
+    text = [tr("From a standstill: what the engine gives with the throttle floored. It is what the lines draw.")]
     if turbo:
         text.append(tr("The turbo takes time to fill, so the torque peak is usually lower and comes later. In 1st gear it starts empty; in 2nd it is already spinning."))
     if round(now["peak_power"][0]) > now["sheet"]["power"][0]:

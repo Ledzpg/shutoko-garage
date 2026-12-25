@@ -10,7 +10,7 @@ e a aderência para tracionar são três números multiplicados:
 
 | Número | Valores |
 | :--- | :--- |
-| O carro | 1,45 em 162 dos 164 carros que lemos |
+| O carro | 1,45 em 162 dos 164 carros; dois carros de oponentes têm menos em um dos eixos (1,35 e 1,25) |
 | Nível do pneu | 1,0, 1,2, 1,4, 1,6, 1,8, 2,0 |
 | Composto | Hard (duro) 1,0, Medium (médio) 1,1, Soft (macio) 1,2 |
 
@@ -60,10 +60,11 @@ Então, com um carro forte, o TCS ligado é mais rápido, a menos que você dose
 
 ## Tração nas quatro rodas
 
-A divisão de torque é a parte que vai para **trás**: 80:20 no menu quer dizer 80% na frente e 20% atrás. Isso é só o ponto de partida, porque o diferencial central muda a divisão:
+A divisão de torque é a parte que vai para **trás**: 80:20 no menu quer dizer 80% na frente e 20% atrás. Isso é só o ponto de partida, porque o diferencial central muda a divisão. São quatro tipos:
 
 - **ATTESA (GT-R):** manda torque para a frente quando a traseira chega perto do limite, até a metade.
 - **DCCD (WRX STI):** vai para 50:50 conforme você acelera em linha reta.
-- **ACD (Lancer Evolution)** e os demais: dividem pela aderência de cada eixo, até onde o LSD central permite.
+- **ACD (Lancer Evolution):** parte sempre de 50:50, e **a divisão do menu não conta**. Ele trava conforme você acelera em linha reta, solta conforme você vira o volante e trava de novo quando você contraesterça. O freio de mão o solta por inteiro.
+- **Comum (os outros carros 4x4):** parte da divisão do menu e manda mais torque para o eixo com mais aderência, até onde o LSD central permite.
 
-A divisão muda três coisas ao mesmo tempo. Mais torque atrás melhora um pouco o tempo no C1, deixa o carro fechar mais a curva ao frear e gasta mais os pneus de trás. Perto de 50:50 os quatro pneus gastam por igual e duram mais. No nosso simulador, o melhor equilíbrio ficou por volta de 60% atrás no C1 e 50% no Wangan. Nos carros com DCCD e ACD não sugerimos valor, porque o próprio carro muda a divisão ao acelerar.
+A divisão muda três coisas ao mesmo tempo. Mais torque atrás melhora um pouco o tempo no C1, deixa o carro fechar mais a curva ao frear e gasta mais os pneus de trás. Perto de 50:50 os quatro pneus gastam por igual e duram mais. No nosso simulador, o melhor equilíbrio ficou por volta de 60% atrás no C1 e 50% no Wangan. Nos carros com DCCD e ACD não sugerimos valor, porque o próprio carro decide a divisão.

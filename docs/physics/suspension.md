@@ -43,7 +43,7 @@ Going far beyond that is expensive: ±10 in the menu made two C1 laps 3 to 15 se
 
 ## Toe
 
-It really turns the wheel, one degree per menu step, and the tire then works at an angle all the time. In our simulator any value other than 0 made the car slower, by 0.2 to 3.7 seconds over two C1 laps, and it hardly helped when dodging. **Leave it at 0.**
+It really turns the wheel, one degree per menu step, and the tire then works at an angle all the time. In our simulator we tried ±1 on each axle of all 164 cars. The car was almost always slower, by up to 5 seconds over two C1 laps, and dodging hardly improved. The exception was −1 at the rear on a few cars, such as the R35 and the LFA: they gained 0.2 seconds at most. **Leave it at 0.**
 
 ## The car has help
 

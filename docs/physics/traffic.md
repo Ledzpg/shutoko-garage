@@ -45,13 +45,19 @@ This is an average. The game turns it into a waiting time before the next car is
 
 ## Speed and lane
 
-They all drive at **60 km/h**. On Hard difficulty, during a battle, the speed is 90 km/h.
+They all drive at **60 km/h**. On Hard difficulty, during a battle, the speed is 90 km/h. A car that blocks a rival's way in a battle may speed up by 20 km/h for 10 seconds.
 
-The lane is drawn at random when the car is created. We did not confirm whether a car can change lanes after that.
+The lane is drawn at random when the car is created, and **the car stays in it**. Traffic cars use the same AI as the rivals but, outside battles, its rule allows only one option: the center of the current lane. If there is a slower car ahead, the car brakes instead of overtaking.
+
+The exception is when the road changes. If its lane ends, the car moves to the nearest one left.
+
+**The horn does not work.** The game has a rule that makes a car move out of the way when someone honks, and the button is in the list of controls. But no part of the game uses that button, so the rule never comes into play.
 
 ## Traffic jams
 
-On some stretches the game switches to another table, with up to **23 cars** going your way. On the Wangan and Yokohane they also start to appear from farther away, at 525 m. The distance between them drops to about 30 m on the C1 and 46 m on the Wangan.
+**Traffic jams are turned off.** The game has the stretches and the table ready, but the function that would choose the day's stretches only clears the list. The function that would add a stretch to it exists, and no part of the game calls it.
+
+If they were on, they would work like this: on these stretches the game would switch to another table, with up to **23 cars** going your way. On the Wangan and Yokohane they would also appear from farther away, at 525 m. The distance between them would drop to about 30 m on the C1 and 46 m on the Wangan.
 
 The map has eight of these stretches:
 
@@ -62,7 +68,7 @@ The map has eight of these stretches:
 | Wangan | 5.7, 5.8 and 8 km |
 | Yokohane, one each way | 7.9 and 8 km |
 
-The cars still drive at 60 km/h; only their number changes. We do not know how often each stretch gets jammed.
+The cars would still drive at 60 km/h; only their number would change.
 
 ## How much time you have
 
@@ -70,7 +76,7 @@ Imagine passing a car in the next lane and finding another one in yours. The tim
 
 > **time = (distance between cars − 10 m) ÷ (your speed − 60 km/h)**
 
-The 10 m are the length of two cars. This sum is ours, not the game's.
+The 10 m are the length of two cars.
 
 | Your speed | C1 on Friday (70 m) | Wangan on Friday (89 m) |
 | :--- | :---: | :---: |

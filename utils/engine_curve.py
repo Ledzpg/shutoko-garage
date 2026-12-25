@@ -33,12 +33,11 @@ def curve(code: str, levels: dict | None = None) -> dict | None:
     out = {"rpm": rpms, "torque": torque, "power": [q * r * PS_PER_KGM_RPM for q, r in zip(torque, rpms)], "redline": redline, "filling": None}
     if p["boost"] > 0:
         rise = sm._turbo_rise(p["rise"])
-        full = 1 + p["boost"]
         low = []
         for r, q in zip(rpms, torque):
             scaled = max(min(r / p["max_rpm"], 1.0) * sm.TURBO_RPM_SCALE, sm.TURBO_RPM_MIN)
             omega = scaled * sm.TURBO_WG_MAX * rise * sm.TURBO_RISE_GAIN / p["turbo_drag"]
-            low.append(q * (1 + min(omega * omega * sm.TURBO_K, p["boost"])) / full)
+            low.append(q * sm._turbo_torque(min(omega * omega * sm.TURBO_K, p["boost"]), p["boost"]))
         out["filling"] = {"torque": low, "power": [q * r * PS_PER_KGM_RPM for q, r in zip(low, rpms)]}
     for key in ("torque", "power"):
         i = max(range(len(rpms)), key=lambda n: out[key][n])
@@ -96,7 +95,7 @@ def pull(code: str, levels: dict | None = None, gears: list | None = None, final
                 i += 1
             a, b = seen[i], seen[i + 1]
             boosts.append(path[a] + (path[b] - path[a]) * (r - a) / (b - a))
-        torque = [sm._interp(p["tmap"], r / p["max_rpm"]) * p["engine_kgm"] * (1 + b) / (1 + p["boost"]) for r, b in zip(rpms, boosts)]
+        torque = [sm._interp(p["tmap"], r / p["max_rpm"]) * p["engine_kgm"] * sm._turbo_torque(b, p["boost"]) for r, b in zip(rpms, boosts)]
         lines.append({"rpm": rpms, "torque": torque, "power": [q * r * PS_PER_KGM_RPM for q, r in zip(torque, rpms)], "boost": boosts})
     out |= lines[0] | {"second": lines[1] if len(lines) > 1 else None}
     for key in ("torque", "power"):

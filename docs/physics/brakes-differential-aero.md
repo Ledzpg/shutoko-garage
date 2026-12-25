@@ -28,7 +28,7 @@ An open differential gives both wheels the same torque, so the one with less gri
 - **1 way** locks only when accelerating. **1.5 way** also locks off the throttle, by half. **2 way** locks fully in both.
 - **On two-wheel drive cars, initial torque 0 turns the LSD off**, whatever the ratio is. Use at least 1.
 
-A better LSD part also reacts faster, from 0.5 s down to 0.1 s. Whether it also makes the lock stronger we could not settle: the part's table has a number that suggests it, but we did not confirm where it goes.
+A better LSD part reacts faster: from 0.5 s with the original to 0.1 s with the best. **It does not make the lock stronger.** The game has a multiplier for that, but it is 1 at every level: the strength of the lock comes only from the menu settings.
 
 ## Air
 

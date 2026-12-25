@@ -43,7 +43,7 @@ Passar muito disso custa caro: ±10 no menu deixou duas voltas no C1 de 3 a 15 s
 
 ## Convergência
 
-Ela vira a roda de verdade, um grau por passo do menu, e o pneu passa a trabalhar torto o tempo todo. No nosso simulador qualquer valor diferente de 0 deixou o carro mais lento, de 0,2 a 3,7 segundos em duas voltas no C1, e quase não ajudou nos desvios. **O melhor é deixar em 0.**
+Ela vira a roda de verdade, um grau por passo do menu, e o pneu passa a trabalhar torto o tempo todo. No nosso simulador, testamos ±1 em cada eixo dos 164 carros. Quase sempre o carro ficou mais lento, até 5 segundos em duas voltas no C1, e os desvios quase não melhoraram. A exceção foi −1 atrás em poucos carros, como o R35 e o LFA: eles ganharam no máximo 0,2 segundo. **O melhor é deixar em 0.**
 
 ## O carro tem ajuda
 

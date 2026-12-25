@@ -10,7 +10,7 @@ and the grip for driving is three numbers multiplied:
 
 | Number | Values |
 | :--- | :--- |
-| The car | 1.45 in 162 of the 164 cars we read |
+| The car | 1.45 in 162 of the 164 cars; two opponents' cars have less on one axle (1.35 and 1.25) |
 | Tire level | 1.0, 1.2, 1.4, 1.6, 1.8, 2.0 |
 | Compound | Hard 1.0, Medium 1.1, Soft 1.2 |
 
@@ -60,10 +60,11 @@ So with a strong car TCS on is faster unless your right foot is very good. Only 
 
 ## All-wheel drive
 
-The torque split is the share that goes to the **rear**: the menu's 80:20 is 80% front, 20% rear. That is only the starting point, because the center differential moves it:
+The torque split is the share that goes to the **rear**: the menu's 80:20 is 80% front, 20% rear. That is only the starting point, because the center differential moves it. There are four kinds:
 
 - **ATTESA (GT-R):** sends torque to the front when the rear gets near its limit, up to half.
 - **DCCD (WRX STI):** moves toward 50:50 as you accelerate in a straight line.
-- **ACD (Lancer Evolution)** and the others: divide by the grip of each axle, as much as the center LSD allows.
+- **ACD (Lancer Evolution):** always starts from 50:50, and **the split in the menu does not count**. It locks as you accelerate in a straight line, opens as you turn the wheel, and locks again when you countersteer. The handbrake opens it completely.
+- **Ordinary (all other AWD cars):** starts from the split in the menu and sends more torque to the axle with more grip, as far as the center LSD allows.
 
-The split changes three things at once. More torque at the rear makes the car a little faster on the C1, makes it tighten the corner more when you brake, and wears the rear tires more. Near 50:50 the four tires wear evenly and last longer. In our simulator the best balance was around 60% to the rear on the C1 and 50% on the Wangan. We suggest no value for cars with DCCD or ACD, because the car itself changes the split under power.
+The split changes three things at once. More torque at the rear makes the car a little faster on the C1, makes it tighten the corner more when you brake, and wears the rear tires more. Near 50:50 the four tires wear evenly and last longer. In our simulator the best balance was around 60% to the rear on the C1 and 50% on the Wangan. We suggest no value for cars with DCCD or ACD, because the car itself decides the split.

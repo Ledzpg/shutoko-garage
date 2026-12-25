@@ -639,8 +639,6 @@ class Assistant:
 
     def _ready_tip(self, name) -> str:
         ready = self._ready(name)
-        if settings_locked(self.code):
-            return tr("The game does not let anyone change the settings of this car.")
         if not ready:
             return tr("Fit a level 1 suspension or differential first: without them the game has nothing to adjust.")
         if self._gear_key():
@@ -856,7 +854,7 @@ class Tires(Page):
                 ("Width", "The sizes this car takes in the game", "tire:{}:Width_0"),
                 ("Rim", "The profile follows, to keep the same outside size", "tire:{}:Inchi_0"),
                 ("Profile", "Worked out by the game from the width and the rim", "tire:{}:AspectRatio_0"),
-                ("Tire stretch", "Makes the tire narrower on the wheel, mostly for the look", "tire:{}:Pulling_0")):
+                ("Tire stretch", "Makes the tire narrower on the wheel, only for the look", "tire:{}:Pulling_0")):
             names = [name.format(s) for s in ("front", "rear")]
             self.rows.append(ValueRow(self, box, title, hint, names, tip=[n.replace(":", "_") for n in names]))
         box = frame(self.frame)

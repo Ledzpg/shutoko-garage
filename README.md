@@ -44,7 +44,7 @@ Windows may show a blue "Windows protected your PC" screen, because the file is 
 
 - Nothing goes to the game until you press **Review and save**, which lists every change first.
 - Each time it saves, the program checks that the game is closed, keeps a copy with date and time, and reads the new file back to check it. **More > Restore a copy** goes back to any of them.
-- The numbers are estimates made with the game's own formulas. On the cars we compared, the Speed Metric matched the game's tuning screen to within a few tenths of a point.
+- The numbers come from the game's own formulas. We compared the Speed Metric with the game's tuning screen 11 times, on three cars, and it matched to the second decimal every time.
 - The opponent adjustments, plates, colors, neon and stickers follow the rules in the game's files, but not every one of them has been tried inside the game. If something is refused, please [open an issue](https://github.com/Ledzpg/shutoko-garage/issues).
 
 ## Where it came from

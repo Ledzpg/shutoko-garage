@@ -44,7 +44,7 @@ O Windows pode mostrar uma tela azul, "O Windows protegeu o computador", porque 
 
 - Nada vai para o jogo até você apertar **Revisar e salvar**, que antes lista todas as mudanças.
 - A cada gravação, o programa confere se o jogo está fechado, guarda uma cópia com data e hora e lê o arquivo novo de volta para conferir. **Mais > Restaurar uma cópia** volta para qualquer uma delas.
-- Os números são estimativas feitas com as fórmulas do próprio jogo. Nos carros que comparamos, o Speed Metric bateu com o da tela de tuning do jogo, com diferença de no máximo alguns décimos de ponto.
+- Os números saem das fórmulas do próprio jogo. Comparamos o Speed Metric com o da tela de tuning do jogo 11 vezes, em três carros, e ele bateu até a segunda casa decimal em todas.
 - Os ajustes para oponentes, as placas, as cores, o neon e os adesivos seguem as regras dos arquivos do jogo, mas nem tudo foi experimentado dentro dele. Se algo for recusado, [abra uma issue](https://github.com/Ledzpg/shutoko-garage/issues).
 
 ## De onde veio

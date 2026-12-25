@@ -26,7 +26,7 @@ At the rear it hardly changes the time.""")
 _add("Toe", """
 Turns the wheels of an axle inward (positive, toe-in) or outward (negative, toe-out). 0 is neutral.
 Each point is 1 degree, which is a lot: the tires drag sideways all the time.
-In a simulation on the game's own roads any other value was slower, and it hardly helped when dodging. Keep it at 0.""")
+In a simulation on the game's own roads 0 was the fastest in almost every car, and other values hardly helped when dodging. Keep it at 0.""")
 
 # ---- Suspension ----
 _add("Spring", """
@@ -100,7 +100,7 @@ Only the sizes the game accepts on this car are offered: a rim up to 2 inches sm
 You do not choose the profile: the game works it out to keep the outside size of the stock tire.""")
 _add("TirePulling", """
 How far the tire is stretched over the wheel, from 0 (normal) to 60 (most). It is the "Tire width" slider of the game's alignment screen.
-It makes the tire narrower and moves the wheel a little, mostly for the look. We did not study its effect on handling.""")
+It only changes the look. On the road the game does not use this value.""")
 _add("BrakeDisc", """
 Size of the brake disc, in % of the stock one. The smallest and largest sizes depend on the rim.
 It does not change the braking force, which comes from the brake part. A hot disc glows and squeals, but does not brake less.""")

@@ -198,7 +198,6 @@ STRINGS = {
     "Searching… click to stop": "Buscando… clique para parar",
     "The search failed: {error}": "A busca falhou: {error}",
     "C1 and Wangan come from a simulation on the game's roads, with traffic, for the parts this car has now. grey has the values of a player's guide on Steam.": "C1 e Wangan vêm de uma simulação nas pistas do jogo, com trânsito, para as peças que o carro tem agora. grey traz os valores do guia de um jogador no Steam.",
-    "The game does not let anyone change the settings of this car.": "O jogo não deixa ninguém mexer nos ajustes deste carro.",
     "Fit a level 1 suspension or differential first: without them the game has nothing to adjust.": "Instale antes uma suspensão ou um diferencial nível 1: sem eles o jogo não tem o que ajustar.",
     "Suspension, differential and gears for the parts of this car. Fit better parts and press again.": "Suspensão, diferencial e marchas para as peças deste carro. Instalou peças melhores? Aperte de novo.",
     "Suspension and differential for the parts of this car. The gears stay as they are: the game only lets you change them with a level 1 gearbox or better.": "Suspensão e diferencial para as peças deste carro. As marchas ficam como estão: o jogo só deixa mudar com câmbio nível 1 ou melhor.",
@@ -217,7 +216,7 @@ STRINGS = {
     "From a standstill": "Acelerando do zero",
     "Game's garage: the number the game shows for this car.": "Garagem do jogo: o número que o jogo mostra para este carro.",
     "Game's garage: the number the game shows for this car. It counts the turbo as always full, even at low rpm.": "Garagem do jogo: o número que o jogo mostra para este carro. Ele conta com o turbo sempre cheio, mesmo em baixa rotação.",
-    "From a standstill: an estimate of what the engine gives with the throttle floored. It is what the lines draw.": "Acelerando do zero: uma estimativa do que o motor entrega com o acelerador no fundo. É o que as linhas desenham.",
+    "From a standstill: what the engine gives with the throttle floored. It is what the lines draw.": "Acelerando do zero: o que o motor entrega com o acelerador no fundo. É o que as linhas desenham.",
     "The turbo takes time to fill, so the torque peak is usually lower and comes later. In 1st gear it starts empty; in 2nd it is already spinning.": "O turbo leva um tempo para encher, então o pico de torque costuma ser menor e vir mais tarde. Na 1ª marcha ele começa vazio; na 2ª já está girando.",
     "Here the power passes the garage number because the game's table ends a little before the rev limit.": "Aqui a potência passa do número da garagem porque a tabela do jogo termina um pouco antes do limite de rotação.",
     "Plate region": "Região da placa",
@@ -403,7 +402,7 @@ STRINGS = {
     "Profile": "Perfil",
     "Worked out by the game from the width and the rim": "Calculado pelo jogo a partir da largura e do aro",
     "Tire stretch": "Pneu esticado",
-    "Makes the tire narrower on the wheel, mostly for the look": "Deixa o pneu mais estreito na roda, mais pelo visual",
+    "Makes the tire narrower on the wheel, only for the look": "Deixa o pneu mais estreito na roda, só no visual",
     "Disc size": "Tamanho do disco",
     "The limit follows the rim. It does not change the braking force": "O limite acompanha o aro. Não muda a força de frenagem",
     "Caliper angle": "Ângulo da pinça",
@@ -900,7 +899,7 @@ Atrás ela quase não muda o tempo.""".strip(),
     "Toe": """
 Vira as rodas de um eixo para dentro (positivo, convergência) ou para fora (negativo, divergência). 0 é neutro.
 Cada ponto vale 1 grau, o que é muito: os pneus arrastam de lado o tempo todo.
-Em uma simulação nas pistas do próprio jogo, qualquer outro valor foi mais lento e quase não ajudou nos desvios. Deixe em 0.""".strip(),
+Em uma simulação nas pistas do próprio jogo, 0 foi o mais rápido em quase todos os carros, e os outros valores quase não ajudaram nos desvios. Deixe em 0.""".strip(),
     "Spring": """
 Rigidez da mola. 0 é a mola do próprio carro; peças de suspensão melhores endurecem a faixa inteira.
 Maior: mais dura; a carroceria inclina, mergulha e agacha menos e responde mais rápido, mas sente mais as ondulações.
@@ -966,7 +965,7 @@ Só aparecem os tamanhos que o jogo aceita neste carro: aro até 2 polegadas men
 O perfil não se escolhe: o jogo o calcula para manter o tamanho externo do pneu original.""".strip(),
     "TirePulling": """
 O quanto o pneu fica esticado na roda, de 0 (normal) a 60 (máximo). É o controle "Tire width" da tela de alinhamento do jogo.
-Deixa o pneu mais estreito e move um pouco a roda, mais pelo visual. Não estudamos o efeito no comportamento do carro.""".strip(),
+Só muda o visual. Na pista, o jogo não usa esse valor.""".strip(),
     "BrakeDisc": """
 Tamanho do disco de freio, em % do original. O menor e o maior tamanho dependem do aro.
 Não muda a força de frenagem, que vem da peça de freio. Um disco quente brilha e chia, mas não freia menos.""".strip(),

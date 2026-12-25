@@ -14,7 +14,7 @@ O Tokyo Xtreme Racer 2025 não usa a física de veículos pronta da Unreal Engin
 ## Quanta certeza temos
 
 - **Lido no código.** A maior parte das fórmulas e tabelas. Elas saíram do próprio jogo, versões 1.5 e 1.6.
-- **Medido.** O Speed Metric foi comparado com a tela do jogo: 5 de 5 leituras exatas no Fairlady Z (Z33), e diferença de até cerca de 0,4 no Skyline GT-R (BNR34).
-- **Suposição.** Está avisado onde aparece.
+- **Conferido com a tela do jogo.** O Speed Metric bateu em todas as 11 leituras, até a segunda casa decimal, em três carros: Fairlady Z (Z33), Skyline GT-R (BNR34) e Sprinter Trueno (AE86).
+- **Calculado.** Onde está escrito "no nosso simulador", o resultado vem dessas mesmas fórmulas, sempre com pneus novos.
 
 Uma atualização do jogo pode mudar qualquer coisa daqui. O simulador está em [`utils/speed_metric.py`](../../utils/speed_metric.py).
