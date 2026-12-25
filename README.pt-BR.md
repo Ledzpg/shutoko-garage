@@ -1,0 +1,61 @@
+<p align="center"><img src="img/icon.png" width="112" alt=""></p>
+<h1 align="center">Shutoko Garage</h1>
+<p align="center">Garagem, acerto e editor de save do <b>Tokyo Xtreme Racer 2025</b>, o jogo da série <b>Shutokou Battle</b> (首都高バトル).</p>
+<p align="center"><a href="https://github.com/Ledzpg/shutoko-garage/releases/latest"><b>Baixar para Windows</b></a> · <a href="docs/manual.pt-BR.md">Manual</a> · <a href="docs/fisica/README.md">Como funciona a física do jogo</a> · <a href="README.md">English</a></p>
+
+![Marchas de um Skyline GT-R, com a velocidade de cada uma, o Speed Metric e o resultado da busca de marchas](docs/img/gears.pt.png)
+
+O Shutoko Garage abre o seu save, mostra os carros como o jogo mostra e calcula o efeito de cada mudança antes de gravar qualquer coisa: Speed Metric, velocidade máxima, 0 a 150 km/h, potência e torque.
+
+## O que ele faz
+
+**Acerta os carros.** Marchas, suspensão, alinhamento, diferencial, freios, pneus e peças, dentro dos valores que o jogo aceita. Ele procura as melhores marchas para as peças que você tem, sugere acertos para C1 e Wangan e diz o que mudar quando o carro sai de frente, sai de traseira ou quica.
+
+![Peças de um carro com as curvas de potência e torque das peças instaladas](docs/img/parts.pt.png)
+
+**Cuida do visual.** Cores de fábrica e personalizadas, com metálico e fosco, placas conferidas com as regras do próprio jogo, e neon. Quando um carro fica do seu jeito, copie a cor, as rodas, o neon e os adesivos dele para os outros, dentro dos limites de cada um.
+
+![Cor personalizada com amostra metálica e o editor de placa](docs/img/paint.pt.png)
+
+![Neon com tipo e cor, e o botão que copia o visual para outros carros](docs/img/neon.pt.png)
+
+**Mostra todos os carros do jogo.** São 150 carros com foto, ficha técnica e curvas de potência e torque originais. Escolha a cor e adicione um deles à garagem.
+
+![Ficha do RX-7 Type RZ com as curvas de potência e torque](docs/img/catalog.pt.png)
+
+**Prepara você para cada oponente.** São 448 oponentes, com onde e quando aparecem. Desses, 43 só aceitam certos carros: o programa mostra quais dos seus servem, ajusta um deles com um clique ou adiciona o carro certo já configurado, abaixo do limite de Speed Metric se você quiser.
+
+![Página do wanderer Kumamoto License Plate, que só batalha contra carros com placa de Kumamoto](docs/img/opponents.pt.png)
+
+Um deles exige 20 vinis no carro. O programa alinha logos das equipes e dos oponentes que você já venceu, e você escolhe quais entram.
+
+![Vinte logos de equipes vencidas em fileira nas laterais do carro](docs/img/logos.pt.png)
+
+Ele também edita dinheiro, pontos e quilometragem, desbloqueia carros e peças, exporta e importa presets de carros e tem tema claro. Em português do Brasil e inglês.
+
+## Instalação
+
+1. Baixe o `Shutoko.Garage.exe` na [versão mais recente](https://github.com/Ledzpg/shutoko-garage/releases/latest). É um arquivo só, sem nada para instalar.
+2. Feche o jogo e abra o programa. Ele encontra o save sozinho.
+
+O Windows pode mostrar uma tela azul, "O Windows protegeu o computador", porque o arquivo não é assinado: clique em **Mais informações** e depois em **Executar assim mesmo**. Se preferir, [rode a partir do código](docs/manual.pt-BR.md#rodar-a-partir-do-código).
+
+## O seu save
+
+- Nada vai para o jogo até você apertar **Revisar e salvar**, que antes lista todas as mudanças.
+- A cada gravação, o programa confere se o jogo está fechado, guarda uma cópia com data e hora e lê o arquivo novo de volta para conferir. **Mais > Restaurar uma cópia** volta para qualquer uma delas.
+- Os números são estimativas feitas com as fórmulas do próprio jogo. Eles batem com a tela de tuning nos carros que comparamos, com diferença de alguns décimos.
+- Os ajustes para oponentes, as placas, as cores, o neon e os adesivos seguem as regras dos arquivos do jogo, mas nem tudo foi experimentado dentro dele. Se algo for recusado, [abra uma issue](https://github.com/Ledzpg/shutoko-garage/issues).
+
+## De onde veio
+
+O Shutoko Garage começou como um fork do [txr-use-py](https://github.com/rafliard23/txr-use-py), o editor de save de Muhammad Rafli Ardiansyah (rafliard23). Primeiro o fork passou a aceitar o formato atual do save. Depois vieram um simulador feito com os cálculos do próprio jogo, a busca de marchas, as sugestões de acerto, o catálogo de carros, os oponentes e uma interface toda nova. Ele deixou de ser só um editor de save simples e virou um projeto próprio. O histórico e a licença originais continuam aqui.
+
+## Créditos
+
+- [rafliard23](https://github.com/rafliard23/txr-use-py), pelo programa original.
+- [uesave](https://github.com/trumank/uesave), de Truman Kilen, que lê e grava o save, e [CustomTkinter](https://github.com/TomSchimansky/CustomTkinter), da interface.
+- [txr25info](https://ddm999.github.io/txr25info/cars), de ddm999, e a [Tokyo Xtreme Racer Wiki](https://tokyoxtremeracer.fandom.com/), por dados e fotos dos carros.
+- [Simple Icons](https://simpleicons.org/), por vários logos de montadoras.
+
+As fotos dos carros, os logos das equipes e dos oponentes e os dados do jogo são © Genki. Nomes e logos dos carros pertencem às montadoras. Este é um projeto de fã, sem ligação com a Genki nem aprovação dela. O código usa a [licença MIT](LICENSE); as outras licenças estão em [licencas](licencas).

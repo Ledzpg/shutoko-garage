@@ -1,0 +1,472 @@
+"""The opponents of the game: who asks for something before a battle, and how to make a car fit.
+
+``opponents.json`` was made from the game's own table of rivals. ``check`` repeats the test the game does
+when you flash the lights (``CheckRivalBattleCondition``), so a car that passes here is accepted there.
+"""
+
+from __future__ import annotations
+
+import functools
+import json
+import os
+
+from . import car_colors, car_looks, car_names, plates
+from . import speed_metric as sm
+from .car_catalog import CAR_CODES
+from .i18n import t, tr
+from .save_file import PART_MAX
+
+_PATH = os.path.join(os.path.dirname(__file__), "opponents.json")
+OK, FIX, NO = "ok", "fix", "no"
+MARGIN = 1.0                        # the estimate can miss by a few tenths, so it stays a little under the limit
+TRIP_M, TRIP_FROM = 3000.0, 60.0    # a battle under a limit: the first 3 km, from 60 km/h
+NO_TURBO_LEVEL = 4                  # from engine level 5 on the game counts any car as turbo
+TEAM_STICKERS = {"Team025": "INFINITY", "Team006": "DESIRE"}
+PLACES = {1: "C1 Outer Loop", 2: "C1 Inner Loop", 3: "New Circular Route Left Turn", 4: "New Circular Route Right Turn",
+          5: "Bayshore Eastbound", 6: "Bayshore Westbound", 7: "Yokohane Upbound", 8: "Yokohane Downbound"}
+PARKING = ("Hakozaki Parking Area", "Shibaura Parking Area", "Daikoku Parking Area", "Heiwajima Parking Area (Up)",
+           "Heiwajima Parking Area (Down)", "Tatsumi Parking Area", "Yoyogi Parking Area")
+DAYS = ("Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday")
+DRIVES = ("FF", "FR", "MR", "RR", "4WD")
+
+
+@functools.lru_cache(maxsize=1)
+def _data() -> dict:
+    with open(_PATH, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def everyone() -> dict:
+    return _data()["rivals"]
+
+
+def get(rival: str) -> dict:
+    return everyone()[rival]
+
+
+def kind(rival: str) -> str:
+    return {"Wan": "wanderer", "Boss": "boss"}.get(rival.partition("_")[0], "team")
+
+
+def name(rival: str) -> str:
+    r = everyone().get(rival)
+    return r["name"] if r else _data()["other_names"].get(rival) or rival
+
+
+def _facts(code: str) -> tuple:
+    """(base car, drive, kind of engine, turbo, made for a rival) of a car."""
+    base, drive, engine, turbo, custom = _data()["cars"][code]
+    return base, drive, engine, turbo, bool(custom)
+
+
+# ---------- the requirement in words ----------
+def _place(index: int) -> str:
+    return next((plates.area_label(k) for k, a in plates.areas().items() if a[0] == index), str(index))
+
+
+def _place_kanji(index: int) -> str:
+    return next((a[4] for a in plates.areas().values() if a[0] == index), "")
+
+
+def short(rival: str) -> str:
+    """The requirement in a few words, for the list."""
+    rule = get(rival).get("rule")
+    if not rule:
+        return ""
+    what, value = rule[0], rule[1] if len(rule) > 1 else None
+    if what == "Vehicle":
+        return car_names.name(value)
+    if what == "PlateArea":
+        return t("Plate from {place}", place=_place(value))
+    if what == "Drive":
+        return t("{drive} cars", drive=DRIVES[value])
+    if what == "Maker":
+        return t("{maker} cars", maker=value)
+    if what == "Vinyl":
+        return t("{name} sticker", name=TEAM_STICKERS[value]) if value in TEAM_STICKERS else tr("Leopard vinyl")
+    if what == "VinylNum":
+        return t("{n} vinyls", n=value)
+    if what == "DefeatNum":
+        return t("{n} rivals beaten", n=value)
+    if what == "TuneLevel":
+        return tr("Standard brakes") if value[0] == "Brake" else t("Body level {n} or more", n=value[2])
+    return tr({"EngineType": "Rotary engine", "Intake": "No turbo", "Neon": "Neon on", "CustomBodyColor": "Own color", "ChangeAero": "Body parts changed",
+               "NoTune": "No tuning", "NoNitro": "No nitro", "LowDown": "Lowered car", "Aura": "Aura on"}[what])
+
+
+def requirement(rival: str) -> tuple[str, str]:
+    """(the requirement as a sentence, a note about it or "")."""
+    rule = get(rival).get("rule")
+    if not rule:
+        return tr("No requirement. Any car can battle."), ""
+    what, value = rule[0], rule[1] if len(rule) > 1 else None
+    if what == "Vehicle":
+        return t("Only battles against the {car} ({code}).", car=car_names.name(value), code=value), tr("Rival versions of the same car also count.")
+    if what == "PlateArea":
+        return t("Only battles against cars with a plate from {place} ({kanji}).", place=_place(value), kanji=_place_kanji(value)), ""
+    if what == "Drive":
+        return t("Only battles against {drive} cars.", drive=DRIVES[value]), ""
+    if what == "Maker":
+        return t("Only battles against {maker} cars.", maker=value), tr("What counts is the original car, even in rival versions.")
+    if what == "EngineType":
+        return tr("Only battles against cars with a rotary engine."), tr("An engine swap counts: what matters is the engine in the car.")
+    if what == "Intake":
+        return tr("Only battles against cars without a turbo."), t("From engine level {n} on, the game counts any car as turbo.", n=NO_TURBO_LEVEL + 1)
+    wrong = tr("The English text of the game says the opposite. The Japanese one, and the game's code, ask for it to be on the car.")
+    if what == "Neon":
+        return tr("Only battles against cars with neon lights on."), wrong
+    if what == "Vinyl":
+        if value in TEAM_STICKERS:
+            return t("Only battles against cars with the {name} team sticker.", name=TEAM_STICKERS[value]), wrong
+        return tr("Only battles against cars with a leopard print vinyl."), tr("It is the one called ColoredAnimal1, in the Camouflage group.")
+    if what == "VinylNum":
+        return t("Only battles against cars with {n} vinyls or more.", n=value), tr("Vinyls on the body and on the rear wing count. Window stickers do not.")
+    if what == "DefeatNum":
+        return t("Only battles against who has beaten {n} rivals or more.", n=value), ""
+    if what == "TuneLevel":
+        if value[0] == "Brake":
+            return tr("Only battles against cars with the original brakes."), ""
+        return t("Only battles against cars with the body at level {n} or more.", n=value[2]), ""
+    if what == "CustomBodyColor":
+        return tr("Only battles against cars with an own color."), tr("Factory colors do not count, even if you bought another one. Rival cars always count.")
+    if what == "ChangeAero":
+        return tr("Only battles against cars with a changed body part."), tr("One part is enough. Rival cars always count.")
+    if what == "NoTune":
+        return tr("Only battles against cars with no tuning at all."), tr("Every part at the original level, no Legendary Tuner work and no engine swap.")
+    if what == "NoNitro":
+        return tr("Only battles against cars without nitro."), ""
+    if what == "LowDown":
+        return tr("Only battles against lowered cars."), tr("The ride height has to be below zero at the front and at the rear. Rival cars always count.")
+    return tr("Only battles against cars with an aura."), ""
+
+
+# ---------- does a car fit? ----------
+def fits_model(rule, code: str) -> bool:
+    """Whether this model can meet the requirement at all (before looking at parts and plates)."""
+    what, value = rule[0], rule[1] if len(rule) > 1 else None
+    base, drive, engine, turbo, custom = _facts(code)
+    if what == "Vehicle":
+        return base == value
+    if what == "Maker":
+        return (car_names.maker(base) or "").lower() == value.lower()
+    if what == "Drive":
+        return drive == value
+    if what == "EngineType":
+        return engine == value
+    if what == "Intake":
+        return not turbo
+    if what == "ChangeAero":
+        return custom or base in _data()["aero"]
+    return True
+
+
+def needs_model(rule) -> bool:
+    """Requirements that a car either has or not: the way out is another car."""
+    return rule is not None and rule[0] in ("Vehicle", "Maker", "Drive", "EngineType", "Intake", "NoTune")
+
+
+def check(rule, car, save) -> tuple[str, str]:
+    """(OK, FIX or NO, what is missing) for a garage car. FIX is what ``adjust`` can solve."""
+    if rule is None:
+        return OK, ""
+    what, value = rule[0], rule[1] if len(rule) > 1 else None
+    if what == "DefeatNum":
+        n = save.user.get("NumOfRivalDefeated_0", {}).get("Int", 0)
+        return (OK, "") if n >= value else (NO, t("you have beaten {n}", n=n))
+    if car.code not in _data()["cars"]:
+        return NO, tr("unknown car")
+    base, drive, engine, turbo, custom = _facts(car.code)
+    if what in ("EngineType", "Intake") and car.swapped:
+        if car.engine not in _data()["cars"]:
+            return NO, tr("unknown engine")
+        engine, turbo = _facts(car.engine)[2:4]
+        good = engine == value if what == "EngineType" else not turbo
+        return (OK, "") if good else (NO, tr("another kind of engine"))
+    if what in ("NoTune", "NoNitro", "TuneLevel", "Intake") and custom:
+        return NO, tr("the game fixes the parts of this car")
+    if not fits_model(rule, car.code):
+        return NO, {"Vehicle": tr("another model"), "Maker": tr("another maker"), "Drive": DRIVES[drive], "EngineType": tr("another kind of engine"),
+                    "Intake": tr("turbo engine"), "ChangeAero": tr("no body parts for this car")}[what]
+    if what == "Intake":
+        return (OK, "") if car.get("part:PowerUnit") <= NO_TURBO_LEVEL else (FIX, t("engine down to level {n}", n=NO_TURBO_LEVEL))
+    if what == "PlateArea":
+        return (OK, "") if car.get("plate:PlaceNameIndex_0") == value else (FIX, t("plate from {place}", place=_place(value)))
+    if what == "NoNitro":
+        return (OK, "") if not car.get("part:Nitro") else (FIX, tr("take the nitro off"))
+    if what == "TuneLevel":
+        part, compare, level = value
+        now = car.get("part:" + part)
+        good = {"==": now == level, ">=": now >= level, "<=": now <= level}[compare]
+        return (OK, "") if good else (FIX, tr("back to the original brakes") if part == "Brake" else t("body to level {n}", n=PART_MAX[part]))
+    if what == "NoTune":
+        parts = [k for k in PART_MAX if car.get("part:" + k)] or car.swapped or _tuner_work(car)
+        return (OK, "") if not parts else (NO, tr("it has tuned parts"))
+    if what == "Neon":
+        return (OK, "") if car_looks.has_neon(car) else (FIX, tr("turn the neon on"))
+    if what == "Vinyl":
+        good = value in car_looks.sticker_ids(car)
+        return (OK, "") if good else (FIX, t("put the {name} sticker on the window", name=TEAM_STICKERS[value]) if value in TEAM_STICKERS else tr("put the leopard vinyl on"))
+    if what == "VinylNum":
+        n = car_looks.vinyl_count(car)
+        return (OK, "") if n >= value else (FIX, t("put {n} more vinyls on", n=value - n))
+    if what == "Aura":
+        return (OK, "") if car.get("aura") not in (None, "None") else (FIX, tr("turn an aura on"))
+    if what == "CustomBodyColor":
+        return (OK, "") if custom or not car.get("paint:IsGenuine_0") else (FIX, tr("same color, as an own color"))
+    if what == "ChangeAero":
+        return (OK, "") if custom or car_looks.has_aero(car) else (FIX, tr("put other side skirts on"))
+    if what == "LowDown":
+        good = custom or (car.get("set:RideHeightFront") < 0 and car.get("set:RideHeightRear") < 0)
+        return (OK, "") if good else (FIX, tr("lower it a step"))
+    return OK, ""
+
+
+def tunable(car) -> bool:
+    """Rival cars come with parts fixed by the game, and there is no estimate for an engine swap."""
+    return car.code in _data()["cars"] and not _facts(car.code)[4] and not car.swapped
+
+
+def _tuner_work(car) -> bool:
+    return any(e["value"]["Struct"]["Struct"].get("TunerEffect_0", {}).get("Bool") for e in car.s["TuneInfos_0"]["Map"])
+
+
+def beaten_logos(save) -> list[str]:
+    """Logos of who was beaten in this save: teams with every member beaten, then bosses and wanderers.
+    The game has to have handed the logo over too, or it could take it off the car."""
+    if not save:
+        return []
+    wins, sheet = {k: v[0] for k, v in record(save).items()}, car_looks.logo_sheet()
+    have = set(save.user.get("UnlockVinyls_0", {}).get("Array", {}).get("Base", {}).get("Name", []))
+    members: dict = {}
+    for rival, r in everyone().items():
+        members.setdefault(r.get("team"), []).append(rival)
+
+    def beaten(logo: str) -> bool:
+        if logo in sheet["teams"]:
+            return all(wins.get(m, 0) > 0 for m in members[sheet["teams"][logo]])
+        return wins.get(logo_owner(logo), 0) > 0
+    return sorted((n for n in sheet["names"] if n in have and beaten(n)), key=lambda n: ("Team", "Boss", "Wand").index(n[:4]))
+
+
+def logo_owner(logo: str) -> str:
+    """Boss022 -> Boss_0022, Wand0059 -> Wan_0059."""
+    return ("Boss_" if logo.startswith("Boss") else "Wan_") + logo[4:].zfill(4)
+
+
+def logo_name(logo: str) -> str:
+    return car_looks.logo_sheet()["teams"].get(logo) or name(logo_owner(logo))
+
+
+def adjust(rule, car) -> bool:
+    """Make a car fit, changing as little as possible. False when there was no room for it."""
+    what, value = rule[0], rule[1] if len(rule) > 1 else None
+    values = {}
+    if what == "Intake":
+        values = {"part:PowerUnit": NO_TURBO_LEVEL}
+    elif what == "PlateArea":
+        area = next(k for k, a in plates.areas().items() if a[0] == value)
+        plate = plates.read(car) | {"Area_0": area, "PlaceNameIndex_0": value}
+        values = plates.fields(plates.fix(plates.kind(car.code), plate))
+    elif what == "NoNitro":
+        values = {"part:Nitro": 0}
+    elif what == "TuneLevel":
+        values = {"part:" + value[0]: 0 if value[0] == "Brake" else PART_MAX[value[0]]}
+    elif what == "Aura":
+        values = {"aura": "Normal_Cyan"}
+    elif what == "CustomBodyColor":
+        now = car_colors.read(car)["factory"]
+        main, sub = car_colors.look(car.code, {"factory": now})
+        values = car_colors.fields(car_colors.own(car.code, main or ("#ffffff", 0.0, 0.0), sub, now))
+    elif what == "LowDown":
+        values = {k: -10 for k in ("set:RideHeightFront", "set:RideHeightRear") if car.get(k) >= 0}
+    elif what == "Neon":
+        car_looks.add_neon(car)
+    elif what == "Vinyl":
+        return car_looks.add_window_sticker(car, value) or car_looks.add_vinyl(car, value) if value in TEAM_STICKERS else car_looks.add_vinyl(car, value)
+    elif what == "VinylNum":
+        return False                 # the player chooses the logos and the design: ui/logos.py
+    elif what == "ChangeAero":
+        return car_looks.add_aero(car)
+    for field, v in values.items():
+        car.set(field, v)
+    return True
+
+
+# ---------- the right car, in the best setup that is accepted ----------
+def models(rule) -> list[str]:
+    """Production cars that meet the requirement."""
+    return [c for c in CAR_CODES if car_names.base_of(c) == c and c in _data()["cars"] and fits_model(rule, c) and sm.has_car(c)]
+
+
+def _allowed(rule) -> dict:
+    """Highest level of each part that the requirement lets through."""
+    top = dict(PART_MAX)
+    if rule and rule[0] == "NoTune":
+        return dict.fromkeys(top, 0)
+    if rule and rule[0] == "NoNitro":
+        top["Nitro"] = 0
+    if rule and rule[0] == "Intake":
+        top["PowerUnit"] = NO_TURBO_LEVEL
+    if rule and rule[0] == "TuneLevel" and rule[1][0] == "Brake":
+        top["Brake"] = 0
+    return top
+
+
+def _named(levels: dict) -> dict:
+    return {k: f"Level{n}" if n else "Normal" for k, n in levels.items()}
+
+
+def estimate(rule, code: str) -> float | None:
+    """Speed Metric with the best parts allowed and the original gears. Quick, to sort a list of cars."""
+    gears, final = sm.default_gears(code)
+    r = sm.compute(code, _named(_allowed(rule)), gears, final)
+    return r["speed_metric"] if r else None
+
+
+def _trip(p: dict, gears: list, final: float, shift_up: list) -> float:
+    """Seconds to cover the first stretch of a battle."""
+    speeds = [TRIP_FROM] + [float(v) for v in range(80, 420, 10)]
+    _, _, times = sm._run_gears(p, gears, final, shift_up, speeds)
+    points = sorted((v, s) for v, s in times.items() if v >= TRIP_FROM)
+    done, start = 0.0, points[0][1]
+    for (a, ta), (b, tb) in zip(points, points[1:]):
+        step = (a + b) / 7.2 * (tb - ta)
+        if step > 0 and done + step >= TRIP_M:
+            return ta - start + (TRIP_M - done) / step * (tb - ta)
+        done += step
+    return points[-1][1] - start + (TRIP_M - done) / (points[-1][0] / 3.6)
+
+
+def under_limit(code: str, levels: dict, gears: list, final: float, limit: float, cancel=None) -> dict | None:
+    """The engine level and final gear that get through a battle fastest while the Speed Metric stays under a limit.
+
+    Every other part stays as it is, because grip, brakes and suspension do not count for the Speed Metric.
+    """
+    best = None
+    low, high = max(sm.FINAL_LIMITS[0], final - sm.IDEAL_MARGIN), min(sm.FINAL_LIMITS[1], final + sm.IDEAL_MARGIN)
+    finals = [round(low + (high - low) * i / 10, 3) for i in range(11)] + [round(final, 3)]
+    for engine in range(levels["PowerUnit"], -1, -1):
+        p = sm._parameters(code, _named(levels | {"PowerUnit": engine}))
+        if p is None:
+            continue
+        for f in finals:
+            if cancel and cancel():
+                return None
+            metric, _, _, shift_up = sm._metric_full(p, gears, f)
+            if metric <= limit - MARGIN:
+                seconds = _trip(p, gears, f, shift_up)
+                if best is None or seconds < best["seconds"]:
+                    best = {"seconds": seconds, "PowerUnit": engine, "gears": list(gears), "final": f, "speed_metric": metric}
+    return best
+
+
+def best_setup(rule, code: str, limit: float | None = None, area: int = 0, cancel=None) -> dict | None:
+    """Values for a new car: the best parts the requirement allows, with gears to match.
+
+    None when there is no way to stay under the limit, or when it was cancelled.
+    """
+    from . import tune_profiles
+    levels = _allowed(rule)
+    gears, final = sm.default_gears(code)
+    if rule and rule[0] == "NoTune":                 # nothing to choose: parts and gears stay original
+        r = sm.compute(code, _named(levels), gears, final)
+        if limit is not None and r["speed_metric"] > limit - MARGIN:
+            return None
+        return {f"part:{k}": n for k, n in levels.items()}
+    if limit is not None:
+        found = under_limit(code, levels, gears, final, limit, cancel)
+        if found is None:
+            return None
+        levels["PowerUnit"], final = found["PowerUnit"], found["final"]
+    else:
+        found = sm.optimize(code, _named(levels), gears, final, balanced=True, cancel=cancel)
+        if found is None or cancel and cancel():
+            return None
+        gears, final = found["gears"], found["final"]
+    values = {f"part:{k}": n for k, n in levels.items()}
+    values |= {f"gear:{i}": g for i, g in enumerate(gears)} | {"final": final}
+    ready = tune_profiles.suggested(code, "C1" if area in (1, 2, 3, 4) else "Wangan") or {}
+    values |= {"set:" + k: int(v) for k, v in ready.items()}
+    return values
+
+
+# ---------- where and when ----------
+def where(rival: str) -> str:
+    r = get(rival)
+    road = tr(PLACES[r["area"]]) if r["area"] in PLACES else ""
+    if "pa" in r:
+        return t("Parked at {place}", place=tr(PARKING[r["pa"]])) + (f" ({road})" if road else "")
+    return road or tr("Not in the game's table")
+
+
+def limit_counts(save) -> bool:
+    """The Speed Metric limit is only enforced in the MASTER-TUNE mode."""
+    return bool(save) and save.user.get("StoryKind_0", {}).get("Enum", "").endswith("::PlusPlus")
+
+
+def record(save) -> dict:
+    """Rival -> (wins, losses, draws)."""
+    out = {}
+    for e in save.user.get("RivalSituations_0", {}).get("Map", []) if save else []:
+        info = e["value"]["Struct"]["Struct"]
+        out[e["key"]["Name"]] = tuple(info.get(k, {}).get("Int", 0) for k in ("WinNum_0", "LoseNum_0", "DrawNum_0"))
+    return out
+
+
+def _condition(c: list, save, wins: dict) -> tuple[str, bool | None]:
+    what, *v = c
+    beat = lambda r: wins.get(r, (0,))[0]
+    big = lambda n: format(n, ",")
+    from .i18n import language
+    if language() == "pt_BR":
+        big = lambda n: format(n, ",").replace(",", ".")
+    if what == "beat":
+        return t("Beat {name}", name=name(v[0])), beat(v[0]) > 0
+    if what == "beat_n":
+        return t("Beat {name} {n} times", name=name(v[0]), n=v[1]), beat(v[0]) >= v[1]
+    if what == "weekday":
+        return tr(DAYS[v[0]]), None
+    player = save.player if save else lambda key: 0
+    user = save.user if save else {}
+    table = {
+        "days": ("Play for {n} days or more", lambda: player("Day_0")), "every": ("Only on days that are multiples of {n}", None),
+        "rivals": ("Beat {n} rivals or more", lambda: user.get("NumOfRivalDefeated_0", {}).get("Int", 0)), "teams": ("Beat {n} teams or more", None),
+        "wins": ("Win {n} battles or more", lambda: player("WinNum_0")), "cp_total": ("Earn {n} CP in the whole career", lambda: player("CumulativeAcquisitionCP_0")),
+        "speed": ("Reach {n} km/h", None), "km_type": ("Drive {n} km with one kind of car", None), "km": ("Drive {n} km in total", lambda: player("TotalMileages_0")),
+        "owned": ("Have {n} cars or more", lambda: len(save.cars()) if save else 0), "streak": ("Win {n} battles in a row", None), "level": ("Driver level {n}", None),
+        "battles": ("Do {n} battles or more", lambda: sum(player(k) for k in ("WinNum_0", "LoseNum_0", "DrawNum_0"))),
+        "cp": ("Have {n} CP in the wallet", lambda: player("Cp_0")), "wanderers": ("Beat {n} wanderers or more", lambda: sum(w[0] > 0 for r, w in wins.items() if r.startswith("Wan_"))),
+        "clean": ("Do {n} clean corners in a row", None), "push": ("Push another car from behind for a long stretch", None),
+        "limit": ("Have a part tuned beyond the maximum level by a Legendary Tuner", None), "pier": ("Have hit a Ginza bridge pier", None),
+        "event": ("Hear the rumor about this opponent at a parking area", None)}
+    if what == "visits":
+        return t("Visit {place} {n} times or more", place=tr(PARKING[v[1]]), n=v[0]), None
+    if what == "segment":
+        return t("Do the {name} segment in {n} s or less", name=v[1], n=v[0]), None
+    if what not in table:
+        return tr("A condition of the story"), None
+    text, value = table[what]
+    n = v[0] if v else 0
+    return t(text, n=big(n)) if "{n}" in text else tr(text), value() >= n if value and save else None
+
+
+def when(rival: str, save=None, wins: dict | None = None) -> list[tuple[str, bool | None]]:
+    """What has to be done for the opponent to show up: (text, done, or None when the save does not tell)."""
+    wins = record(save) if wins is None else wins
+    out, lines = [], get(rival).get("when", [])
+    if get(rival).get("some"):
+        out, lines = [(t("At least {n} of these:", n=lines[0]), None)], lines[1:]
+    for line in lines:
+        items = [_condition(c, save, wins) for c in line]
+        if all(c[0] == "weekday" for c in line):
+            days = [i[0] for i in items]
+            out.append((t("Only on {days}", days=_join(days, tr("or"))), None))
+        else:
+            known = [d for _, d in items]
+            done = True if True in known else None if None in known else False
+            out.append((_join([i[0] for i in items], tr("or")), done))
+    return out
+
+
+def _join(words: list, last: str) -> str:
+    return words[0] if len(words) == 1 else ", ".join(words[:-1]) + f" {last} " + words[-1]

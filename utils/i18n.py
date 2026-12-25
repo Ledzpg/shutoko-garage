@@ -4,10 +4,6 @@ The program's own texts are written in English and used as the lookup key: ``tr(
 the Portuguese text when that language is active and the English text otherwise (also when a
 translation is missing, so nothing ever breaks). Texts with values use ``t("... {x} ...", x=1)``.
 The catalogue of each language lives in ``utils/lang/<code>.py`` (``STRINGS`` and ``HELP``).
-
-``install(ctk)`` makes the labels, buttons, switches and check boxes translate their ``text`` when
-they are created, remember the English source, and ``retranslate(root)`` refreshes them all when
-the language is changed while the program is running.
 """
 
 from __future__ import annotations
@@ -15,8 +11,8 @@ from __future__ import annotations
 import importlib
 import json
 import os
-import sys
-from tkinter import messagebox as _messagebox
+
+from . import paths
 
 LANGUAGES = {"en": "English", "pt_BR": "Português (Brasil)"}
 DEFAULT_LANGUAGE = "en"
@@ -31,35 +27,49 @@ def prefs_path() -> str:
     override = os.environ.get("TXR_USE_PREFS")
     if override:
         return override
-    if getattr(sys, "frozen", False):
-        base = os.path.dirname(sys.executable)
-    else:
-        base = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    return os.path.join(base, "preferencias.json")
+    return paths.user_file("preferencias.json")
 
 
-def load_preference() -> str:
+def _read_prefs() -> dict:
     try:
         with open(prefs_path(), encoding="utf-8") as f:
-            code = json.load(f).get("language", DEFAULT_LANGUAGE)
-    except (OSError, ValueError, AttributeError):
-        return DEFAULT_LANGUAGE
-    return code if code in LANGUAGES else DEFAULT_LANGUAGE
+            data = json.load(f)
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
 
 
-def save_preference(code: str) -> None:
+def get_pref(key: str, default=None):
+    return _read_prefs().get(key, default)
+
+
+def set_pref(key: str, value) -> None:
+    data = _read_prefs()
+    data[key] = value
     try:
-        data = {}
-        try:
-            with open(prefs_path(), encoding="utf-8") as f:
-                data = json.load(f)
-        except (OSError, ValueError):
-            pass
-        data["language"] = code
         with open(prefs_path(), "w", encoding="utf-8") as f:
             json.dump(data, f, indent=2, ensure_ascii=False)
     except OSError:
-        pass  # the language still works for this session
+        pass  # the choice still works for this session
+
+
+def system_language() -> str:
+    """Language of Windows, for the first time the program runs."""
+    try:
+        import ctypes
+        primary = ctypes.windll.kernel32.GetUserDefaultUILanguage() & 0x3FF
+    except (AttributeError, OSError):
+        return DEFAULT_LANGUAGE
+    return "pt_BR" if primary == 0x16 else DEFAULT_LANGUAGE
+
+
+def load_preference() -> str:
+    code = get_pref("language")
+    return code if code in LANGUAGES else system_language()
+
+
+def save_preference(code: str) -> None:
+    set_pref("language", code)
 
 
 # ---------- language state ----------
@@ -125,71 +135,3 @@ class T(str):
         obj = super().__new__(cls, t(template, **kw))
         obj.template, obj.kw = template, kw
         return obj
-
-
-def _render(src) -> str:
-    if isinstance(src, T):
-        return t(src.template, **src.kw)
-    return tr(src)
-
-
-# ---------- widgets ----------
-class _Messagebox:
-    """tkinter.messagebox with translated titles and messages."""
-
-    def __getattr__(self, name):
-        func = getattr(_messagebox, name)
-
-        def call(title=None, message=None, *a, **k):
-            return func(tr(title) if title else title, tr(message) if message else message, *a, **k)
-        return call
-
-
-messagebox = _Messagebox()
-
-
-def _wrap(cls):
-    class Translated(cls):
-        def __init__(self, *args, **kwargs):
-            src = kwargs.get("text")
-            tracked = isinstance(src, str) and src.strip() != ""
-            if tracked:
-                kwargs["text"] = _render(src)
-            super().__init__(*args, **kwargs)
-            self._i18n_src = src if tracked else None
-
-        def configure(self, require_redraw=False, **kwargs):
-            src = kwargs.get("text")
-            if isinstance(src, str):
-                self._i18n_src = src if src.strip() else None
-                kwargs["text"] = _render(src)
-            super().configure(require_redraw=require_redraw, **kwargs)
-
-    Translated.__name__ = cls.__name__
-    Translated.__qualname__ = cls.__qualname__
-    return Translated
-
-
-_installed = False
-
-
-def install(ctk) -> None:
-    """Make the text widgets of customtkinter translatable (call once, before building the UI)."""
-    global _installed
-    if _installed:
-        return
-    for name in ("CTkLabel", "CTkButton", "CTkSwitch", "CTkCheckBox"):
-        setattr(ctk, name, _wrap(getattr(ctk, name)))
-    _installed = True
-
-
-def retranslate(root) -> None:
-    """Refresh every widget under ``root`` that has an English source text."""
-    src = getattr(root, "_i18n_src", None)
-    if src:
-        try:
-            root.configure(text=src)
-        except Exception:
-            pass
-    for child in root.winfo_children():
-        retranslate(child)

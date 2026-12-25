@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" role="img" aria-label="Air drag by speed" font-family="'Segoe UI',system-ui,-apple-system,Helvetica,Arial,sans-serif">
+<rect width="760" height="400" rx="10" fill="#191919"/>
+<text x="20" y="30" fill="#efefef" font-size="17" font-weight="600">Air drag by speed</text>
+<text x="20" y="50" fill="#9c9c9c" font-size="13">BNR34: the best body part takes 25% off the drag</text>
+<line x1="66" x2="732" y1="346.0" y2="346.0" stroke="#4a4a4a"/>
+<text x="57" y="350.0" fill="#9c9c9c" font-size="12" text-anchor="end">0</text>
+<line x1="66" x2="732" y1="286.4" y2="286.4" stroke="#2c2c2c"/>
+<text x="57" y="290.4" fill="#9c9c9c" font-size="12" text-anchor="end">1000</text>
+<line x1="66" x2="732" y1="226.9" y2="226.9" stroke="#2c2c2c"/>
+<text x="57" y="230.9" fill="#9c9c9c" font-size="12" text-anchor="end">2000</text>
+<line x1="66" x2="732" y1="167.3" y2="167.3" stroke="#2c2c2c"/>
+<text x="57" y="171.3" fill="#9c9c9c" font-size="12" text-anchor="end">3000</text>
+<line x1="66" x2="732" y1="107.8" y2="107.8" stroke="#2c2c2c"/>
+<text x="57" y="111.8" fill="#9c9c9c" font-size="12" text-anchor="end">4000</text>
+<text x="66.0" y="365" fill="#9c9c9c" font-size="12" text-anchor="middle">0</text>
+<text x="161.1" y="365" fill="#9c9c9c" font-size="12" text-anchor="middle">50</text>
+<text x="256.3" y="365" fill="#9c9c9c" font-size="12" text-anchor="middle">100</text>
+<text x="351.4" y="365" fill="#9c9c9c" font-size="12" text-anchor="middle">150</text>
+<text x="446.6" y="365" fill="#9c9c9c" font-size="12" text-anchor="middle">200</text>
+<text x="541.7" y="365" fill="#9c9c9c" font-size="12" text-anchor="middle">250</text>
+<text x="636.9" y="365" fill="#9c9c9c" font-size="12" text-anchor="middle">300</text>
+<text x="732.0" y="365" fill="#9c9c9c" font-size="12" text-anchor="middle">350</text>
+<text x="399.0" y="387" fill="#9c9c9c" font-size="12.5" text-anchor="middle">km/h</text>
+<text x="57" y="67" fill="#9c9c9c" font-size="12.5" text-anchor="end">N</text>
+<path d="M66.0 346.0L75.5 346.0L85.0 345.9L94.5 345.7L104.1 345.4L113.6 345.0L123.1 344.5L132.6 343.9L142.1 343.2L151.6 342.3L161.1 341.4L170.7 340.3L180.2 339.2L189.7 337.9L199.2 336.5L208.7 335.1L218.2 333.5L227.7 331.8L237.3 330.0L246.8 328.1L256.3 326.0L265.8 323.9L275.3 321.7L284.8 319.3L294.3 316.9L303.9 314.4L313.4 311.7L322.9 308.9L332.4 306.0L341.9 303.1L351.4 300.0L360.9 296.8L370.5 293.5L380.0 290.1L389.5 286.5L399.0 282.9L408.5 279.2L418.0 275.3L427.5 271.4L437.1 267.3L446.6 263.2L456.1 258.9L465.6 254.5L475.1 250.0L484.6 245.4L494.1 240.7L503.7 235.9L513.2 231.0L522.7 226.0L532.2 220.9L541.7 215.6L551.2 210.3L560.7 204.8L570.3 199.3L579.8 193.6L589.3 187.8L598.8 181.9L608.3 175.9L617.8 169.9L627.3 163.6L636.9 157.3L646.4 150.9L655.9 144.4L665.4 137.8L674.9 131.0L684.4 124.2L693.9 117.2L703.5 110.1L713.0 103.0L722.5 95.7L732.0 88.3" fill="none" stroke="#e76624" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M66.0 346.0L75.5 346.0L85.0 345.9L94.5 345.8L104.1 345.6L113.6 345.3L123.1 344.9L132.6 344.4L142.1 343.9L151.6 343.2L161.1 342.5L170.7 341.7L180.2 340.9L189.7 339.9L199.2 338.9L208.7 337.8L218.2 336.6L227.7 335.3L237.3 334.0L246.8 332.5L256.3 331.0L265.8 329.4L275.3 327.8L284.8 326.0L294.3 324.2L303.9 322.3L313.4 320.3L322.9 318.2L332.4 316.0L341.9 313.8L351.4 311.5L360.9 309.1L370.5 306.6L380.0 304.0L389.5 301.4L399.0 298.7L408.5 295.9L418.0 293.0L427.5 290.0L437.1 287.0L446.6 283.9L456.1 280.7L465.6 277.4L475.1 274.0L484.6 270.6L494.1 267.1L503.7 263.4L513.2 259.8L522.7 256.0L532.2 252.1L541.7 248.2L551.2 244.2L560.7 240.1L570.3 235.9L579.8 231.7L589.3 227.4L598.8 223.0L608.3 218.5L617.8 213.9L627.3 209.2L636.9 204.5L646.4 199.7L655.9 194.8L665.4 189.8L674.9 184.8L684.4 179.6L693.9 174.4L703.5 169.1L713.0 163.7L722.5 158.3L732.0 152.7" fill="none" stroke="#338ced" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="560.5" cy="163.3" r="4" fill="#e76624"/>
+<text x="551.5" y="167.3" fill="#efefef" font-size="13" text-anchor="end" paint-order="stroke" stroke="#191919" stroke-width="5" stroke-linejoin="round">Stock body, Cd 0.33</text>
+<circle cx="724.2" cy="255.6" r="4" fill="#338ced"/>
+<text x="715.2" y="259.6" fill="#efefef" font-size="13" text-anchor="end" paint-order="stroke" stroke="#191919" stroke-width="5" stroke-linejoin="round">Body level 5, Cd 0.25</text>
+</svg>

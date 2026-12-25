@@ -1,0 +1,700 @@
+"""Open, edit and write a Tokyo Xtreme Racer save, without any interface code.
+
+``SaveFile`` keeps two copies of the save in memory: what is on disk (``original``) and what the user
+is editing (``data``). Everything the interface changes goes straight into ``data``; the list of changes
+is the difference between the two, and "discard" is a new copy of the original. The file itself is only
+touched by ``write()``, which:
+
+1. converts the edited data with uesave and stops if uesave reports an error;
+2. converts the result back and compares it with what was meant to be written;
+3. copies the current file to the backup folder, with date and time in the name;
+4. writes to a temporary file next to the save and swaps it in, then reads it back.
+
+Any problem raises ``SaveError`` before the save is replaced.
+"""
+
+from __future__ import annotations
+
+import copy
+import datetime
+import json
+import math
+import os
+import re
+import shutil
+import subprocess
+import tempfile
+import zlib
+
+from . import car_colors, car_setup, car_specs, constants, patch_constants, paths, plates
+from .i18n import t, tr
+
+GAME_PROCESS = "tokyoxtremeracer-win64"
+BACKUPS_KEPT = 50
+_NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+
+
+class SaveError(Exception):
+    """Something the user has to know; the text is already translated."""
+
+
+class SaveChangedError(SaveError):
+    """The file on disk is not the one that was opened (the game saved in the meantime)."""
+
+
+# ---------- finding saves ----------
+def find_saves() -> list[str]:
+    """Saves of the game on this computer, most recent first."""
+    base = os.path.join(paths.game_folder(), "Saved", "SaveGames")
+    found = []
+    try:
+        for folder, dirs, files in os.walk(base):
+            dirs[:] = [d for d in dirs if "backup" not in d.lower()]
+            found += [os.path.join(folder, f) for f in files if re.fullmatch(r"UserData_\d+\.sav", f)]
+    except OSError:
+        pass
+    return sorted(found, key=lambda p: -os.path.getmtime(p))
+
+
+def game_running() -> bool:
+    if os.name != "nt":
+        return False
+    try:
+        out = subprocess.run(["tasklist", "/FO", "CSV", "/NH"], capture_output=True, text=True,
+                             errors="replace", creationflags=_NO_WINDOW, timeout=20).stdout
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return GAME_PROCESS in out.lower()
+
+
+# ---------- conversion ----------
+def _uesave(command: str, source: str, target: str) -> None:
+    exe = paths.uesave()
+    if not os.path.exists(exe):
+        raise SaveError(tr("The save converter (bin/uesave.exe) is missing. See the installation steps."))
+    try:
+        run = subprocess.run([exe, command, "-i", source, "-o", target], capture_output=True, text=True,
+                             errors="replace", creationflags=_NO_WINDOW, timeout=120)
+    except (OSError, subprocess.SubprocessError) as err:
+        raise SaveError(t("The save converter could not run: {error}", error=err)) from err
+    if run.returncode != 0 or not os.path.exists(target):
+        lines = [x for x in (run.stderr or run.stdout or "").strip().splitlines() if x.strip()]
+        raise SaveError(t("The save converter reported an error: {error}", error=lines[0] if lines else run.returncode))
+
+
+def _payload_to_data(payload: bytes) -> dict:
+    with tempfile.TemporaryDirectory(prefix="shutoko") as tmp:
+        src, dst = os.path.join(tmp, "in.sav"), os.path.join(tmp, "out.json")
+        with open(src, "wb") as f:
+            f.write(payload)
+        _uesave("to-json", src, dst)
+        with open(dst, encoding="utf-8") as f:
+            return json.load(f)
+
+
+def _data_to_payload(data: dict) -> bytes:
+    with tempfile.TemporaryDirectory(prefix="shutoko") as tmp:
+        src, dst = os.path.join(tmp, "in.json"), os.path.join(tmp, "out.sav")
+        with open(src, "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False)
+        _uesave("from-json", src, dst)
+        with open(dst, "rb") as f:
+            return f.read()
+
+
+def _unwrap(raw: bytes) -> tuple[bytes, bool]:
+    """Bare GVAS payload and whether the file used the newer 'CMTA' container."""
+    magic = constants.SAVE_MAGIC
+    if raw[:len(magic)] == magic:
+        return raw[len(magic):], True
+    return raw, False
+
+
+def _wrap(payload: bytes, container: bool) -> bytes:
+    if not container:
+        return payload
+    # The last 4 bytes are a CRC32 (little endian) of everything before them
+    crc = zlib.crc32(payload[:-4]) & 0xFFFFFFFF
+    return constants.SAVE_MAGIC + payload[:-4] + crc.to_bytes(4, "little")
+
+
+def _same(a, b) -> bool:
+    """Equal, allowing the rounding of values stored with single precision."""
+    if isinstance(a, dict):
+        return isinstance(b, dict) and a.keys() == b.keys() and all(_same(a[k], b[k]) for k in a)
+    if isinstance(a, list):
+        return isinstance(b, list) and len(a) == len(b) and all(map(_same, a, b))
+    if isinstance(a, bool) or isinstance(b, bool) or isinstance(a, str) or a is None:
+        return a == b
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)):
+        return a == b or math.isclose(a, b, rel_tol=1e-6, abs_tol=1e-9)
+    return a == b
+
+
+# ---------- fields of a car ----------
+# Name of a field -> where it lives in the car. The interface only knows the names.
+TUNE_KINDS = tuple(k.split("::")[-1] for k in constants.UPGRADES_RAW_STRINGS)
+PART_MAX = dict(zip(TUNE_KINDS, (9, 6, 6, 5, 5, 5, 5, 5, 5, 5, 3, 3)))
+_LEVELS = [x.split("::")[-1] for x in constants.LEVEL_RAW_STRINGS]
+_AXLE = {"front": "Front", "rear": "Rear"}
+
+
+def _inner(prop: dict) -> dict:
+    return prop["Struct"]["Struct"]
+
+
+class Car:
+    """One garage car. ``get``/``set`` work with plain Python values, by field name."""
+
+    def __init__(self, entry: dict) -> None:
+        self.entry = entry
+
+    @property
+    def id(self) -> int:
+        return self.entry["key"]["Int"]
+
+    @property
+    def s(self) -> dict:
+        return _inner(self.entry["value"])
+
+    @property
+    def code(self) -> str:
+        return self.s["CarNameId_0"]["Name"]
+
+    @property
+    def engine(self) -> str:
+        return self.s["EngineNameId_0"]["Name"]
+
+    @property
+    def swapped(self) -> bool:
+        return bool(self.s.get("IsReplacedEngine_0", {}).get("Bool", False))
+
+    # -- locating values --
+    def _slot(self, name: str):
+        """(container, key) holding the raw value of a field, or None when this car does not have it."""
+        kind, _, rest = name.partition(":")
+        s = self.s
+        try:
+            if kind == "set":
+                for e in car_setup._settings_map(s):
+                    if e["key"]["Enum"].split("::")[-1] == rest:
+                        return e["value"], "Int"
+                return None
+            if kind == "part":
+                for e in s["TuneInfos_0"]["Map"]:
+                    if e["key"]["Enum"].split("::")[-1] == rest:
+                        return _inner(e["value"])["EquipLevel_0"], "Enum"
+                return None
+            if kind == "gear":
+                values = car_setup._transmission(s)["GearRatios_0"]["Array"]["Base"]["Float"]
+                return (values, int(rest)) if int(rest) < len(values) else None
+            if kind == "final":
+                return car_setup._transmission(s)["FinalGearRatio_0"], "Float"
+            if kind == "reverse":
+                return car_setup._transmission(s)["ReverseGearRatio_0"], "Float"
+            if kind == "compound":
+                return s[f"{_AXLE[rest]}TireType_0"], "Enum"
+            if kind in ("tire", "disc"):
+                side, _, key = rest.partition(":")
+                prop = _inner(s[f"{_AXLE[side]}{'Tire' if kind == 'tire' else 'Brake'}_0"])[key]
+                return prop, "Int"
+            if kind == "plate":
+                prop = _inner(s["LicensePlate_0"])[rest]
+                return prop, "Enum" if rest == "Area_0" else "Int"
+            if kind == "paint":
+                paint = _inner(s["Paint_0"])
+                slot, _, key = rest.partition(":")
+                if not key:
+                    prop = paint[slot]
+                    return prop, "Bool" if "Bool" in prop else "Int"
+                inner = _inner(paint[slot])
+                if key == "Color_0":
+                    return inner["Color_0"]["Struct"], "LinearColor"
+                prop = inner[key]
+                return prop, "Bool" if "Bool" in prop else "Float"
+            if kind == "mileage":
+                return s["Mileages_0"], "Double"
+            if kind == "aura":
+                return _inner(s["Effect_0"])["AuraNameId_0"], "Name"
+            if kind == "code":
+                return s["CarNameId_0"], "Name"
+            if kind == "engine":
+                return s["EngineNameId_0"], "Name"
+        except (KeyError, TypeError, ValueError):
+            return None
+        return None
+
+    def has(self, name: str) -> bool:
+        return self._slot(name) is not None
+
+    def get(self, name: str):
+        slot = self._slot(name)
+        if slot is None:
+            return None
+        raw = slot[0][slot[1]]
+        kind = name.partition(":")[0]
+        if kind == "part":
+            return _LEVELS.index(raw.split("::")[-1])
+        if kind in ("compound", "plate") and isinstance(raw, str):
+            return raw.split("::")[-1]
+        if kind == "paint" and slot[1] == "LinearColor":
+            return car_setup.linear_to_hex(raw)
+        return raw
+
+    def set(self, name: str, value) -> None:
+        slot = self._slot(name)
+        if slot is None:
+            raise KeyError(name)
+        box, key = slot
+        kind = name.partition(":")[0]
+        if isinstance(value, float) and not math.isfinite(value):
+            raise ValueError(tr("Type a number."))
+        if kind == "part":
+            value = "EVehicleTuneLevel::" + _LEVELS[value]
+        elif kind == "compound":
+            value = car_setup.TIRE_PREFIX + value
+        elif kind == "plate" and key == "Enum":
+            value = car_setup.PLATE_PREFIX + value
+        elif kind == "paint" and key == "LinearColor":
+            if value.lower() == self.get(name):
+                return
+            value = car_setup.hex_to_linear(value, box[key].get("a", 1.0))
+        elif kind == "engine":
+            # Back to its own engine: the game must not treat the car as swapped any more
+            self.s["IsReplacedEngine_0"]["Bool"] = value != self.code
+        elif kind == "code":
+            if not self.swapped:
+                self.s["EngineNameId_0"]["Name"] = value
+            else:
+                self.s["IsReplacedEngine_0"]["Bool"] = self.engine != value
+        box[key] = value
+
+    # -- convenience for the performance estimate --
+    @property
+    def gear_count(self) -> int:
+        return len(car_setup._transmission(self.s)["GearRatios_0"]["Array"]["Base"]["Float"])
+
+    def gears(self) -> tuple[list[float], float]:
+        return [self.get(f"gear:{i}") for i in range(self.gear_count)], self.get("final")
+
+    def levels(self) -> dict:
+        return {k: _LEVELS[self.get(f"part:{k}")] for k in TUNE_KINDS if self.has(f"part:{k}")}
+
+    def grip_setup(self) -> dict:
+        return {"front_tire_type": self.get("compound:front") or "Medium",
+                "rear_tire_type": self.get("compound:rear") or "Medium",
+                "tcs": self.get("set:TCS") != 0, "torque_balance": self.get("set:TorqueBalane")}
+
+    def field_names(self) -> list[str]:
+        """Every field this car has, in the order they are reported."""
+        names = ["code", "engine", "aura", "mileage"]
+        names += [f"part:{k}" for k in TUNE_KINDS]
+        names += [f"gear:{i}" for i in range(self.gear_count)] + ["final", "reverse"]
+        names += [f"set:{key}" for _, key, _ in car_setup.SETTING_FIELDS]
+        for side in _AXLE:
+            names.append(f"compound:{side}")
+            names += [f"tire:{side}:{k}" for k, _ in car_setup.TIRE_FIELDS]
+            names += [f"disc:{side}:{k}" for k, _ in car_setup.BRAKE_FIELDS]
+        names += ["paint:IsGenuine_0", "paint:MainBodyColor_0", "paint:SubBodyColor_0"]
+        names += [f"paint:{slot}:{k}" for slot in ("MainColor_0", "SubColor_0")
+                  for k in ("IsEnable_0", "Color_0", "Color_Metal_0", "Color_Mat_0")]
+        names += ["plate:Area_0"] + [f"plate:{k}" for k, _ in car_setup.PLATE_NUMBERS]
+        return [n for n in names if self.has(n)]
+
+
+# ---------- the player ----------
+INT32, INT64 = 2 ** 31 - 1, 2 ** 63 - 1
+# key in the save, type, template for saves that do not have it yet, biggest value
+PLAYER_FIELDS = {
+    "Cp_0": ("Int64", constants.PLJ_CP, INT64),
+    "UpperLimitCP_0": ("Int64", None, INT64),
+    "CumulativeAcquisitionCP_0": ("Int64", constants.PLJ_SUM_CP, INT64),
+    "PP_0": ("Int", constants.PLJ_PP, INT32),
+    "MaxGarageMyCarNum_0": ("Int", None, INT32),
+    "TotalMileages_0": ("Double", constants.PLJ_SUM_MILE, 1e12),
+    "Day_0": ("Int", constants.PLJ_DAY, INT32),
+    "WinNum_0": ("Int", constants.PLJ_WIN, INT32),
+    "LoseNum_0": ("Int", constants.PLJ_LOSS, INT32),
+    "DrawNum_0": ("Int", constants.PLJ_DRAW, INT32),
+    "MaxWiningStreak_0": ("Int", constants.PLJ_WIN_STRK, INT32),
+}
+
+UNLOCKS = ("dealer", "livery", "engine", "rivals")
+_NAME_ARRAY = {"tag": {"data": {"Array": {"Other": "NameProperty"}}}, "Array": {"Base": {"Name": []}}}
+# rival -> wins that let the story go on when a rematch is stuck
+_STUCK_RIVALS = {"Rival_0027": 5, "Boss_0012_2": 2, "Boss_0013_2": 2, "Boss_0014_2": 2}
+# parts of a car that a preset carries
+_LOOKS = ("Paint_0", "BodyStickers_0", "RearWingStickers_0", "WindowStickers_0")
+_PRESET = _LOOKS + ("FrontBrake_0", "RearBrake_0", "FrontTire_0", "RearTire_0", "FrontWheelInfo_0",
+                    "RearWheelInfo_0", "DressUpInfo_0", "TuneInfos_0", "EngineNameId_0",
+                    "IsReplacedEngine_0", "SettingInfo_0")
+
+
+class SaveFile:
+    def __init__(self, path: str) -> None:
+        """Read a save. Raises SaveError, and nothing else changes, when the file is not a valid one."""
+        try:
+            with open(path, "rb") as f:
+                raw = f.read()
+        except OSError as err:
+            raise SaveError(t("Could not read the file: {error}", error=err.strerror or err)) from err
+        payload, container = _unwrap(raw)
+        if payload[:4] != b"GVAS":
+            raise SaveError(tr("This file is not a Tokyo Xtreme Racer save."))
+        data = _payload_to_data(payload)
+        self._setup(path, raw, container, data)
+
+    def _setup(self, path: str, raw: bytes, container: bool, data: dict) -> None:
+        try:
+            user = data["root"]["properties"]["user_info_0"]["Struct"]["Struct"]
+            user["MyCars_0"]["Map"]
+        except (KeyError, TypeError):
+            raise SaveError(tr("This save has no garage data, so it cannot be edited here.")) from None
+        self.path, self.container, self._raw = path, container, raw
+        self._text = json.dumps(data)          # quick way to get fresh copies
+        self.original, self.data = data, json.loads(self._text)
+
+    # -- reading --
+    @staticmethod
+    def _user(data: dict) -> dict:
+        return data["root"]["properties"]["user_info_0"]["Struct"]["Struct"]
+
+    @property
+    def user(self) -> dict:
+        return self._user(self.data)
+
+    def cars(self) -> list[Car]:
+        return [Car(e) for e in self.user["MyCars_0"]["Map"]]
+
+    def car(self, car_id: int) -> Car | None:
+        return next((c for c in self.cars() if c.id == car_id), None)
+
+    def saved_car(self, car_id: int) -> Car | None:
+        """The same car as it is in the file."""
+        return next((Car(e) for e in self._user(self.original)["MyCars_0"]["Map"] if e["key"]["Int"] == car_id), None)
+
+    @property
+    def slots(self) -> int:
+        return self.player("MaxGarageMyCarNum_0")
+
+    def player(self, key: str, saved: bool = False):
+        kind = PLAYER_FIELDS[key][0]
+        value = self._user(self.original if saved else self.data).get(key, {}).get(kind, 0)
+        return round(value / 1000, 1) if key == "TotalMileages_0" else value
+
+    def set_player(self, key: str, value) -> None:
+        kind, template, top = PLAYER_FIELDS[key]
+        if not 0 <= value <= top:
+            raise ValueError(t("The biggest value the save can hold is {max}.", max=f"{top:,.0f}"))
+        if value == self.player(key, saved=True):
+            before = self._user(self.original).get(key)
+            if before is None:
+                self.user.pop(key, None)
+            else:
+                self.user[key] = copy.deepcopy(before)
+            return
+        if key not in self.user:
+            if template is None:
+                raise ValueError(tr("This save does not have this value."))
+            self.user.update(copy.deepcopy(template))
+        self.user[key][kind] = float(value) * 1000.0 if key == "TotalMileages_0" else int(value)
+
+    # -- garage --
+    def _home_area(self) -> str:
+        """Region of most cars in the garage, for the plates of new ones."""
+        seen = [a for a in (c.get("plate:Area_0") for c in self.cars()) if a in plates.areas()]
+        return max(seen, key=seen.count) if seen else "Tokyo_Shinagawa"
+
+    def add_cars(self, codes: list[str], paint: dict | None = None) -> list[int]:
+        """New cars, in the given paint (see car_colors) or in the color of their pictures."""
+        free = self.slots - len(self.cars())
+        if len(codes) > free:
+            raise SaveError(t("There is room for {n} more car(s). Increase the garage slots in Player first.", n=max(free, 0)))
+        ids, area = [], self._home_area()
+        counter = self.user["MyCarIdSrc_0"]
+        for code in codes:
+            new_id = max([counter["Int"]] + [c.id for c in self.cars()]) + 1
+            entry = copy.deepcopy(constants.PLC_TEMPLATE)
+            entry["key"]["Int"] = new_id
+            car = entry["value"]["Struct"]["Struct"]
+            car["CarNameId_0"]["Name"] = car["EngineNameId_0"]["Name"] = code
+            new = Car(entry)
+            self._make_stock(new)
+            first = car_colors.first_choice(code)
+            for name, value in (car_colors.fields(paint or first) | plates.fields(plates.draw(plates.kind(code), area))).items():
+                new.set(name, value)
+            # the color the car left the shop with stays on record even under an own color
+            car["OrgGenuineColor_0"]["Int"] = first["factory"] if paint is None or paint["factory"] is None else paint["factory"]
+            self.user["MyCars_0"]["Map"].append(entry)
+            counter["Int"] = new_id
+            ids.append(new_id)
+        return ids
+
+    @staticmethod
+    def _make_stock(car: Car) -> None:
+        """The template is an AE86: give the new car its own gears and tires."""
+        spec = car_specs.get(car.code)
+        if not spec:
+            return
+        car_setup._transmission(car.s)["GearRatios_0"]["Array"]["Base"]["Float"] = [float(g) for g in spec["gears"]]
+        car.set("final", float(spec["final"]))
+        car.set("reverse", float(spec["reverse"]))
+        for side in _AXLE:
+            size = car_specs.tire(car.code, side)
+            for key, value in zip(("Width_0", "AspectRatio_0", "Inchi_0"), size or ()):
+                car.set(f"tire:{side}:{key}", value)
+
+    def remove_car(self, car_id: int) -> None:
+        cars = self.user["MyCars_0"]["Map"]
+        if len(cars) <= 1:
+            raise SaveError(tr("The garage needs at least one car."))
+        cars[:] = [e for e in cars if e["key"]["Int"] != car_id]
+        current = self.user.get("SelectedMyCarId_0")
+        if current and current.get("Int") == car_id:
+            current["Int"] = cars[0]["key"]["Int"]       # the game must not look for a car that is gone
+
+    def reset_car(self, car_id: int) -> None:
+        cars, saved = self.user["MyCars_0"]["Map"], self.saved_car(car_id)
+        for i, e in enumerate(cars):
+            if e["key"]["Int"] == car_id and saved:
+                cars[i] = copy.deepcopy(saved.entry)
+
+    def export_preset(self, car_id: int, path: str) -> None:
+        car = self.car(car_id)
+        preset = {k: car.s[k] for k in _PRESET if k in car.s}
+        preset["CarCode"] = car.code
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(preset, f, separators=(",", ":"), ensure_ascii=False)
+
+    def import_preset(self, car_id: int, path: str) -> bool:
+        """Apply a preset. Returns False when it was made for another car and only the look was used."""
+        try:
+            with open(path, encoding="utf-8") as f:
+                preset = json.load(f)
+            if not isinstance(preset, dict) or not all(isinstance(preset[k], dict) and "tag" in preset[k] for k in _LOOKS):
+                raise ValueError
+        except (OSError, ValueError, KeyError) as err:
+            raise SaveError(tr("This file is not a car preset.")) from err
+        car = self.car(car_id)
+        made_for = preset.get("CarCode")
+        if made_for is None and not preset.get("IsReplacedEngine_0", {}).get("Bool"):
+            made_for = preset.get("EngineNameId_0", {}).get("Name")
+        same = made_for is None or made_for == car.code
+        for key in (_PRESET if same else _LOOKS):
+            if key in preset and key in car.s:
+                car.s[key] = copy.deepcopy(preset[key])
+        return same
+
+    # -- unlocks: they only add, never take anything away --
+    def _names(self, key: str) -> list:
+        prop = self.user.setdefault(key, copy.deepcopy(_NAME_ARRAY))
+        return prop["Array"]["Base"].setdefault("Name", [])
+
+    def _missing(self, key: str, wanted) -> list:
+        have = set(self.user.get(key, {}).get("Array", {}).get("Base", {}).get("Name", []))
+        return [x for x in dict.fromkeys(wanted) if x not in have]
+
+    def _perks(self) -> list:
+        return _inner(self.user["Perk_0"])["AcquiredPerks_0"]["Map"]
+
+    def _missing_perks(self) -> list:
+        try:
+            have = {p["key"]["Enum"] for p in self._perks()}
+        except (KeyError, TypeError):
+            return []
+        return [p for p in (patch_constants.PLPJ_EG_SWAP, patch_constants.PLPJ_AURA) if p["key"]["Enum"] not in have]
+
+    def _stuck(self) -> list:
+        out = []
+        for e in self.user.get("RivalSituations_0", {}).get("Map", []):
+            need = _STUCK_RIVALS.get(e["key"].get("Name"))
+            if need:
+                info = e["value"]["Struct"]["Struct"]
+                if 1 <= info["WinNum_0"]["Int"] < need:
+                    out.append((info, need))
+        return out
+
+    _LIVERY = (("UnlockVinyls_0", "Vinyls"), ("UnlockStickers_0", "Stickers"), ("UnlockAuras_0", "Aura"))
+
+    def pending_unlock(self, which: str) -> list[int]:
+        """How many things an unlock would add: one number, or one per kind for the livery."""
+        if which == "dealer":
+            return [len(self._missing("CanBoughtCarNameIds_0", patch_constants.Cars))]
+        if which == "livery":
+            return [len(self._missing(key, getattr(patch_constants, src))) for key, src in self._LIVERY]
+        if which == "engine":
+            return [len(self._missing_perks())]
+        return [len(self._stuck())]
+
+    def unlock(self, which: str) -> None:
+        if which == "dealer":
+            self.unlock_dealer(patch_constants.Cars)
+        elif which == "livery":
+            for key, src in self._LIVERY:
+                self._names(key).extend(self._missing(key, getattr(patch_constants, src)))
+        elif which == "engine":
+            self._perks().extend(copy.deepcopy(self._missing_perks()))
+        elif which == "rivals":
+            for info, need in self._stuck():
+                info["WinNum_0"]["Int"] = need
+                if "NumOfWinsWithoutNitro_0" in info:
+                    info["NumOfWinsWithoutNitro_0"]["Int"] = need
+
+    _UNLOCK_KEYS = {"dealer": ("CanBoughtCarNameIds_0",), "livery": tuple(k for k, _ in _LIVERY),
+                    "engine": ("Perk_0",), "rivals": ("RivalSituations_0",)}
+
+    def unlock_dealer(self, codes) -> int:
+        new = self._missing("CanBoughtCarNameIds_0", codes)
+        self._names("CanBoughtCarNameIds_0").extend(new)
+        return len(new)
+
+    def undo_unlock(self, which: str) -> None:
+        saved = self._user(self.original)
+        for key in self._UNLOCK_KEYS[which]:
+            if key in saved:
+                self.user[key] = copy.deepcopy(saved[key])
+            else:
+                self.user.pop(key, None)
+
+    def unlock_changed(self, which: str) -> bool:
+        saved = self._user(self.original)
+        return any(self.user.get(k) != saved.get(k) for k in self._UNLOCK_KEYS[which])
+
+    # -- what changed --
+    def car_changed(self, car_id: int) -> bool:
+        car, saved = self.car(car_id), self.saved_car(car_id)
+        return saved is None or (car is not None and car.entry != saved.entry)
+
+    def changes(self) -> list[tuple]:
+        """Differences between the file and the edited data, as tuples for the interface to describe:
+
+        ("added"|"removed", code) · ("field", car, name, old, new) · ("look", car) ·
+        ("player", key, old, new) · ("unlock", which)
+        """
+        out = []
+        now, then = {c.id: c for c in self.cars()}, {Car(e).id: Car(e) for e in self._user(self.original)["MyCars_0"]["Map"]}
+        out += [("removed", then[i].code) for i in then if i not in now]
+        for i, car in now.items():
+            if i not in then:
+                out.append(("added", car.code))
+                continue
+            if car.entry == then[i].entry:
+                continue
+            rest = copy.deepcopy(car)
+            for name in car.field_names():
+                old, new = then[i].get(name), car.get(name)
+                if old != new:
+                    out.append(("field", car, name, old, new))
+                    if old is not None:
+                        a, b = rest._slot(name), then[i]._slot(name)
+                        a[0][a[1]] = b[0][b[1]]
+            rest.s["IsReplacedEngine_0"] = then[i].s["IsReplacedEngine_0"]
+            if rest.entry != then[i].entry:
+                out.append(("look", car))
+        out += [("player", k, self.player(k, saved=True), self.player(k)) for k in PLAYER_FIELDS
+                if self.player(k) != self.player(k, saved=True)]
+        out += [("unlock", w) for w in UNLOCKS if self.unlock_changed(w)]
+        return out
+
+    @property
+    def changed(self) -> bool:
+        return self.data != self.original
+
+    def discard(self) -> None:
+        self.data = json.loads(self._text)
+
+    # -- writing --
+    def backup_folder(self) -> str:
+        # One folder per account, because every account has a file with the same name
+        owner = os.path.basename(os.path.dirname(os.path.abspath(self.path))) or "saves"
+        return os.path.join(paths.game_folder(), "Saved", "SaveGamesBackup", owner)
+
+    def backups(self) -> list[tuple[str, datetime.datetime]]:
+        """Backups of this save made by the program, newest first."""
+        stem = os.path.splitext(os.path.basename(self.path))[0]
+        pattern = re.compile(re.escape(stem) + r" (\d{4}-\d\d-\d\d \d\d-\d\d-\d\d)(?: \d+)?\.sav")
+        out = []
+        try:
+            for name in os.listdir(self.backup_folder()):
+                m = pattern.fullmatch(name)
+                if m:
+                    out.append((os.path.join(self.backup_folder(), name),
+                                datetime.datetime.strptime(m.group(1), "%Y-%m-%d %H-%M-%S")))
+        except OSError:
+            pass
+        return sorted(out, reverse=True, key=lambda x: (x[1], x[0]))
+
+    def _backup(self, path: str) -> str:
+        folder = self.backup_folder()
+        os.makedirs(folder, exist_ok=True)
+        stem = os.path.splitext(os.path.basename(path))[0]
+        stamp = datetime.datetime.now().strftime("%Y-%m-%d %H-%M-%S")
+        target, n = os.path.join(folder, f"{stem} {stamp}.sav"), 2
+        while os.path.exists(target):
+            target, n = os.path.join(folder, f"{stem} {stamp} {n}.sav"), n + 1
+        shutil.copy2(path, target)
+        with open(path, "rb") as a, open(target, "rb") as b:
+            if a.read() != b.read():
+                raise SaveError(tr("The backup copy could not be confirmed, so nothing was written."))
+        for old, _ in self.backups()[BACKUPS_KEPT:]:
+            try:
+                os.remove(old)
+            except OSError:
+                pass
+        return target
+
+    @staticmethod
+    def _replace(path: str, raw: bytes) -> None:
+        folder = os.path.dirname(os.path.abspath(path))
+        fd, tmp = tempfile.mkstemp(prefix=".shutoko", suffix=".tmp", dir=folder)
+        try:
+            with os.fdopen(fd, "wb") as f:
+                f.write(raw)
+                f.flush()
+                os.fsync(f.fileno())
+            os.replace(tmp, path)
+        except BaseException:
+            try:
+                os.remove(tmp)
+            except OSError:
+                pass
+            raise
+        with open(path, "rb") as f:
+            if f.read() != raw:
+                raise SaveError(tr("The file was written, but reading it back gave something else. Restore the backup copy."))
+
+    def write(self, path: str | None = None, overwrite_newer: bool = False) -> str | None:
+        """Write the edited data to the opened file, or to ``path`` ("save a copy as").
+
+        Returns the backup made, if any.
+        """
+        target = path or self.path
+        same_file = os.path.exists(target) and os.path.exists(self.path) and os.path.samefile(target, self.path)
+        if same_file and not overwrite_newer:
+            with open(target, "rb") as f:
+                if f.read() != self._raw:
+                    raise SaveChangedError(tr("The game (or another program) changed this save after you opened it."))
+        payload = _data_to_payload(self.data)
+        check = _payload_to_data(payload)
+        if not _same(self.data, check):
+            raise SaveError(tr("The converted save does not match your changes, so nothing was written."))
+        raw = _wrap(payload, self.container)
+        try:
+            backup = self._backup(target) if os.path.exists(target) else None
+            self._replace(target, raw)
+        except OSError as err:
+            raise SaveError(t("Could not write the file: {error}", error=err.strerror or err)) from err
+        if path is None or same_file:
+            self._setup(self.path, raw, self.container, check)
+        return backup
+
+    def restore(self, backup: str) -> str | None:
+        """Put a backup back in place of the current save (which is backed up first)."""
+        checked = SaveFile(backup)                 # refuses a damaged copy
+        try:
+            made = self._backup(self.path) if os.path.exists(self.path) else None
+            self._replace(self.path, checked._raw)
+        except OSError as err:
+            raise SaveError(t("Could not write the file: {error}", error=err.strerror or err)) from err
+        self._setup(self.path, checked._raw, checked.container, checked.original)
+        return made

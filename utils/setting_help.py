@@ -1,7 +1,6 @@
 """Short explanations of the Vehicle Setup fields, shown as tooltips.
 
-Each text says what the game does with the value. Facts come from the decoded game code (see
-docs/ANALISE-*.md); statements that are only common tuning advice are marked "(common advice)".
+Each text says what the game does with the value. Facts come from the decoded game code; statements that are only common tuning advice are marked "(common advice)".
 Status: None = active, "visual" = only changes the look as far as the code shows,
 "dead" = the game ignores the value.
 """

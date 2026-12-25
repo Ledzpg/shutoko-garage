@@ -1,0 +1,442 @@
+"""Main window: top bar, screens, the bar with the pending changes, opening and saving."""
+
+from __future__ import annotations
+
+import copy
+import os
+import threading
+import time
+from tkinter import filedialog
+
+import customtkinter as ctk
+
+from utils import i18n, paths
+from utils.i18n import t, tr
+from utils.save_file import SaveChangedError, SaveError, SaveFile, find_saves, game_running
+
+from . import kit
+from .catalog import Catalog
+from .dialogs import Busy, Credits, Message, Pick, Restore, Review, describe
+from .garage import Garage, Perf
+from .kit import BODY, BOLD, C, TITLE, Btn, Paint, Text, frame, line, popup
+from .opponents import Opponents
+from .player import Player, Unlocks
+
+NAME, VERSION = "Shutoko Garage", "1.0.0"
+AREAS = (("garage", "Garage", Garage), ("catalog", "Cars of the game", Catalog), ("opponents", "Opponents", Opponents),
+         ("player", "Player", Player), ("unlocks", "Unlocks", Unlocks))
+
+
+class Status(Paint):
+    """Bold text followed by a softer one, cut to the available width."""
+
+    def __init__(self, master) -> None:
+        super().__init__(master, 200, 24, "pn")
+        self.strong, self.soft = "", ""
+
+    def set(self, strong, soft="") -> None:
+        if (strong, soft) != (self.strong, self.soft):
+            self.strong, self.soft = strong, soft
+            self.redraw()
+
+    def draw(self) -> None:
+        a = self.text(0, 12, self.strong, 16, "ink", BOLD)
+        x = self.bbox(a)[2] / self.k + 7 if self.strong else 0
+        soft = self.soft
+        while soft and self.measure(soft, 16) > self.w - x:
+            soft = soft[:-6].rstrip(" ,") + "…" if len(soft) > 8 else ""
+        self.text(x, 12, soft, 16, "mu", BODY)
+
+
+class Welcome:
+    """Shown while no save is open."""
+
+    def __init__(self, app, master) -> None:
+        self.frame = frame(master)
+        box = frame(self.frame)
+        box.place(relx=.5, rely=.44, anchor="center")
+        Text(box, NAME, 52, family=TITLE, width=620).pack(fill="x")
+        saves = app.saves
+        about = (tr("Choose the save you want to open. They are in order, the last one played first.") if saves else
+                 tr("No Tokyo Xtreme Racer save was found on this computer. If yours is somewhere else, open it by hand."))
+        Text(box, about, 17, "mu", width=620).pack(fill="x", pady=(8, 20))
+        for i, path in enumerate(saves[:6]):
+            Btn(box, t("{file}, played on {when}", file=os.path.basename(path), when=when(os.path.getmtime(path))),
+                lambda p=path: app.open(p), "primary" if i == 0 else "quiet", 48, 620, align="left").pack(pady=(0, 8))
+        Btn(box, tr("Open another file"), app.ask_open, "quiet" if saves else "primary", 48, 620, align="left").pack(pady=(0, 8))
+        Btn(box, tr("See the cars of the game"), lambda: app.go("catalog"), "quiet", 48, 620, align="left").pack()
+
+    def refresh(self) -> None:
+        pass
+
+
+def when(stamp) -> str:
+    return time.strftime("%d/%m/%Y, %H:%M" if i18n.language() == "pt_BR" else "%Y-%m-%d, %H:%M", time.localtime(stamp))
+
+
+class App(ctk.CTk):
+    def __init__(self, path: str | None = None, auto: bool = True) -> None:
+        i18n.set_language(i18n.load_preference())
+        ctk.set_appearance_mode(i18n.get_pref("theme", "dark"))
+        super().__init__(fg_color=C["bg"])
+        self.save: SaveFile | None = None
+        self.perf, self.overlays, self.history = Perf(), [], []
+        self.saves = find_saves() if auto else []
+        self.area, self.areas, self._count, self._note, self._closing = "garage", {}, None, None, False
+        self.title(NAME)
+        try:
+            self.iconbitmap(paths.resource("app.ico"))
+        except Exception:                      # only Windows takes .ico files
+            pass
+        k = kit.ScalingTracker.get_window_scaling(self)
+        w = min(1400, int(self.winfo_screenwidth() / k) - 40)
+        h = min(940, int(self.winfo_screenheight() / k) - 100)
+        self.minsize(min(1120, w), min(640, h))
+        self.geometry(f"{w}x{h}+{max(0, int((self.winfo_screenwidth() - w * k) / 2))}+{max(0, int((self.winfo_screenheight() - h * k) / 2) - 30)}")
+        self.grid_columnconfigure(0, weight=1)
+        self.grid_rowconfigure(2, weight=1)
+        self.build()
+        self.protocol("WM_DELETE_WINDOW", self.leave)
+        self.bind("<Escape>", lambda e: self.overlays[-1].close() if self.overlays else None)
+        for keys, action in (("<Control-o>", self.ask_open), ("<Control-s>", self.review), ("<Control-Shift-S>", self.save_as), ("<Control-z>", self.undo)):
+            self.bind(keys, lambda e, a=action: self._shortcut(a))
+        accounts = {os.path.dirname(p) for p in self.saves}
+        first = path or (self.saves[0] if len(accounts) == 1 else None)
+        if first:
+            self.after(30, lambda: self.open(first))
+
+    def _shortcut(self, action) -> str:
+        if not self.overlays:
+            action()
+        return "break"
+
+    # ---------- layout ----------
+    def build(self) -> None:
+        """Everything on screen. Called again when the language changes."""
+        for w in self.winfo_children():
+            w.destroy()
+        self.overlays, self.areas = [], {}
+        top = frame(self)
+        top.grid(row=0, column=0, sticky="ew", padx=(20, 20), pady=10)
+        top.grid_columnconfigure(6, weight=1)
+        name = Text(top, NAME, 21, family=TITLE, width=138)
+        name.grid(row=0, column=0, padx=(0, 16))
+        self.nav = {}
+        for i, (key, title, _) in enumerate(AREAS):
+            b = self.nav[key] = Btn(top, tr(title), lambda k=key: self.go(k), "ghost", 44)
+            b.grid(row=0, column=1 + i, padx=(0, 4))
+        self.file = Text(top, "", 15, "mu", width=10)
+        self.file.grid(row=0, column=7, padx=(8, 10))
+        Btn(top, tr("Open another save"), self.ask_open, "quiet", 44, size=15).grid(row=0, column=8, padx=(0, 8))
+        self.theme = Btn(top, "", self.switch_theme, "quiet", 44, size=15)
+        self.theme.grid(row=0, column=9, padx=(0, 8))
+        self.more = Btn(top, tr("More"), self.menu, "quiet", 44, size=15)
+        self.more.grid(row=0, column=10)
+        line(self).grid(row=1, column=0, sticky="ew")
+        self.holder = frame(self)
+        self.holder.grid(row=2, column=0, sticky="nsew")
+        self.holder.grid_columnconfigure(0, weight=1)
+        self.holder.grid_rowconfigure(0, weight=1)
+        line(self).grid(row=3, column=0, sticky="ew")
+        bar = frame(self, "pn")
+        bar.grid(row=4, column=0, sticky="ew")
+        bar.grid_columnconfigure(0, weight=1)
+        self.status = Status(bar)
+        self.status.grid(row=0, column=0, sticky="ew", padx=20, pady=12)
+        self.drop = Btn(bar, tr("Discard"), self.discard, "quiet", 46, pad=18, bg="pn", radius=10)
+        self.write = Btn(bar, tr("Review and save"), self.review, "accent", 46, size=17, pad=22, bg="pn", radius=10)
+        self._theme_text()
+        self.go(self.area)
+        self.count()
+
+    def _theme_text(self) -> None:
+        self.theme.set(tr("Light theme") if kit.dark() else tr("Dark theme"))
+
+    def switch_theme(self) -> None:
+        mode = "light" if kit.dark() else "dark"
+        ctk.set_appearance_mode(mode)
+        i18n.set_pref("theme", mode)
+        self._theme_text()
+
+    def switch_language(self) -> None:
+        car = self.areas["garage"].car if "garage" in self.areas else None
+        i18n.set_language(i18n.next_language(), remember=True)
+        self.build()
+        if self.save and car is not None and self.save.car(car.id):
+            self.areas["garage"].load(car.id) if "garage" in self.areas else None
+
+    def go(self, key, code=None) -> None:
+        """Show a screen; ``code`` opens the spec sheet of a car."""
+        if "garage" in self.areas and self.area == "garage":
+            self.areas["garage"].commit()
+        shown = key if self.save or key == "catalog" else "welcome"
+        self.area = key
+        if shown not in self.areas:
+            made = Welcome if shown == "welcome" else next(c for k, _, c in AREAS if k == shown)
+            self.areas[shown] = made(self, self.holder)
+            if shown == "garage":
+                self.areas[shown].load()
+        for k, a in self.areas.items():
+            if k != shown:
+                a.frame.grid_remove()
+        area = self.areas[shown]
+        area.frame.grid(row=0, column=0, sticky="nsew")
+        if shown == "catalog":
+            area.show(code)
+        elif shown != "garage":
+            area.refresh()
+        for k, b in self.nav.items():
+            b.set(kind="raised" if k == shown else "ghost", enabled=bool(self.save) or k == "catalog")
+
+    def menu(self) -> None:
+        items = []
+        if self.save:
+            items += [(tr("Save a copy as…"), self.save_as), (tr("Restore a copy"), self.restore)]
+            if self.history:
+                items.append((tr("Undo (Ctrl+Z)"), self.undo))
+            items.append(None)
+        other = i18n.LANGUAGES[i18n.next_language()]
+        items += [(t("Language: {name}", name=other), self.switch_language), (tr("Credits"), lambda: Credits(self, VERSION))]
+        popup(self.more, items, 280)
+
+    # ---------- small dialogs ----------
+    def error(self, title, text) -> None:
+        Message(self, title, text, [(tr("OK"), None, "primary")])
+
+    def ask(self, title, text, button, action) -> None:
+        Message(self, title, text, [(button, action, "primary"), (tr("Cancel"), None, "quiet")])
+
+    def pick(self, title, options, current, done) -> None:
+        Pick(self, title, options, current, done)
+
+    def say(self, text) -> None:
+        """Short note in the bottom bar."""
+        if self._note is not None:
+            self.after_cancel(self._note)
+        self.status.set(text)
+        self._note = self.after(6000, self._forget)
+
+    def _forget(self) -> None:
+        self._note = None
+        self.count()
+
+    # ---------- pending changes ----------
+    def pending(self) -> None:
+        """Something changed: update the bottom bar shortly (a held button changes many times)."""
+        if self._note is not None:
+            self.after_cancel(self._note)
+            self._note = None
+        if self._count is None:
+            self._count = self.after(120, self.count)
+
+    def count(self) -> None:
+        self._count = None
+        items = describe(self.save) if self.save else []
+        if items:
+            names = ", ".join(dict.fromkeys(i[0] for i in items))
+            self.status.set(tr("1 unsaved change") if len(items) == 1 else t("{n} unsaved changes", n=len(items)), names)
+            self.drop.grid(row=0, column=1, padx=(0, 16), pady=12)
+            self.write.grid(row=0, column=2, padx=(0, 20), pady=12)
+        else:
+            self.drop.grid_remove()
+            self.write.grid_remove()
+            if self._note is None:
+                self.status.set(tr("Everything saved.") if self.save else tr("No save open."),
+                                tr("What you change shows up here before it goes to the game.") if self.save else "")
+        self.title(("• " if items else "") + NAME)
+
+    def remember(self, car_id, what, others=()) -> None:
+        """Keep a car (and others changed with it) as it was before an edit, for Ctrl+Z. Holding a button makes a single step."""
+        now, last = time.monotonic(), self.history[-1] if self.history else None
+        if not others and last and last["car"] == car_id and last["what"] == what and now - last["time"] < .9:
+            last["time"] = now
+            return
+        self.history.append({"car": car_id, "what": what, "time": now, "entries": {i: copy.deepcopy(self.save.car(i).entry) for i in (car_id, *others)}})
+        del self.history[:-60]
+
+    def undo(self) -> None:
+        while self.history and self.save:
+            step = self.history.pop()
+            cars = self.save.user["MyCars_0"]["Map"]
+            found = [i for i, e in enumerate(cars) if e["key"]["Int"] in step["entries"]]
+            for i in found:
+                cars[i] = step["entries"][cars[i]["key"]["Int"]]
+            if found:
+                back = step["car"] if self.save.car(step["car"]) else cars[found[0]]["key"]["Int"]
+                if self.area not in ("garage", "opponents"):
+                    self.go("garage")
+                if "garage" in self.areas:
+                    self.areas["garage"].load(back)
+                    self.areas["garage"].list.select(back)
+                if self.area == "opponents":
+                    self.areas["opponents"].refresh()
+                self.pending()
+                return
+        self.bell()
+
+    def added(self, car_id) -> None:
+        """A car came in from the spec sheets."""
+        if "garage" in self.areas:
+            self.areas["garage"].load(car_id)
+        self.count()
+        self.say(tr("The car is in the garage. It goes to the game when you save."))
+
+    def discard(self) -> None:
+        def do():
+            self.save.discard()
+            self.history.clear()
+            self.reload()
+            self.count()
+        self.ask(tr("Discard the changes?"), tr("Everything goes back to the way it is in the save."), tr("Discard"), do)
+
+    def reload(self) -> None:
+        """Show the data again after it was replaced as a whole."""
+        if "garage" in self.areas:
+            car = self.areas["garage"].car
+            self.areas["garage"].load(car.id if car else None)
+        if self.area in self.areas and self.area != "garage":
+            self.areas[self.area].refresh()
+
+    # ---------- files ----------
+    def _work(self, text, job, done) -> None:
+        """Run a slow step in a thread; ``done(result or exception)`` runs in the window."""
+        busy, out = Busy(self, text), []
+
+        def run():
+            try:
+                out.append(job())
+            except Exception as err:            # handed to the window, which explains it
+                out.append(err)
+
+        def wait():
+            if not out:
+                self.after(40, wait)
+                return
+            busy.finish()
+            done(out[0])
+
+        threading.Thread(target=run, daemon=True).start()
+        self.after(40, wait)
+
+    def _then(self, action) -> None:
+        """Do something that replaces the open save, asking first when there are unsaved changes."""
+        if self.save and self.save.changed:
+            self.ask(tr("Leave the changes behind?"), tr("What you changed in this save was not saved yet and will be lost."), tr("Continue without saving"), action)
+        else:
+            action()
+
+    def ask_open(self) -> None:
+        def go():
+            start = os.path.dirname(self.save.path) if self.save else os.path.join(paths.game_folder(), "Saved", "SaveGames")
+            path = filedialog.askopenfilename(parent=self, title=tr("Open save"), initialdir=start if os.path.isdir(start) else None,
+                                              filetypes=[(tr("Save of the game"), "*.sav"), (tr("All files"), "*.*")])
+            if path:
+                self.open(path)
+        self._then(go)
+
+    def open(self, path) -> None:
+        def done(result):
+            if isinstance(result, Exception):
+                self.error(tr("The save was not opened"), str(result))
+                return
+            self.save = result
+            self.history.clear()
+            for key in ("welcome", "garage", "opponents", "player", "unlocks"):
+                if key in self.areas:
+                    self.areas.pop(key).frame.destroy()
+            self.file.set(os.path.basename(path))
+            self.file.size(width=self.file.measure(os.path.basename(path), 15) + 6)
+            self.go(self.area)
+            self.count()
+        self._work(tr("Opening the save…"), lambda: SaveFile(path), done)
+
+    def review(self) -> None:
+        self.focus_set()                       # takes the text still being typed
+        self.update_idletasks()
+        items = describe(self.save) if self.save else []
+        if items:
+            Review(self, items, self.save_now)
+
+    @staticmethod
+    def _closed_game() -> None:
+        if game_running():
+            raise SaveError(tr("The game is open. Close it first: it writes the save again when it closes and your changes would be lost."))
+
+    def save_now(self, overwrite=False, then=None) -> None:
+        def job():
+            self._closed_game()
+            return self.save.write(overwrite_newer=overwrite)
+
+        def done(result):
+            if isinstance(result, SaveChangedError):
+                Message(self, tr("The save changed outside the program"),
+                        str(result) + " " + tr("If you save now, what the game wrote is replaced (a copy is kept). If you open it again, your changes here are lost."),
+                        [(tr("Open it again"), lambda: self.open(self.save.path), "primary"), (tr("Save anyway"), lambda: self.save_now(True, then), "quiet"),
+                         (tr("Cancel"), None, "quiet")])
+            elif isinstance(result, Exception):
+                self.error(tr("The save was not written"), str(result))
+            else:
+                self.history.clear()
+                self.reload()
+                self.count()
+                self.say(tr("Saved to the game. A backup was made and the file was checked."))
+                if then:
+                    then()
+        self._work(tr("Saving…"), job, done)
+
+    def save_as(self) -> None:
+        if not self.save:
+            return
+        path = filedialog.asksaveasfilename(parent=self, title=tr("Save a copy as…"), defaultextension=".sav", initialfile=os.path.basename(self.save.path),
+                                            filetypes=[(tr("Save of the game"), "*.sav")])
+        if not path:
+            return
+        if os.path.exists(path) and os.path.samefile(path, self.save.path):
+            self.review()
+            return
+
+        def done(result):
+            if isinstance(result, Exception):
+                self.error(tr("The copy was not written"), str(result))
+            else:
+                self.say(tr("Copy written. The game's own save was not touched."))
+        self._work(tr("Saving…"), lambda: self.save.write(path), done)
+
+    def restore(self) -> None:
+        def go(path):
+            def job():
+                self._closed_game()
+                return self.save.restore(path)
+
+            def done(result):
+                if isinstance(result, Exception):
+                    self.error(tr("The copy was not restored"), str(result))
+                    return
+                self.history.clear()
+                self.reload()
+                self.count()
+                self.say(tr("Copy restored."))
+            self._then(lambda: self._work(tr("Restoring…"), job, done))
+        Restore(self, [(path, when(stamp.timestamp())) for path, stamp in self.save.backups()], go)
+
+    def leave(self) -> None:
+        if self._closing or any(isinstance(o, Busy) for o in self.overlays):
+            return                             # never close in the middle of writing
+        self.focus_set()
+        self.update_idletasks()
+        if not (self.save and self.save.changed):
+            self.quit_now()
+            return
+        Message(self, tr("Save before leaving?"), tr("There are changes that did not go to the game yet."),
+                [(tr("Save and leave"), lambda: self.save_now(then=self.quit_now), "accent"), (tr("Leave without saving"), self.quit_now, "quiet"),
+                 (tr("Cancel"), None, "quiet")])
+
+    def quit_now(self) -> None:
+        self._closing = True
+        self.destroy()
+
+
+def main() -> None:
+    import sys
+    path = next((a for a in sys.argv[1:] if a.lower().endswith(".sav") and os.path.exists(a)), None)
+    App(path).mainloop()

@@ -1,6 +1,6 @@
 """Valid wheel and tire sizes of each car, as the game's wheel screen allows them.
 
-The numbers come from the game's car table (CDT_CarParameter, see ferramentas/extrair_limites_pneus.py)
+The numbers come from the game's car table (CDT_CarParameter)
 and the rules from the game's own blueprints:
 
 * rim (inch): from the car's stock rim + ``inch_minus`` to stock rim + ``inch_plus``, in steps of 1;

@@ -582,6 +582,7 @@ def _parameters(code: str, levels: dict, setup: dict | None = None) -> dict | No
         "max_rpm": level["Maxrpm"],
         "redline": level["RedZoon"],
         "torque_kgm": torque_kgm,
+        "engine_kgm": torque_nm / 9.8,          # at the engine, before gearbox and body
         "tmap": _torque_map(level),
         "radius": (car["RTireWidth"] * car["RTireOblateness"] * 0.001 + car["RTireInch"] * 2.54 * 0.5) * 0.01,
         "cd": car["Cd"] * body[3],
@@ -976,7 +977,7 @@ def optimize(code: str, levels: dict, gears: list[float], final: float,
             return out
         return None
     ranked = sorted({tuple(x) for x in starts}, key=lambda x: -score(list(x)))[:3]
-    best_x, best_v = None, -1.0
+    best_x, best_v = None, float("-inf")
     for k, start in enumerate(ranked):
         x, v = descend(list(start), (0.2, 0.05, 0.01, 0.002, 0.001), evaluations[0] + 900)
         if v > best_v:

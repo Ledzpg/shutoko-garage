@@ -5,16 +5,16 @@ balance; optionally the gear ratios). It is stored by car code (for example ``BN
 follows the model, not one garage slot. Nothing here touches the save file: the editor fills the
 form from a profile and the usual Apply / Save writes it.
 
-``suggested()`` returns starting values generated from the car's physics (see
-``ferramentas/gerar_presets_suspensao.py``); they are not tested in the game.
+``suggested()`` returns starting values generated from the car's physics; they are not tested in the game.
 """
 
 from __future__ import annotations
 
 import json
 import os
-import sys
 import tempfile
+
+from . import paths
 
 PROFILE_NAMES = ("C1", "Wangan")
 # Wheel offset only changes the look of the car, so it is not part of a tune profile.
@@ -28,11 +28,7 @@ def store_path() -> str:
     override = os.environ.get("TXR_USE_PROFILES")
     if override:
         return override
-    if getattr(sys, "frozen", False):
-        base = os.path.dirname(sys.executable)
-    else:
-        base = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    return os.path.join(base, FILE_NAME)
+    return paths.user_file(FILE_NAME)
 
 
 def _number(value):

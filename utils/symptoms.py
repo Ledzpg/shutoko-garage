@@ -1,8 +1,7 @@
 """Setup suggestions from a driving symptom ("understeer on corner entry", "rear locks when braking"...).
 
 Each symptom is a short list of small changes to the car's setting values. The directions come from
-what the game's physics does with each value (see docs/ANALISE-SUSPENSAO-ALINHAMENTO-DIRECAO.md,
-docs/ANALISE-FREIOS-DIFERENCIAIS-AERO-TERMICA.md and utils/setting_help.py); the step sizes are
+what the game's physics does with each value (see utils/setting_help.py); the step sizes are
 conservative rules of thumb and are NOT tested in the game. Nothing here touches the save: the editor
 shows the proposal and, if asked, fills the form (the usual Save writes it).
 
@@ -11,7 +10,7 @@ Texts are English and are translated with utils.i18n (the catalogue is utils/lan
 
 from __future__ import annotations
 
-# Value range of each setting as stored in the save (docs/AJUSTES-SUSPENSAO-DIFERENCIAL.md)
+# Value range of each setting as stored in the save
 RANGES = {
     "RideHeight": (-50, 50), "Spring": (-5, 5), "Dumper": (-15, 15), "DumperBalance": (0, 100),
     "Stabilizer": (-5, 5), "Camber": (-100, 0), "Toe": (-5, 5), "BrakeBalane": (-10, 0),
