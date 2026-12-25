@@ -452,7 +452,8 @@ class GearHead(Paint):
         w = self.w - GearRow.EXTRA
         self.box(w + 18, 0, GearRow.EXTRA - 18, 64, 12, "pn")
         for right, title, color in ((w, tr("Current"), "ink"), (self.w - 12, tr("Suggested"), "up")):
-            self.text(right, 16, title, 17, color, TITLE, "e")
+            left = right - 82 - max(self.measure(tr("Ratio"), 14), self.measure("0.000", 18, TITLE))
+            self.text((left + right) / 2, 16, title, 17, color, TITLE, "center")
             self.text(right - 82, 40, tr("Ratio"), 14, "mu", BODY, "e")
             self.text(right, 40, tr("Speed"), 14, "mu", BODY, "e")
         self.rule(0, 55, self.w)
