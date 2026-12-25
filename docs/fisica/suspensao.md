@@ -58,11 +58,11 @@ As molas e os amortecedores de cada carro são calculados em `BPFL_SelectedCar::
 ### Mola
 
 ```math
-c = 3{,}0 + c_{peca} + \frac{menu}{5}
+c = \text{3,0} + c_{peca} + \frac{menu}{5}
 ```
 
 ```math
-k = \frac{0{,}5 \cdot 9{,}8 \cdot c \cdot m_{roda}}{0{,}10}
+k = \frac{\text{0,5} \cdot \text{9,8} \cdot c \cdot m_{roda}}{\text{0,10}}
 ```
 
 `m_roda` é a massa que a roda carrega, e 0,10 m é o curso de compressão, igual em todos os carros. O valor `c_peca` vem da peça:
@@ -77,7 +77,7 @@ Com o carro parado, a mola afunda `20 ÷ c` centímetros: 6,7 cm na original e 4
 O batente entra a 7 cm de curso:
 
 ```math
-k_{bat} = \frac{4{,}5 \cdot 9{,}8 \cdot m_{roda}}{L_{bat}}
+k_{bat} = \frac{\text{4,5} \cdot \text{9,8} \cdot m_{roda}}{L_{bat}}
 ```
 
 ### Amortecedor
@@ -101,13 +101,13 @@ C_{ext} = 2 \cdot C \cdot b \qquad C_{comp} = 2 \cdot C \cdot (1 - b)
 A força, com a velocidade `v` da haste em m/s, limitada a 0,6:
 
 ```math
-F = 1{,}5 \cdot C \cdot v \quad (v \leq 0{,}1) \qquad F = 0{,}15 \cdot C + 0{,}75 \cdot C \cdot (v - 0{,}1) \quad (v > 0{,}1)
+F = \text{1,5} \cdot C \cdot v \quad (v \leq \text{0,1}) \qquad F = \text{0,15} \cdot C + \text{0,75} \cdot C \cdot (v - \text{0,1}) \quad (v > \text{0,1})
 ```
 
 ### Barra estabilizadora
 
 ```math
-F_{barra} = 0{,}5 \cdot k_{barra} \cdot (s_{esq} - s_{dir}) \qquad k_{barra} = 0{,}25 \cdot k_{0} \cdot j
+F_{barra} = \text{0,5} \cdot k_{barra} \cdot (s_{esq} - s_{dir}) \qquad k_{barra} = \text{0,25} \cdot k_{0} \cdot j
 ```
 
 `k₀` é a mola daquele eixo com o menu em 0, `s` é o curso de cada lado, e `j` vai de 1 (menu −5) a 3 (menu +5). `Apply Anti Roll Bar` aplica essa força só na carroceria.
@@ -125,7 +125,7 @@ A força da cambagem entra antes do limite lateral do pneu: ela pode tirar forç
 Em alguns tipos de suspensão, o curso `s` também inclina a roda, conforme o comprimento do braço:
 
 ```math
-\gamma_{din} = 0{,}5 \cdot 57{,}3 \cdot \frac{s}{L_{braco}}
+\gamma_{din} = \text{0,5} \cdot \text{57,3} \cdot \frac{s}{L_{braco}}
 ```
 
 A convergência não tem fórmula própria. Ela gira a roda, e a força aparece no [ângulo de deriva](aderencia.md#ângulo-de-deriva).

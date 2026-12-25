@@ -38,13 +38,13 @@ A conta usa pneus novos e não tem trânsito. As curvas usam uma regra simples, 
 O equilibrado procura o menor tempo de uma batalha de 5 km, com `p` os segundos por quilômetro em cada pista:
 
 ```math
-t_{batalha} = t_{59 \rightarrow 150} + 2{,}5 \cdot (p_{C1} + p_{Wangan})
+t_{batalha} = t_{59 \rightarrow 150} + \text{2,5} \cdot (p_{C1} + p_{Wangan})
 ```
 
 As pistas estão guardadas em trechos de 25 m, com a subida e a velocidade em que um carro de referência faz cada curva. O programa a ajusta ao seu carro:
 
 ```math
-v_{curva} = v_{ref} \cdot \left(\frac{g}{1{,}5}\right)^{0{,}53} \cdot \left(\frac{m}{m_{melhor}}\right)^{-0{,}28}
+v_{curva} = v_{ref} \cdot \left(\frac{g}{\text{1,5}}\right)^{\text{0,53}} \cdot \left(\frac{m}{m_{melhor}}\right)^{-\text{0,28}}
 ```
 
 `g` é a aderência lateral dos pneus da frente (1,5 no melhor nível), `m` o peso com as suas peças e `m_melhor` o peso com as melhores. Antes de cada curva ele freia a tempo:

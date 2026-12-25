@@ -68,7 +68,7 @@ T = T_{cheia} \cdot \left[\,e + (1 - e) \cdot (1 + p) \cdot e\,\right] \qquad e 
 ### A turbina
 
 ```math
-\frac{d\omega}{dt} = \frac{D - k_d \cdot \omega}{0{,}02}
+\frac{d\omega}{dt} = \frac{D - k_d \cdot \omega}{\text{0,02}}
 ```
 
 ```math
@@ -76,7 +76,7 @@ D = \frac{n_s \cdot a \cdot (4 - w) \cdot s}{8} \qquad n_s = \max\left(7000 \cdo
 ```
 
 ```math
-p = \min\left(1{,}5 \cdot 10^{-10} \cdot \omega^2 \cdot a - 0{,}8 \cdot (1 - a),\ B\right)
+p = \min\left(\text{1,5} \cdot 10^{-10} \cdot \omega^2 \cdot a - \text{0,8} \cdot (1 - a),\ B\right)
 ```
 
 - **ω** é a velocidade da turbina, **a** o acelerador (0 a 1), **n** a rotação do motor.
@@ -91,7 +91,7 @@ p = \min\left(1{,}5 \cdot 10^{-10} \cdot \omega^2 \cdot a - 0{,}8 \cdot (1 - a),
 O anti-lag do motor 9 troca o empurrão por este, com o acelerador abaixo de 10%:
 
 ```math
-D = 0{,}2 \cdot n_s \qquad (a < 0{,}1,\ \ n_s > 1500)
+D = \text{0,2} \cdot n_s \qquad (a < \text{0,1},\ \ n_s > 1500)
 ```
 
 ### Admissão e escape
@@ -117,7 +117,7 @@ Fora da faixa, o enchimento cai na mesma proporção do torque.
 ### Potência
 
 ```math
-P = \frac{T \cdot n}{716{,}2}
+P = \frac{T \cdot n}{\text{716,2}}
 ```
 
 Com T em kgf·m e n em rpm, o resultado sai em cv.

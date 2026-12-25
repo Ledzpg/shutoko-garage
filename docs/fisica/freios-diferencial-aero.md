@@ -52,7 +52,7 @@ F_{parar} = m \cdot \frac{v^2}{2 \cdot \max(d,\ 1)}
 `v` é 27,78 m/s (100 km/h) e `d` a distância da tabela lá em cima. As massas de cada roda, com `m_F` e `m_R` o peso original de cada eixo:
 
 ```math
-m_{extra} = 0{,}65 \cdot \frac{m_R + 100}{2}
+m_{extra} = \text{0,65} \cdot \frac{m_R + 100}{2}
 ```
 
 ```math
@@ -62,13 +62,13 @@ m_{frente} = \frac{m_F + 100}{2} + m_{extra} \qquad m_{tras} = \frac{m_R + 100}{
 0,65 é o `BrakeForceFrontCoef` de todos os carros. O equilíbrio do menu multiplica a força do eixo:
 
 ```math
-k_{equil} = 0{,}6 + 0{,}4 \cdot \frac{menu + 10}{10}
+k_{equil} = \text{0,6} + \text{0,4} \cdot \frac{menu + 10}{10}
 ```
 
 Com o ABS ligado, acima de 2 m/s:
 
 ```math
-F_{freio} \leq 0{,}8 \cdot F_{max}
+F_{freio} \leq \text{0,8} \cdot F_{max}
 ```
 
 O freio de mão só age nas rodas de trás, cada uma com a força para parar metade do carro.
@@ -120,11 +120,11 @@ T_{alta} = T_{baixa} \cdot \frac{1 + L}{1 - L}
 ### Ar
 
 ```math
-F_{ar} = 0{,}645 \cdot C_d \cdot k_{carr} \cdot A \cdot (v - 1)^2 \cdot k_{vacuo}
+F_{ar} = \text{0,645} \cdot C_d \cdot k_{carr} \cdot A \cdot (v - 1)^2 \cdot k_{vacuo}
 ```
 
 ```math
-F_{down} = -0{,}645 \cdot (C_{l,carro} + C_{l,carr}) \cdot 0{,}3 \cdot W \cdot L \cdot (v - 1)^2 \cdot k_{vacuo}
+F_{down} = -\text{0,645} \cdot (C_{l,carro} + C_{l,carr}) \cdot \text{0,3} \cdot W \cdot L \cdot (v - 1)^2 \cdot k_{vacuo}
 ```
 
 W e L são a largura e o comprimento do carro. `C_l,carro` é 0,008 em todos.
@@ -141,7 +141,7 @@ No BNR34 com a carroceria 5, a 300 km/h, isso dá cerca de 540 kg a mais sobre o
 `BP_GameVehicle::GetToeEffectCoef` mede a distância até cada carro à frente e fica com o maior efeito. `ToeComponent::ComputeCoef` dá o valor, com `d` em metros e `v` a sua velocidade em m/s, até 100:
 
 ```math
-e = \min\left(1{,}02 \cdot \left[1 - \left(\frac{d}{v}\right)^4\right],\ 1\right) \qquad k_{vacuo} = 0{,}92 - 0{,}62 \cdot e
+e = \min\left(\text{1,02} \cdot \left[1 - \left(\frac{d}{v}\right)^4\right],\ 1\right) \qquad k_{vacuo} = \text{0,92} - \text{0,62} \cdot e
 ```
 
 Dividir a distância pela velocidade dá o tempo entre os dois carros. Então o vácuo alcança **1 segundo**:

@@ -68,11 +68,11 @@ F_{motor} = \frac{T \cdot i_g \cdot i_f}{r}
 ```
 
 ```math
-F_{ar} = 0{,}645 \cdot C_d \cdot A \cdot (v - 1)^2
+F_{ar} = \text{0,645} \cdot C_d \cdot A \cdot (v - 1)^2
 ```
 
 ```math
-F_{rol} = m \cdot \min\left(9{,}8 \cdot (v - 1),\ 0{,}0098 \cdot c_{rr}\right)
+F_{rol} = m \cdot \min\left(\text{9,8} \cdot (v - 1),\ \text{0,0098} \cdot c_{rr}\right)
 ```
 
 ```math
@@ -80,7 +80,7 @@ a = \frac{F_{motor} - F_{ar} - F_{rol}}{m} \qquad v \leftarrow v + a \cdot \Delt
 ```
 
 ```math
-n = 9{,}5493 \cdot \frac{v}{r} \cdot i_g \cdot i_f
+n = \text{9,5493} \cdot \frac{v}{r} \cdot i_g \cdot i_f
 ```
 
 - **T** é o torque nas rodas em N·m, `i_g` a marcha e `i_f` a relação final.
@@ -95,13 +95,13 @@ A marcha termina 200 rpm antes do limite de giro, ou quando a aceleração cai a
 O raio **r** é o do pneu de trás, em metros, com largura L em mm, perfil P em % e aro R em polegadas:
 
 ```math
-r = \frac{1}{100} \cdot \left(\frac{L \cdot P}{1000} + \frac{2{,}54 \cdot R}{2}\right)
+r = \frac{1}{100} \cdot \left(\frac{L \cdot P}{1000} + \frac{\text{2,54} \cdot R}{2}\right)
 ```
 
 ### O torque nas rodas
 
 ```math
-T = 9{,}8 \cdot T_{max} \cdot c(n) \cdot k_{adm} \cdot k_{esc} \cdot \eta_{cambio} \cdot \eta_{carr}
+T = \text{9,8} \cdot T_{max} \cdot c(n) \cdot k_{adm} \cdot k_{esc} \cdot \eta_{cambio} \cdot \eta_{carr}
 ```
 
 `T_max` é o torque máximo do motor em kgf·m, `c(n)` é a curva dele (um ponto a cada 400 rpm), e os quatro fatores vêm da admissão, do escape, do câmbio e da carroceria.
@@ -109,7 +109,7 @@ T = 9{,}8 \cdot T_{max} \cdot c(n) \cdot k_{adm} \cdot k_{esc} \cdot \eta_{cambi
 ### As trocas
 
 ```math
-t_{troca} = \frac{4 \cdot (t_{cambio} + 0{,}05)}{k_{embr}}
+t_{troca} = \frac{4 \cdot (t_{cambio} + \text{0,05})}{k_{embr}}
 ```
 
 ### Os valores de cada peça

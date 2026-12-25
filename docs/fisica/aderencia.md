@@ -82,7 +82,7 @@ F_{max} = N \cdot \mu_{carro} \cdot k_{nivel} \cdot k_{comp}
 ```
 
 ```math
-N = 9{,}8 \cdot (n \cdot m_s + m_w) \qquad 0 \leq n \leq 3
+N = \text{9,8} \cdot (n \cdot m_s + m_w) \qquad 0 \leq n \leq 3
 ```
 
 `n` é quanto a mola empurra, comparado ao carro parado: nunca passa de 3. `m_s` é a massa apoiada na roda e `m_w` a do conjunto roda e pneu.
@@ -99,7 +99,7 @@ N = 9{,}8 \cdot (n \cdot m_s + m_w) \qquad 0 \leq n \leq 3
 ```
 
 ```math
-h = 0{,}5 \cdot h_{carro} \cdot \left(1 - \frac{c_{carr}}{100}\right) \qquad w_f = 0{,}5 + 0{,}5 \cdot (w_{f,carro} - 0{,}5)
+h = \text{0,5} \cdot h_{carro} \cdot \left(1 - \frac{c_{carr}}{100}\right) \qquad w_f = \text{0,5} + \text{0,5} \cdot (w_{f,carro} - \text{0,5})
 ```
 
 O jogo usa **metade** da altura do centro de gravidade da ficha do carro, e também metade do desequilíbrio entre os eixos: um carro com 60% do peso na frente se comporta como um de 55%. A carroceria ainda baixa a altura em 3, 3, 4, 4 e 10%, do nível 1 ao 5.
@@ -143,13 +143,13 @@ F_{res} = k_{res} \cdot N \cdot \sin\alpha
 Por metro rodado:
 
 ```math
-\Delta_{vida} = 0{,}003 \cdot k \cdot \frac{N}{N_0} \cdot \left(1 + \frac{|F_x|}{F_{max}}\right) \cdot (1 + |\sin\alpha|) \cdot (1 + |s|)
+\Delta_{vida} = \text{0,003} \cdot k \cdot \frac{N}{N_0} \cdot \left(1 + \frac{|F_x|}{F_{max}}\right) \cdot (1 + |\sin\alpha|) \cdot (1 + |s|)
 ```
 
 `N/N₀` é o peso no pneu dividido pelo peso parado, e `s` a patinação. `k` é 0,5 com a opção de temperatura ligada e 1 com ela desligada, em batalha. Depois da metade da vida, a aderência cai assim:
 
 ```math
-g = 0{,}6 + (g_{novo} - 0{,}6) \cdot \frac{vida}{vida_{max} / 2} \qquad \left(vida < \frac{vida_{max}}{2}\right)
+g = \text{0,6} + (g_{novo} - \text{0,6}) \cdot \frac{vida}{vida_{max} / 2} \qquad \left(vida < \frac{vida_{max}}{2}\right)
 ```
 
 | Composto | Soft | Medium | Hard |
@@ -163,7 +163,7 @@ g = 0{,}6 + (g_{novo} - 0{,}6) \cdot \frac{vida}{vida_{max} / 2} \qquad \left(vi
 Quando duas ou mais rodas motrizes patinam, `ComputeAcceleFromTRC` corta o acelerador `a` para
 
 ```math
-a_{corte} = 0{,}5 \cdot a \cdot \frac{F_{max}}{F_{pedida}}
+a_{corte} = \text{0,5} \cdot a \cdot \frac{F_{max}}{F_{pedida}}
 ```
 
 e o devolve em linha reta ao longo de 0,5 s. A chave ON/OFF também decide o que a roda que patina entrega: `F_max` com ela ligada, zero com ela desligada.
@@ -175,13 +175,13 @@ e o devolve em linha reta ao longo de 0,5 s. A chave ON/OFF também decide o que
 **ATTESA**, quando a traseira passa de 50% do seu limite (se ela patinar, vai direto para 0,5):
 
 ```math
-x_{frente} = \frac{F_{tras} - 0{,}5 \cdot F_{max,tras}}{F_{tras}}
+x_{frente} = \frac{F_{tras} - \text{0,5} \cdot F_{max,tras}}{F_{tras}}
 ```
 
 **DCCD**, em linha reta, com `x₀` do menu e `a` o acelerador:
 
 ```math
-x_{frente} = x_0 + (0{,}5 - x_0) \cdot a
+x_{frente} = x_0 + (\text{0,5} - x_0) \cdot a
 ```
 
 Nos dois, a cada passo o jogo anda 30% do caminho até o valor calculado.
