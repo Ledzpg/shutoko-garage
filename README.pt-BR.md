@@ -35,7 +35,7 @@ Um deles exige 20 vinis no carro. O programa alinha logos das equipes e dos opon
 
 ![Vinte logos de equipes vencidas em fileira nas laterais do carro](docs/img/logos.pt.png)
 
-Ele também edita dinheiro, pontos e quilometragem, desbloqueia carros, vinis, adesivos e auras, exporta e importa presets de carros e tem tema claro. Em português do Brasil e inglês.
+Ele também coloca adesivos de patrocinadores nas portas, no capô e nos vidros, no tamanho certo para cada carro, edita dinheiro, pontos e quilometragem, desbloqueia carros, vinis, adesivos e auras, exporta e importa presets de carros e tem tema claro. Em português do Brasil e inglês.
 
 ## Instalação
 
@@ -62,4 +62,4 @@ O Shutoko Garage começou como um fork do [txr-use-py](https://github.com/raflia
 - [txr25info](https://ddm999.github.io/txr25info/cars), de ddm999, e a [Tokyo Xtreme Racer Wiki](https://tokyoxtremeracer.fandom.com/), por dados e fotos dos carros.
 - [Simple Icons](https://simpleicons.org/), por vários logos de montadoras.
 
-As fotos dos carros, os logos das equipes e dos oponentes e os dados do jogo são © Genki. Nomes e logos dos carros pertencem às montadoras. Este é um projeto de fã, sem ligação com a Genki nem aprovação dela. O código usa a [licença MIT](LICENSE); as outras licenças estão em [licencas](licencas).
+As fotos dos carros, os logos das equipes e dos oponentes, os adesivos das empresas criadas para o jogo e os dados do jogo são © Genki. Os nomes dos carros e os logos de montadoras e de fabricantes de peças pertencem aos donos deles. Este é um projeto de fã, sem ligação com a Genki nem aprovação dela. O código usa a [licença MIT](LICENSE); as outras licenças estão em [licencas](licencas).

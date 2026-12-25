@@ -35,7 +35,7 @@ One of them wants 20 vinyls on the car. The program lines up logos of the teams 
 
 ![Twenty logos of beaten teams in a row on the sides of the car](docs/img/logos.en.png)
 
-It also edits money, points and mileage, unlocks cars, vinyls, stickers and auras, exports and imports car presets, and has a light theme. In English and Brazilian Portuguese.
+It also puts sponsor stickers on the doors, hood and windows, sized for each car, edits money, points and mileage, unlocks cars, vinyls, stickers and auras, exports and imports car presets, and has a light theme. In English and Brazilian Portuguese.
 
 ## Install
 
@@ -62,4 +62,4 @@ Shutoko Garage started as a fork of [txr-use-py](https://github.com/rafliard23/t
 - [txr25info](https://ddm999.github.io/txr25info/cars) by ddm999 and the [Tokyo Xtreme Racer Wiki](https://tokyoxtremeracer.fandom.com/), for car data and pictures.
 - [Simple Icons](https://simpleicons.org/), for several maker logos.
 
-Car pictures, team and opponent logos and game data are © Genki. Car names and logos belong to their makers. This is a fan project, not affiliated with or endorsed by Genki. The code is under the [MIT license](LICENSE); other licenses are in [licencas](licencas).
+Car pictures, team and opponent logos, the stickers of the companies made up for the game and game data are © Genki. Car names, the logos of car makers and of parts makers belong to their owners. This is a fan project, not affiliated with or endorsed by Genki. The code is under the [MIT license](LICENSE); other licenses are in [licencas](licencas).

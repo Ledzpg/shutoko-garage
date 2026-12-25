@@ -2,81 +2,42 @@
 
 from __future__ import annotations
 
-import functools
-import math
 import tkinter as tk
 
-from PIL import Image, ImageTk
-
-from utils import car_looks, car_names, car_specs, opponents as O, paths
+from utils import car_looks, car_names, car_views, opponents as O
 from utils.i18n import t, tr
 
-from .kit import BODY, BOLD, Btn, Check, Overlay, Paint, Scroll, Tabs, Text, col, frame
+from .car_view import Dressed
+from .kit import BOLD, Btn, Check, Overlay, Paint, Scroll, Tabs, Text, frame
+from .stickers import picture
 
 KINDS = (("Team", "Teams"), ("Boss", "Bosses"), ("Wand", "Wanderers"))
-LOGO_CM = 12.5                    # size on the car, at the smallest scale
-
-
-@functools.lru_cache(maxsize=1)
-def _sheet():
-    with Image.open(paths.resource("img", "logos.webp")) as im:
-        return im.convert("RGBA")
-
-
-@functools.lru_cache(maxsize=900)
-def picture(logo: str, size: int, down: bool = False):
-    about = car_looks.logo_sheet()
-    c, i = about["cell"], about["names"].index(logo)
-    x, y = i % about["columns"] * c, i // about["columns"] * c
-    im = _sheet().crop((x, y, x + c, y + c)).resize((size, size), Image.LANCZOS)
-    return ImageTk.PhotoImage(im.rotate(180) if down else im)
+LOGO_CM = 10.0                    # size on the car, at the smallest scale
 
 
 class Sides(Paint):
     """The two sides of the car, between the wheels, with the logos to scale."""
 
-    SPAN, TALL = 300, 118         # cm shown
+    SPAN = 300                    # cm shown
 
-    def __init__(self, master, code) -> None:
+    def __init__(self, master, dressed) -> None:
         super().__init__(master, 752, 190, "pn")
-        self.spec, self.spots, self.down = car_specs.get(code) or {}, [], False
+        self.dressed, self.body = dressed, []
 
-    def set(self, spots, down) -> None:
-        self.spots, self.down = spots, down
+    def set(self, body) -> None:
+        self.body = body
         self.redraw()
 
     def draw(self) -> None:
         w = (self.w - 16) / 2
         for i, (side, label) in enumerate((("left", tr("Left side")), ("right", tr("Right side")))):
-            x0, k, road = i * (w + 16), w / self.SPAN, 170.0
+            x0, k = i * (w + 16), w / self.SPAN
             self.box(x0, 0, w, 186, 12, "bg")
+            if car_views.has(self.dressed.code, side):
+                top = car_views.corner(self.dressed.code, side)[1]
+                top = max(top + 2, 150 / k + min(-2, top - car_views.measure(self.dressed.code, side)[1]))
+                self.dressed.put(self, side, x0, 34, k, body=self.body, part=tuple(round(v, 1) for v in (-self.SPAN / 2, top, self.SPAN / 2, top - 150 / k)))
             self.text(x0 + 14, 16, label, 14, "mu", BOLD)
-            x = lambda cm: x0 + w / 2 + cm * k
-            y = lambda cm: road - cm * k
-            sill, belt = self.spec.get("clearance", 135) / 10 + 6, min(82, self.spec.get("height", 1300) / 10 * .64)
-            self.create_rectangle(self.px(x0 + 1), self.px(y(belt)), self.px(x0 + w - 1), self.px(y(sill)), fill=col("rs"), width=0)
-            for cm in (-62, 62):
-                self.create_line(self.px(x(cm)), self.px(y(belt)), self.px(x(cm)), self.px(y(sill)), fill=col("bd"))
-            base = self.spec.get("wheelbase", 2500) / 20
-            for cm in (-base, base):
-                for r, color in ((36, "bg"), (31, "mu"), (20, "rs")):
-                    a, b, c, d = max(x0 + 1, x(cm - r)), y(31 + r), min(x0 + w - 1, x(cm + r)), y(31 - r)
-                    if color == "bg":
-                        self.create_rectangle(self.px(a), self.px(y(48)), self.px(c), self.px(y(0)), fill=col(color), width=0)
-                    self._disc(x(cm), y(31), r * k, x0 + 1, x0 + w - 1, col(color))
-            self.create_line(self.px(x0 + 12), self.px(road), self.px(x0 + w - 12), self.px(road), fill=col("ln"))
-            size = self.px(LOGO_CM * k)
-            for logo, where, along, height in self.spots:
-                if where == side:
-                    self.create_image(self.px(x(along)), self.px(y(height)), image=picture(logo, size, self.down))
-
-    def _disc(self, cx, cy, r, left, right, color) -> None:
-        """A circle cut at the edges of the picture."""
-        pts = []
-        for n in range(48):
-            a = n * math.tau / 48
-            pts += [self.px(min(right, max(left, cx + r * math.cos(a)))), self.px(cy + r * math.sin(a))]
-        self.create_polygon(*pts, fill=color, width=0)
 
 
 class LogoGrid(Paint):
@@ -184,52 +145,80 @@ class LogoPicker(Overlay):
         self.done(chosen)
 
 
+def choose_logos(app, car, done, need=None) -> None:
+    """Opens LogoDesign, or says why it cannot."""
+    if O.beaten_logos(app.save):
+        LogoDesign(app, car, need, done)
+    else:
+        app.error(tr("No logo to use yet"), tr("The logos are of teams and opponents beaten in this save, and there is none so far."))
+
+
 class LogoDesign(Overlay):
-    """Puts together the vinyls that an opponent asks for. ``done(spots, down, replace)`` when accepted."""
+    """Lines up logos on the sides of a car. ``need``: how many vinyls an opponent asks for, if it is for one.
+    ``done(spots, down, replace)`` when accepted."""
 
     def __init__(self, app, car, need, done) -> None:
         super().__init__(app, tr("Logos on the sides of the car"), 800)
-        self.done, self.need = done, need
+        self.done = done
         won = O.beaten_logos(app.save)
         self.logos = [n for n in won if car_looks.accepts(car.code, n)]
         self.on_body = len(car.s["BodyStickers_0"]["Map"])
         self.on_wing = car_looks.vinyl_count(car) - self.on_body
-        self.design, self.picked = "row", None
-        self.paragraph(t("Logos of teams and opponents you have beaten, at the smallest size the game has (10%). This opponent asks for {n} vinyls.", n=need), size=15)
+        self.design, self.picked = "ten", None
+        about = tr("Logos of teams and opponents you have beaten, at the smallest size the game has (10%).")
+        self.paragraph(about + " " + (t("This opponent asks for {n} vinyls.", n=need) if need else t("The game takes up to {n} vinyls on the body.", n=car_looks.BODY_SLOTS)), size=15)
         if len(self.logos) < len(won):
             self.paragraph(t("Logos left out because the game does not accept them on a {maker}: {n}.", maker=car_names.maker(car.code), n=len(won) - len(self.logos)), size=15)
-        names = {"row": "10 a side, 1 row", "block": "10 a side, 2 rows", "full": "20 a side", "one": "20 on the left", "stack": "All on one spot"}
-        self.tabs = Tabs(self.body, [(k, tr(v)) for k, v in names.items()], self.choose, True, "pn", 15, 42)
+        names = {"ten": "10 a side", "twenty": "20 a side", "one": "20 on the left", "forty": "40 on the left", "stack": "All on one spot"}
+        self.tabs = Tabs(self.body, [(k, tr(v)) for k, v in names.items() if k in car_looks.designs_for(car.code)], self.choose, True, "pn", 15, 42)
         self.tabs.pack(fill="x", pady=(0, 12))
-        self.view = Sides(self.body, car.code)
+        self.dressed = Dressed(car)
+        self.view = Sides(self.body, self.dressed)
         self.view.pack(fill="x", pady=(0, 12))
         row = frame(self.body, "pn")
         row.pack(fill="x", pady=(0, 6))
         self.which = Btn(row, tr("Choose the logos"), self.pick, "quiet", 44, None, 16, 18, "pn")
         self.which.pack(side="left")
-        self.count = Text(row, "", 15, "mu", bg="pn", width=480)
+        self.rows = Tabs(row, [("1", "1")], lambda k: self.write(), True, "pn", 15, 40)
+        self.rows_label = Text(row, tr("Rows"), 15, "mu", bg="pn", width=60, justify="center")
+        self.count = Text(row, "", 15, "mu", bg="pn", width=200)
         self.count.pack(side="left", fill="x", expand=True, padx=(16, 0))
+        self.same = Check(self.body, tr("The same logos on both sides"), False, self.write)
+        self.same.pack(fill="x", pady=(4, 0))
         self.down = Check(self.body, tr("Upside down (turned 180°)"), False, self.write)
         self.down.pack(fill="x", pady=(4, 0))
-        self.replace = Check(self.body, t("Take off the {n} vinyls already on the body", n=self.on_body), self.on_wing + self.on_body >= need, self.write)
+        full = self.on_wing + self.on_body >= need if need else self.on_body + 20 > car_looks.BODY_SLOTS
+        self.replace = Check(self.body, t("Take off the {n} vinyls already on the body", n=self.on_body), full, self.write)
         if self.on_body:
             self.replace.pack(fill="x", pady=(4, 0))
         self.warn = self.paragraph("", "wn", 15, (6, 0))
         self.go = self.button(tr("Put them on the car"), self.use, "primary")
         self.button(tr("Cancel"), self.close)
-        self.write()
+        self.choose("ten")
 
     @property
     def places(self) -> int:
-        """How many different logos the design can show."""
-        sides, columns, rows = car_looks.DESIGNS[self.design]
-        return len(sides) * columns * len(rows)
+        return car_looks.places(self.design, self.same.value)
 
     def chosen(self) -> list[str]:
         return (self.picked or self.logos)[:self.places]
 
     def choose(self, design) -> None:
         self.design = design
+        sides, splits = car_looks.DESIGNS[design][0], car_looks.rows_for(design, self.dressed.code)
+        self.rows.pack_forget()
+        self.rows_label.pack_forget()
+        if splits:
+            self.rows.value = str(splits[0])
+        if len(splits) > 1:
+            self.rows.options = [(str(n), str(n)) for n in splits]
+            self.rows.size(width=6 + 44 * len(splits))
+            self.rows.pack(side="right")
+            self.rows_label.pack(side="right", padx=(8, 4))
+        self.rows.redraw()
+        self.same.pack_forget()
+        if len(sides) > 1:
+            self.same.pack(fill="x", pady=(4, 0), before=self.down)
         self.write()
 
     def pick(self) -> None:
@@ -239,8 +228,9 @@ class LogoDesign(Overlay):
         LogoPicker(self.app, self.logos, self.chosen(), self.places, done)
 
     def write(self) -> None:
-        self.spots = car_looks.layout(self.design, self.chosen())
-        self.view.set(self.spots, self.down.value)
+        self.spots = car_looks.layout(self.design, self.chosen(), int(self.rows.value), self.same.value, self.dressed.code)
+        self.view.set([*([] if self.replace.value and self.on_body else self.dressed.body),
+                       *((name, side, along, up, LOGO_CM, "", bool(self.down.value)) for name, side, along, up in self.spots)])
         n, places = len(self.chosen()), self.places
         self.count.set(t("{n} logos, repeated to fill the {m} places", n=n, m=places) if n < places else
                        t("Logos used: {n} of {m} available", n=n, m=len(self.logos)))

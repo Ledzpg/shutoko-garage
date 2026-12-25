@@ -8,7 +8,7 @@ import tkinter as tk
 
 from PIL import Image, ImageTk
 
-from utils import car_looks, paths, tire_limits
+from utils import car_looks, car_views, paths, tire_limits
 from utils.i18n import t, tr
 
 from .kit import BODY, BOLD, Btn, Overlay, Paint, Scroll, Tabs, Text, frame
@@ -22,9 +22,8 @@ def _file(name: str):
         return im.convert("RGBa")
 
 
-@functools.lru_cache(maxsize=400)
-def picture(model: str, color: int, size: int):
-    """A wheel, or None when there is no picture of it."""
+def image(model: str, color: int, size: int):
+    """A wheel, in the size of the file that is enough for ``size``, or None when there is no picture of it."""
     models = car_looks.wheel_models()
     if model not in models or not 0 <= color < len(models[model]["colors"]):
         return None
@@ -36,7 +35,27 @@ def picture(model: str, color: int, size: int):
             x, y, cell, im = color * CELL, 0, CELL, _file(model)
     except OSError:
         return None
-    return ImageTk.PhotoImage(im.crop((x, y, x + cell, y + cell)).resize((size, size), Image.LANCZOS).convert("RGBA"))
+    return im.crop((x, y, x + cell, y + cell))
+
+
+@functools.lru_cache(maxsize=400)
+def picture(model: str, color: int, size: int):
+    im = image(model, color, size)
+    return im and ImageTk.PhotoImage(im.resize((size, size), Image.LANCZOS).convert("RGBA"))
+
+
+@functools.lru_cache(maxsize=200)
+def factory(code: str):
+    """The wheel a car left the factory with, or None."""
+    about = car_views.about()
+    i, c, across = about["wheels"].get(code), about["wheel_cell"], about["wheel_columns"]
+    return None if i is None else _file("factory").crop((i % across * c, i // across * c, i % across * c + c, i // across * c + c))
+
+
+@functools.lru_cache(maxsize=60)
+def factory_picture(code: str, size: int):
+    im = factory(code)
+    return im and ImageTk.PhotoImage(im.resize((size, size), Image.LANCZOS).convert("RGBA"))
 
 
 def label(model: str) -> str:
@@ -50,15 +69,15 @@ class Pair(Paint):
 
     def __init__(self, master, command) -> None:
         super().__init__(master, 380, 232, "bg")
-        self.command, self.wheels, self.sizes, self.where = command, {}, {}, ()
+        self.command, self.code, self.wheels, self.sizes, self.where = command, "", {}, {}, ()
         self.bind("<Button-1>", lambda e: command(self._at(e)))
         tk.Canvas.configure(self, cursor="hand2")
 
     def _at(self, e) -> str:
         return "front" if e.x < self.winfo_width() / 2 else "rear"
 
-    def set(self, wheels, sizes, where) -> None:
-        self.wheels, self.sizes, self.where = wheels, sizes, where
+    def set(self, code, wheels, sizes, where) -> None:
+        self.code, self.wheels, self.sizes, self.where = code, wheels, sizes, where
         self.redraw()
 
     def draw(self) -> None:
@@ -68,7 +87,7 @@ class Pair(Paint):
             x = i * (w + 16)
             self.box(x, 0, w, 230, 12, "pn", "ac" if side in self.where else "ln", 2 if side in self.where else 1)
             model, color = self.wheels.get(side, ("Normal", 0))
-            image = picture(model, color, self.px(size))
+            image = factory_picture(self.code, self.px(size)) if model in car_looks.FACTORY else picture(model, color, self.px(size))
             if image:
                 self.create_image(self.px(x + w / 2), self.px(10 + self.SIZE / 2), image=image)
             else:
@@ -256,7 +275,7 @@ class WheelPicker:
         return self.wheels[self.sides[0]]
 
     def set(self, car) -> None:
-        self.wheels = car_looks.wheels(car)
+        self.code, self.wheels = car.code, car_looks.wheels(car)
         if car.id != self.car_id:
             self.car_id = car.id
             self.place = "both" if self.wheels["front"] == self.wheels["rear"] else "front"
@@ -269,7 +288,7 @@ class WheelPicker:
 
     def show(self) -> None:
         model, color = self.now
-        self.view.set(self.wheels, self.sizes, self.sides)
+        self.view.set(self.code, self.wheels, self.sizes, self.sides)
         self.model.set(label(model))
         about = car_looks.wheel_models().get(model)
         if about:

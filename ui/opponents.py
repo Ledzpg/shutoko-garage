@@ -16,7 +16,7 @@ from .car_picker import CarPicker
 from .catalog import Photo, Specs
 from .dialogs import Busy, Message
 from .kit import BODY, BOLD, TITLE, Btn, Check, Overlay, Paint, Scroll, Tabs, Text, col, entry, frame, line, maker_logo, num, panel
-from .logos import LogoDesign
+from .logos import choose_logos
 from .widgets import CarList
 
 SHOWN = 8                        # cars of the garage on the page before "show all"
@@ -204,7 +204,7 @@ class Opponents:
             if (kind == "rule" and not r["rule"]) or (kind == "wanderer" and r["kind"] != "wanderer") or (self.left_only.value and beaten):
                 continue
             if car_names.matches(self.query.get(), r["find"]):
-                rows.append(r | {"detail": (r["ask"] or r["car"]) + (", " + tr("beaten") if beaten else "")})
+                rows.append(r | {"detail": r["ask"] or r["car"], "done": beaten})
         self.list.fill(rows, self.rival, keep=False)
         self.count.set(t("{n} opponent(s)", n=len(rows)))
 
@@ -330,15 +330,11 @@ class Opponents:
         rule = r.get("rule")
         state, why = O.check(rule, car, save)
         if rule and rule[0] == "VinylNum":
-            if not O.beaten_logos(save):
-                self.app.error(tr("No logo to use yet"), tr("The logos are of teams and opponents beaten in this save, and there is none so far."))
-                return
-
             def ready(spots, down, replace) -> None:
                 self.app.remember(car_id, ("opponent", self.rival))
                 car_looks.add_logos(car, spots, down, replace)
                 self._limit(car, t("{n} logos on the sides", n=len(spots)))
-            LogoDesign(self.app, car, rule[1], ready)
+            choose_logos(self.app, car, ready, rule[1])
             return
         self.app.remember(car_id, ("opponent", self.rival))
         if state == O.FIX and not O.adjust(rule, car, save.open_levels()):

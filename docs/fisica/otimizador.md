@@ -21,7 +21,7 @@ O programa consegue andar com o carro no papel em poucos milésimos de segundo. 
 
 - Toda marcha fica dentro do que o jogo permite e, a menos que você escolha outra coisa, dentro da faixa que ele recomenda.
 - **Cada marcha tem função.** A 1ª passa da velocidade em que a batalha começa, e cada marcha chega a pelo menos 3% mais que a anterior.
-- **A 1ª é escolhida pela simulação.** Uma 1ª curta demais patina e perde tempo na arrancada. Se preferir, desmarque a opção e dê os limites.
+- **A 1ª é escolhida pela simulação.** Uma 1ª curta demais patina e perde tempo na arrancada. Um carro pode ter mais de uma 1ª boa, então a busca parte de dez delas, entre 68 e 190 km/h, e segue as seis melhores. Se preferir, desmarque a opção e dê os limites.
 - **Ele não troca o bom pelo pior.** Se as suas marchas já ganham do que ele achou, nada muda.
 - **Limite de Speed Metric.** Para oponentes com limite, ele pode ficar abaixo de um número que você escolhe.
 

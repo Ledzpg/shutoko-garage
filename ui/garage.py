@@ -14,6 +14,9 @@ from . import fields as F
 from .dialogs import Message
 from .kit import (BODY, BOLD, C, NUM, TITLE, Btn, Check, Levels, Overlay, Paint, Scroll, Stepper, Tabs, Text, Tip, Toggle, col,
                   entry, frame, line, maker_logo, num, panel, popup)
+from .brands import BrandDesign, WindowDesign
+from .car_view import CarPreview
+from .logos import choose_logos
 from .look_copy import CopyLook
 from .neon import NeonPicker
 from .paint_picker import PaintPicker
@@ -1001,21 +1004,36 @@ class Look(Page):
         super().__init__(garage, master)
         f = self.frame
         f.grid_columnconfigure((0, 1), weight=1, uniform="v")
+        self.car_view = CarPreview(f)
+        self.car_view.frame.grid(row=0, column=0, columnspan=2, sticky="ew", pady=(0, 30))
         left, right = frame(f), frame(f)
-        left.grid(row=0, column=0, sticky="nsew", padx=(0, 20))
-        right.grid(row=0, column=1, sticky="nsew", padx=(20, 0))
+        left.grid(row=1, column=0, sticky="nsew", padx=(0, 20))
+        right.grid(row=1, column=1, sticky="nsew", padx=(20, 0))
         self.heading(left, "Paint")
         self.paint = PaintPicker(self.app, left, lambda choice: self.garage.change(car_colors.fields(choice)))
         self.paint.frame.pack(fill="x", pady=(16, 0))
 
         below = frame(f)
-        below.grid(row=1, column=0, columnspan=2, sticky="ew", pady=(34, 0))
+        below.grid(row=2, column=0, columnspan=2, sticky="ew", pady=(34, 0))
         self.heading(below, "Wheels")
         self.wheels = WheelPicker(below, self.put_wheels)
         self.wheels.frame.pack(fill="x", pady=(16, 34))
         self.heading(below, "Neon")
         self.neon = NeonPicker(below, self.light_up)
         self.neon.frame.pack(fill="x", pady=(16, 0))
+        self.heading(below, "Vinyls", pady=(34, 0))
+        row = frame(below)
+        row.pack(fill="x", pady=(14, 10))
+        self.vinyls = Text(row, "", 16, "mu", width=300)
+        self.vinyls.pack(side="left", fill="x", expand=True, padx=(0, 24))
+        Btn(row, tr("Logos on the sides"), self.pick_logos, "raised", 44, None, 16, 20).pack(side="right")
+        self.heading(below, "Brand stickers", pady=(34, 0))
+        row = frame(below)
+        row.pack(fill="x", pady=(14, 10))
+        Text(row, tr("Sponsor stickers in the tuning style of the early 2000s, with the brands that exist in the game."),
+             16, "mu", width=300).pack(side="left", fill="x", expand=True, padx=(0, 24))
+        for label, action in (("Windows", self.stick_windows), ("Hood", lambda: self.stick_brands("hood")), ("Doors", lambda: self.stick_brands("doors"))):
+            Btn(row, tr(label), action, "raised", 44, None, 16, 20).pack(side="right", padx=(10, 0))
         self.heading(below, "The same look on other cars", pady=(34, 0))
         row = frame(below)
         row.pack(fill="x", pady=(14, 10))
@@ -1072,6 +1090,38 @@ class Look(Page):
         car_looks.set_wheels(self.car, sides, model, color, self.saved)
         self.garage.edited()
 
+    # -- vinyls --
+    def pick_logos(self) -> None:
+        def ready(spots, down, replace) -> None:
+            self.app.remember(self.car.id, ("vinyls",))
+            car_looks.add_logos(self.car, spots, down, replace)
+            self.garage.edited()
+        choose_logos(self.app, self.car, ready)
+
+    # -- brand stickers --
+    def stick_brands(self, zone) -> None:
+        if zone == "hood" and not car_looks.shape(self.car.code)["hood"]:
+            self.app.error(tr("Not on this car"), tr("The game has no hood of its own for this car, so there is no measure to place the stickers by."))
+            return
+        def ready(spots, color, replace, clear) -> None:
+            self.app.remember(self.car.id, ("vinyls",))
+            if color and not spots:
+                car_looks.recolor_brands(self.car, zone, color)
+            else:
+                car_looks.add_brands(self.car, zone, spots, color, replace, clear)
+            self.garage.edited()
+        BrandDesign(self.app, self.car, zone, ready)
+
+    def stick_windows(self) -> None:
+        if not car_looks.window_places(self.car.code):
+            self.app.error(tr("Not on this car"), tr("The game has no places for stickers on the windows of this car."))
+            return
+        def ready(stickers) -> None:
+            self.app.remember(self.car.id, ("windows",))
+            car_looks.set_window_stickers(self.car, stickers)
+            self.garage.edited()
+        WindowDesign(self.app, self.car, ready)
+
     # -- plate --
     @property
     def kind(self) -> int:
@@ -1104,9 +1154,12 @@ class Look(Page):
 
     def refresh(self) -> None:
         super().refresh()
+        self.car_view.set(self.car)
         self.paint.set(self.car.code, car_colors.read(self.car))
         self.wheels.set(self.car)
         self.neon.set(self.car.id, car_looks.neon(self.car))
+        self.vinyls.set(t("Lines up logos of the teams and opponents you have beaten. This car has {n} of the {m} vinyls the body takes.",
+                          n=len(self.car.s["BodyStickers_0"]["Map"]), m=car_looks.BODY_SLOTS))
         p, kind = plates.read(self.car), self.kind
         if None in p.values():
             return

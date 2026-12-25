@@ -246,6 +246,12 @@ def _tuner_work(car) -> bool:
     return any(e["value"]["Struct"]["Struct"].get("TunerEffect_0", {}).get("Bool") for e in car.s["TuneInfos_0"]["Map"])
 
 
+def window_logos(save) -> list[str]:
+    """The logos of who was beaten that the game also handed over as window stickers."""
+    have = set(save.user.get("UnlockStickers_0", {}).get("Array", {}).get("Base", {}).get("Name", [])) if save else set()
+    return [n for n in beaten_logos(save) if n in have]
+
+
 def beaten_logos(save) -> list[str]:
     """Logos of who was beaten in this save: teams with every member beaten, then bosses and wanderers.
     The game has to have handed the logo over too, or it could take it off the car."""

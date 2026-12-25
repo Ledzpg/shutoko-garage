@@ -17,6 +17,9 @@ MIN_GEAR_GAIN = 1.03         # every gear has to top out at least 3% faster than
 TIE = .03                    # seconds: smaller gains are not worth changing the gears for
 STEP_MAX = 1.5               # biggest comfortable ratio jump between two gears
 FIRST_GEAR_MIN = 1.1         # 1st gear has to go at least this far past the speed the battle starts at
+FIRST_GEAR_STARTS = (68., 78., 88., 98., 108., 118., 130., 145., 165., 190.)    # km/h the search starts from
+CLIMBS = 6                   # how many of them it follows
+POLISHED = 3                 # and how many get each gear adjusted on its own
 REFERENCE_SIDE_GRIP = 1.5    # best front tires, the ones the corner speeds were measured with
 
 _PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "roads.json")
@@ -136,16 +139,30 @@ def search(code: str, levels: dict, p: dict, seeds: list, bounds: list, final_bo
            first_gear_kmh=None, max_metric: float | None = None, progress=None, cancel=None) -> dict | None:
     """{'gears', 'final', 'evaluations'} of the fastest battle. ``seeds`` are (gears, final) to start from."""
     roads, nitro, memory = Roads(code, levels, p), sm.nitro_seconds(levels), {}
-    n = len(bounds)
+    n, tops, launches = len(bounds), {}, {}
+
+    def top_speeds(gears, final) -> list:
+        for g in gears:
+            if (g, final) not in tops:
+                tops[g, final] = sm._gear_speeds(p, [g], final)[0]
+        return [tops[g, final] for g in gears]
+
+    def launch_time(gears, final, speeds) -> float:
+        """Only the gears the launch uses count: the last one is the first that goes well past its final speed."""
+        last = next((i for i, v in enumerate(speeds) if v > sm.ROLLING_TARGET_KMH * 1.15), n - 1)
+        key = (*gears[:last + 1], final)
+        if key not in launches:
+            shifts = sm._shift_points(p, gears[:last], final) if last else []
+            launches[key] = sm.rolling_start_time(p, list(gears[:last + 1]), final, shifts + [0.], start_kmh, nitro_s=nitro,
+                                                  gear_speeds=speeds[:last + 1])
+        return launches[key]
 
     def seconds(gears, final) -> float:
         key = (*gears, final)
         if key in memory:
             return memory[key]
-        speeds = sm._gear_speeds(p, gears, final)
-        launch = min(sm.rolling_start_time(p, gears, final, sm._shift_points(p, gears, final), start_kmh, nitro_s=nitro,
-                                           gear_speeds=speeds), 60.)
-        value = launch + BATTLE_KM / 2 * sum(roads.pace(gears, final))
+        speeds = top_speeds(gears, final)
+        value = min(launch_time(gears, final, speeds), 60.) + BATTLE_KM / 2 * sum(roads.pace(gears, final))
         value += sum(20 * max(0., MIN_GEAR_GAIN - b / a) for a, b in zip(speeds, speeds[1:]))
         value += sum(3 * max(0., a / b - STEP_MAX) for a, b in zip(gears, gears[1:]))
         if speeds[0] < start_kmh * FIRST_GEAR_MIN:     # the battle would start in 2nd gear, with 1st left unused
@@ -163,55 +180,69 @@ def search(code: str, levels: dict, p: dict, seeds: list, bounds: list, final_bo
         made = _spread(*x, n, bounds, final_bounds)
         return seconds(*made) if made else 1e9
 
-    best, best_x = 1e9, None
-    low, high = first_gear_kmh or sm.auto_first_gear_window(sm.traction_first_gear_kmh(p, nitro=nitro > 0), start_kmh)
     whole = p["radius"] * p["redline"] / sm.RAD_TO_RPM * 3.6          # total ratio x km/h at the redline
-    firsts = [whole / v for v in (low, (low + high) / 2, 80.)]        # 1st gear by tire grip, and a short one
-    for gears, final in seeds:
-        for first, shape in [(gears[0] * final, .2)] + [(r, k) for r in firsts for k in (.2, .6)]:
-            x = (first, min(gears[-1] * final, first / 1.6), shape)
-            value = try_out(x)
-            if value < best:
-                best, best_x = value, x
-    if best_x is None or best >= 1e9:
+    speeds = [first_gear_kmh[0], sum(first_gear_kmh) / 2, first_gear_kmh[1]] if first_gear_kmh else FIRST_GEAR_STARTS
+    starts = []                                        # (seconds, x): each 1st gear with its best top gear and shape
+    for first in [g[0] * f for g, f in seeds] + [whole / v for v in speeds]:
+        tries = {(first, min(g[-1] * f, first / 1.6), k) for g, f in seeds for k in (.2, .6)}
+        starts.append(min((try_out(x), x) for x in sorted(tries)))
+    chosen = []                                        # the launch has several good 1st gears: climb from the best ones
+    for value, x in sorted(starts):
+        if value < 1e9 and len(chosen) < CLIMBS and all(abs(x[0] / c[1][0] - 1) > .08 for c in chosen):
+            chosen.append((value, x))
+    if not chosen:
         return None
-    for k, step in enumerate((.10, .03, .01)):
-        for _ in range(8):
-            moved = False
-            for j in (1, 0, 2):
-                for sign in (1, -1):
-                    while not (cancel and cancel()):
-                        y = list(best_x)
-                        y[j] = y[j] * (1 + sign * step) if j < 2 else min(.9, max(0., y[j] + 2 * sign * step))
-                        value = try_out(tuple(y)) if y[0] > y[1] * 1.3 and tuple(y) != best_x else 1e9
-                        if value >= best - .002:
-                            break
-                        best, best_x, moved = value, tuple(y), True
-            if not moved:
-                break
+
+    def climb(best, best_x, steps, rounds):
+        for step in steps:
+            for _ in range(rounds):
+                moved = False
+                for j in (1, 0, 2):
+                    for sign in (1, -1):
+                        while not (cancel and cancel()):
+                            y = list(best_x)
+                            y[j] = y[j] * (1 + sign * step) if j < 2 else min(.9, max(0., y[j] + 2 * sign * step))
+                            value = try_out(tuple(y)) if y[0] > y[1] * 1.3 and tuple(y) != best_x else 1e9
+                            if value >= best - .002:
+                                break
+                            best, best_x, moved = value, tuple(y), True
+                if not moved:
+                    break
+        return best, best_x
+
+    def polish(best, gears, final):                    # each gear on its own
+        for step in (.04, .012):
+            for _ in range(3):
+                moved = False
+                for j in range(n):
+                    for sign in (1, -1):
+                        while not (cancel and cancel()):
+                            y = list(gears)
+                            y[j] = round(min(max(y[j] * (1 + sign * step), bounds[j][0]), bounds[j][1]), 3)
+                            if y == gears or not all(a > b + .02 for a, b in zip(y, y[1:])) or seconds(y, final) >= best - .002:
+                                break
+                            gears, best, moved = y, seconds(y, final), True
+                if not moved:
+                    break
+        return best, gears, final
+
+    ends = []
+    for k, start in enumerate(chosen):
+        ends.append(climb(*start, (.10, .03), 8))
         if progress:
-            progress((k + 1) / 5)
-    gears, final = _spread(*best_x, n, bounds, final_bounds)
+            progress((k + 1) / len(chosen) * .5)
     usable = [(list(g), f) for g, f in seeds if all(b[0] - 1e-9 <= r <= b[1] + 1e-9 for r, b in zip(g, bounds))
               and final_bounds[0] - 1e-9 <= f <= final_bounds[1] + 1e-9]
-    for g, f in usable:
-        if seconds(g, f) < best:
-            gears, final, best = g, f, seconds(g, f)
-    for k, step in enumerate((.04, .012)):             # then each gear on its own
-        for _ in range(3):
-            moved = False
-            for j in range(n):
-                for sign in (1, -1):
-                    while not (cancel and cancel()):
-                        y = list(gears)
-                        y[j] = round(min(max(y[j] * (1 + sign * step), bounds[j][0]), bounds[j][1]), 3)
-                        if y == gears or not all(a > b + .02 for a, b in zip(y, y[1:])) or seconds(y, final) >= best - .002:
-                            break
-                        gears, best, moved = y, seconds(y, final), True
-            if not moved:
-                break
+    done = []
+    for k, end in enumerate(sorted(ends)[:POLISHED]):
+        best, best_x = climb(*end, (.01,), 8)
+        done.append(polish(best, *_spread(*best_x, n, bounds, final_bounds)))
         if progress:
-            progress((k + 4) / 5)
+            progress(.5 + (k + 1) / POLISHED * .4)
+    done += [polish(seconds(g, f), g, f) for g, f in usable]
+    best, gears, final = min(done)
+    if progress:
+        progress(1.)
     for g, f in usable:                                # the gears of the car win a tie
         if seconds(g, f) <= seconds(gears, final) + TIE:
             gears, final = g, f

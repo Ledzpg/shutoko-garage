@@ -21,7 +21,7 @@ The program can drive the car on paper in a few milliseconds. So it tries: it ch
 
 - Every gear stays inside what the game allows and, unless you choose otherwise, inside the range it recommends.
 - **Every gear has a job.** 1st gear goes past the speed the battle starts at, and each gear reaches at least 3% more than the one before.
-- **The simulation picks 1st gear.** One that is too short spins and loses time at the launch. If you prefer, clear the option and give your own limits.
+- **The simulation picks 1st gear.** One that is too short spins and loses time at the launch. A car can have more than one good 1st gear, so the search starts from ten of them, between 68 and 190 km/h, and follows the best six. If you prefer, clear the option and give your own limits.
 - **It does not replace good with worse.** If your gears already beat what it found, nothing changes.
 - **Speed Metric limit.** For opponents with a limit, it can stay under a number you choose.
 

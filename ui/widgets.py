@@ -12,7 +12,7 @@ from .kit import BODY, BOLD, NUM, TITLE, Hold, Paint, _Typing, col, maker_logo, 
 
 
 class CarList(Paint):
-    """Scrolling list of cars. Rows are dicts: key, name, detail, maker, right (text), dot, checked."""
+    """Scrolling list of cars. Rows are dicts: key, name, detail, maker, right (text), dot, checked, done (check after the name)."""
 
     def __init__(self, master, on_pick, checks=False, bg="bg", width=250) -> None:
         super().__init__(master, width, 200, bg, focusable=True)
@@ -99,8 +99,11 @@ class CarList(Paint):
             key, on = row["key"], row["key"] == self.current
             right_w = 46 if row.get("right") is not None else 0
             room = w - left - right_w - 18
-            name = self.text(left, y + 6, row["name"], 17, "ink", TITLE, "nw", width=room)
+            name = self.text(left, y + 6, row["name"], 17, "ink", TITLE, "nw", width=room - (24 if row.get("done") else 0))
             y1 = self.bbox(name)[3] / self.k
+            if row.get("done"):
+                a, b = self.bbox(name)[2] / self.k + 8, y + 17
+                self.create_line(*[self.px(v) for v in (a, b, a + 4, b + 4, a + 12, b - 5)], fill=col("up"), width=self.px(2.4))
             detail = self.text(left, y1 + 1, row["detail"], 13, "mu", BODY, "nw", width=room)
             y2 = max(self.bbox(detail)[3] / self.k + 7, y + 46)
             mid = (y + y2) / 2

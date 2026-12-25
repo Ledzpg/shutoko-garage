@@ -197,6 +197,7 @@ def _turbo_start_state(p: dict, ratio: float, v: float):
 # --- Tire grip, load transfer, AWD split and TRC (decoded from VehicleBehavior & BPs) ---
 TIRE_COMPOUND_GRIP = {"Soft": 1.2, "Medium": 1.1, "Hard": 1.0}  # DT_TireDegradationInfo (fresh)
 DEFAULT_TIRE_GRIP = 1.45                                        # DA_BP_* front/rear_tire_grip
+CMO_COEF = 0.5                                                  # the game halves the height and the offset of the center of mass
 TRC_ADJ_COEF = 0.5                                              # Default__BP_BaseVehicleX_C::trc_adj_coef
 TRC_TIME = 0.5                                                  # Default__BP_BaseVehicleX_C::trc_time (s)
 NORMALIZED_LOAD_MAX = 3.0                                       # USusModelComponent::Update clamp
@@ -227,10 +228,11 @@ def _grip_parameters(car: dict, parts: dict, lv: dict, setup: dict | None = None
     mu_rear = car.get("RearTireGrip", DEFAULT_TIRE_GRIP) * rt_part * TIRE_COMPOUND_GRIP.get(rear_type, 1.0)
 
     total_base = car["FWeight"] + car["RWeight"]
-    f_frac = car["FWeight"] / total_base
+    f_frac = 0.5 + CMO_COEF * (car["FWeight"] / total_base - 0.5)
     r_frac = 1.0 - f_frac
     wb = car.get("Wheelbase", 2600.0) / 1000.0
-    cg = car.get("CenterOfGravity", 400.0) / 1000.0
+    lower = 1.0 - _part(parts, "Body", lv["Body"])[5] / 100.0
+    cg = car.get("CenterOfGravity", 400.0) / 1000.0 * lower * CMO_COEF
     dt_type = car["DriveType"]
     cd_type = car.get("CenterDiffType", 0)
     if dt_type == 0:
