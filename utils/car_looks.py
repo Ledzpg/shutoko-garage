@@ -43,14 +43,19 @@ def _map(car, key: str) -> list:
 # The game's screen has three places; the save has four, because the sides are written one by one.
 NEON_PLACES = {"front": ("Front",), "sides": ("Left", "Right"), "rear": ("Rear",)}
 # DT_NeonType: (tube or spots, colors, movement, spots at the front and rear, spots on each side)
-NEON_TYPES = (("tube", "own", "steady", 1, 1), ("tube", "own", "around", 1, 1), ("tube", "own", "left", 1, 1), ("tube", "own", "right", 1, 1),
-              ("tube", "flash", "steady", 1, 1), ("tube", "strobe", "steady", 1, 1), ("spots", "own", "steady", 7, 6), ("spots", "own", "around", 7, 6),
+# BP_NeonUnit: "own" is the chosen color, "strobe" fades it in from nothing every cycle, "flash" goes through NEON_FLASH.
+# "bounce" runs back and forth, "right" from the car's left to its right (on the sides, from the rear to the front),
+# "left" the other way. A cycle is 1 + 5/60 of the saved Cycle, in seconds, and the game always saves 0.
+NEON_TYPES = (("tube", "own", "steady", 1, 1), ("tube", "own", "bounce", 1, 1), ("tube", "own", "left", 1, 1), ("tube", "own", "right", 1, 1),
+              ("tube", "flash", "steady", 1, 1), ("tube", "strobe", "steady", 1, 1), ("spots", "own", "steady", 7, 6), ("spots", "own", "bounce", 7, 6),
               ("spots", "own", "left", 7, 6), ("spots", "own", "right", 7, 6), ("spots", "flash", "steady", 7, 6), ("spots", "strobe", "steady", 7, 6),
               ("spots", "own", "steady", 4, 7), ("spots", "own", "steady", 5, 2), ("spots", "own", "steady", 6, 3))
 # DT_NeonColor, turned from linear light into screen colors. The position in the list is the id in the save.
 NEON_COLORS = (("White", "#ffffff"), ("Warm white", "#fff9e7"), ("Dark red", "#cd0505"), ("Red", "#ff4146"), ("Vermilion", "#ff5900"), ("Orange", "#ff984c"),
                ("Cream", "#ffe66e"), ("Yellow", "#ffe100"), ("Lime", "#bcff00"), ("Green", "#1ece61"), ("Cyan", "#00ffff"), ("Sky blue", "#00bcff"),
                ("Blue", "#0059ff"), ("Violet", "#8900ff"), ("Purple", "#bc00e1"), ("Magenta", "#ff3fbc"), ("Pink", "#ff8aae"))
+NEON_FLASH = ("#bc00ff", "#d700ff", "#ff00e6", "#ff0000", "#ffa331", "#ffe200", "#ecff00", "#c6ff00",
+              "#60ff00", "#00ff20", "#00ffb0", "#00fff0", "#00d4ff", "#0099ff", "#4c00ff", "#8d00ff")
 
 
 def neon(car) -> dict:

@@ -9,6 +9,9 @@ from . import fields as F
 from .kit import BOLD, C, TITLE, Btn, Scroll, Text, entry, face, frame, line, num
 
 
+CP, CP_LIMIT = "Cp_0", "UpperLimitCP_0"
+
+
 class Player:
     def __init__(self, app, master) -> None:
         self.app, self.boxes = app, {}
@@ -49,14 +52,32 @@ class Player:
         e, hint = self.boxes[key]
         e.delete(0, "end")
         e.insert(0, num(self.app.save.player(key), 0 if self._whole(key) else 1, group=True))
-        e.configure(border_color=C["bd"])
-        hint.set(self._hint(key), "mu")
+        wrong = self._wallet(key, self.app.save.player(key))     # a save can already come like this
+        e.configure(border_color=C["wn" if wrong else "bd"])
+        hint.set(wrong or self._hint(key), "wn" if wrong else "mu")
+
+    def _wallet(self, key, value) -> str | None:
+        """What is wrong when the money does not fit in the wallet."""
+        save = self.app.save
+        if key == CP and value > save.player(CP_LIMIT):
+            return t("More than the Max CP, which is {max}. Raise the Max CP first.", max=num(save.player(CP_LIMIT), 0, True))
+        if key == CP_LIMIT and value < save.player(CP):
+            return t("Less than your CP, which is {n}. Raise the Max CP.", n=num(save.player(CP), 0, True))
+        return None
 
     def refresh(self) -> None:
         for key in self.boxes:
             self._write(key)
 
     def typed(self, key) -> bool:
+        fine = self._check(key)
+        if fine and key in (CP, CP_LIMIT):           # what was refused in the other box may fit now
+            other = CP_LIMIT if key == CP else CP
+            if self._check(other):
+                self._write(other)
+        return fine
+
+    def _check(self, key) -> bool:
         e, hint = self.boxes[key]
         save = self.app.save
         try:
@@ -66,6 +87,8 @@ class Player:
                 raise ValueError(t("It does not fit in the save. The maximum is {max}.", max=num(top, 0, True)) if value > 0 else tr("Type a number from 0 up."))
             if key == "MaxGarageMyCarNum_0" and value < len(save.cars()):
                 raise ValueError(t("You have {n} cars. Remove some first.", n=len(save.cars())))
+            if wrong := self._wallet(key, value):
+                raise ValueError(wrong)
             if value != save.player(key):
                 save.set_player(key, value)
                 self.app.pending()

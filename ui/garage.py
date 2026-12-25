@@ -15,7 +15,7 @@ from .kit import (BODY, BOLD, C, NUM, TITLE, Btn, Check, Levels, Overlay, Paint,
 from .look_copy import CopyLook
 from .neon import NeonPicker
 from .paint_picker import PaintPicker
-from .widgets import CarList, Compare, EngineChart, GearChart, GearHead, GearRow, Plate, Reels, Tiles
+from .widgets import CarList, Compare, EngineChart, GearChart, GearHead, GearRow, Plate, Reels, Tiles, about_engine
 
 START_KMH = sm.ROLLING_START_KMH
 GAIN = 0.05                      # seconds of launch that are worth mentioning
@@ -846,10 +846,11 @@ class Parts(Page):
         self.engine()
 
     def engine(self) -> None:
-        """Charts with the parts selected right now; dashed, the ones in the save."""
+        """Charts with the car as it is right now; dashed, as it is in the save."""
         car, saved = self.car, self.saved
-        now = None if car.swapped else engine_curve.curve(car.code, car.levels())
-        old = engine_curve.curve(saved.code, saved.levels()) if now and saved and not saved.swapped else None
+        pull = lambda c: engine_curve.pull(c.code, c.levels(), *c.gears(), c.grip_setup())
+        now = None if car.swapped else pull(car)
+        old = pull(saved) if now and saved and not saved.swapped else None
         if old and all(abs(a - b) < 1e-6 for a, b in zip(old["torque"], now["torque"])) and len(old["rpm"]) == len(now["rpm"]):
             old = None
         for c in self.charts:
@@ -857,12 +858,7 @@ class Parts(Page):
         if now is None:
             self.about.set(tr("The curves are not available for this car (engine swap or unknown car)."))
             return
-        text = [t("At the engine, with the parts selected below. Gearbox and body parts make it {v} PS at the wheels.", v=num(now["peak_power"][0] * now["wheels"], 0))]
-        if old:
-            text.append(tr("Dashed: the parts in the save."))
-        if now["filling"]:
-            text.append(tr("The line is with the turbo full. The filled area is what the turbo can give when you hold that rpm."))
-        self.about.set(" ".join(text))
+        self.about.set(about_engine(now))
 
 
 class LetterPicker(Overlay):

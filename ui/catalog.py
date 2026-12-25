@@ -12,7 +12,7 @@ from utils.save_file import SaveError
 from .garage import Logo
 from .kit import BODY, BOLD, TITLE, Btn, Paint, Scroll, Tabs, Text, Tip, col, entry, frame, line, maker_logo, num
 from .paint_picker import PaintPicker
-from .widgets import CarList, EngineChart
+from .widgets import CarList, EngineChart, about_engine
 
 CROP = (15, 14, 371, 245)           # the part of the thumbnails that has cars in it
 
@@ -210,10 +210,12 @@ class Catalog:
         self.groups = []
         for i, title in enumerate(("Engine", "Gearbox and drive", "Chassis", "Suspension, tires and air")):
             g = Specs(page, tr(title))
-            g.grid(row=3 + i // 2, column=i % 2, sticky="new", padx=(0, 20) if i % 2 == 0 else (20, 0), pady=(26, 0))
+            g.grid(row=4 + i // 2, column=i % 2, sticky="new", padx=(0, 20) if i % 2 == 0 else (20, 0), pady=(26, 0))
             self.groups.append(g)
-        Text(page, tr("Original car, without parts. The charts are worked out from the engine data the game uses, so their peak can differ a little from the official figure. Data from the game's files. Pictures © Genki, obtained from txr25info, by ddm999."), 14, "mu").grid(
-            row=5, column=0, columnspan=2, sticky="ew", pady=(18, 0))
+        self.about = Text(page, "", 15, "mu")
+        self.about.grid(row=3, column=0, columnspan=2, sticky="ew", pady=(8, 0))
+        Text(page, tr("Original car, without parts. Data from the game's files. Pictures © Genki, obtained from txr25info, by ddm999."), 14, "mu").grid(
+            row=6, column=0, columnspan=2, sticky="ew", pady=(18, 0))
         self.fill()
 
     def filter(self, maker) -> None:
@@ -256,11 +258,10 @@ class Catalog:
         for g, rows in zip(self.groups, rows_of(code) if s else ((), (), (), ())):
             g.set(rows)
         self.paint.set(code, self.paints.get(code) or car_colors.first_choice(code))
-        engine = engine_curve.curve(code)
-        if engine:
-            engine["filling"] = None                 # the sheet shows the figures of the original car
+        engine = engine_curve.pull(code)
         for c in self.charts:
             c.set(engine)
+        self.about.set(about_engine(engine) if engine else "")
         self.refresh()
         if moved:
             self.scroll.top()

@@ -24,6 +24,7 @@ _DIR = os.path.dirname(__file__)
 IDLE_FLOOR = 792.5916165976388      # rpm the engine never drops below in the simulation
 RPM_TO_RAD = 0.10471975511965977
 RAD_TO_RPM = 9.549296585513721
+WATTS_PER_PS = 735.5
 DRIVER_WEIGHT = 100.0               # kg added by the game when it rates a car
 SHIFT_UP_MINUS_RPM = 200.0          # shift-up point = redline - this
 MAX_PU_LEVEL = 9
@@ -82,8 +83,11 @@ def _interp(arr: list, x: float) -> float:
 
 
 def _torque_map(level: dict) -> list:
+    """The engine curve as the game builds it: one value every 400 rpm, plus the exact peaks of torque and power
+    when they fall between two of those."""
     max_rpm = level["Maxrpm"]
     top = level["MaxTorque_kg_m"]
+    torque_rpm, power_rpm = level["MaxTorquerpm"], level["MaxPowerrpm"]
     out = [0.0, 0.0]
     for i, value in enumerate(level["RpmData"]):
         rpm = (i + 1) * 400
@@ -92,6 +96,10 @@ def _torque_map(level: dict) -> list:
             out.append(0.0)
             break
         out.append(value / top)
+        if rpm < torque_rpm < rpm + 400:
+            out += [torque_rpm / max_rpm, 1.0]
+        if rpm < power_rpm < rpm + 400:
+            out += [power_rpm / max_rpm, min(level["MaxPower_ps"] * WATTS_PER_PS / (power_rpm * RPM_TO_RAD) / (top * 9.8), 1.0)]
     return out
 
 
@@ -151,6 +159,8 @@ def _turbo_step(s: list, rpm: float, dt: float, shifting: bool = False) -> float
     raw = omega * omega * TURBO_K
     s[2] = raw
     pressure = raw if raw < target else target
+    if len(s) > 7:                                   # someone wants to know how the run went
+        s[7].append((rpm, pressure, shifting))
     return (1.0 + pressure) / (1.0 + max_boost)
 
 
@@ -584,6 +594,8 @@ def _parameters(code: str, levels: dict, setup: dict | None = None) -> dict | No
         "torque_kgm": torque_kgm,
         "engine_kgm": torque_nm / 9.8,          # at the engine, before gearbox and body
         "tmap": _torque_map(level),
+        "torque_rpm": level["MaxTorquerpm"],
+        "power_rpm": level["MaxPowerrpm"],
         "radius": (car["RTireWidth"] * car["RTireOblateness"] * 0.001 + car["RTireInch"] * 2.54 * 0.5) * 0.01,
         "cd": car["Cd"] * body[3],
         "area": (car["Height"] - car["GroundCearance"]) / 1000.0 * (car["Width"] / 1000.0),

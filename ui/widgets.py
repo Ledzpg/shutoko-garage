@@ -253,10 +253,25 @@ class GearChart(Paint):
                 self.text(X(v), h - 16, str(v) if v else "0 km/h", 13, "mu")
 
 
-class EngineChart(Paint):
-    """Power or torque of the engine along the rpm range. Point at it to read a value."""
+def about_engine(now) -> str:
+    """What the two figures and the lines of the charts mean, one paragraph for each."""
+    turbo = now["boost"] is not None
+    out = [tr("Game's garage: the number the game shows for this car. It counts the turbo as always full, even at low rpm.") if turbo
+           else tr("Game's garage: the number the game shows for this car.")]
+    text = [tr("From a standstill: an estimate of what the engine gives with the throttle floored. It is what the lines draw.")]
+    if turbo:
+        text.append(tr("The turbo takes time to fill, so the torque peak is usually lower and comes later. In 1st gear it starts empty; in 2nd it is already spinning."))
+    if round(now["peak_power"][0]) > now["sheet"]["power"][0]:
+        text.append(tr("Here the power passes the garage number because the game's table ends a little before the rev limit."))
+    return "\n".join([*out, " ".join(text)])
 
-    def __init__(self, master, kind, height=250) -> None:
+
+class EngineChart(Paint):
+    """Power or torque of the engine: the figure of the game's garage beside the one of the hardest acceleration, which
+    the lines draw (see ``engine_curve.pull``): 1st gear, and in gray 2nd, when a turbo makes it different.
+    Point at it to read a value."""
+
+    def __init__(self, master, kind, height=296) -> None:
         super().__init__(master, 300, height, "bg")
         self.kind, self.now, self.saved, self.at = kind, None, None, None
         self.bind("<Motion>", lambda e: self._point(e.x / self.k))
@@ -270,6 +285,14 @@ class EngineChart(Paint):
         self.now, self.saved = now, saved
         self.redraw()
 
+    def _figure(self, x, name, value, digits, unit, rpm, more, change) -> None:
+        self.text(x, 52, name, 14, "ink", BOLD)
+        item = self.text(x, 78, num(value, digits), 26, "ink", TITLE)
+        item = self.text(self.bbox(item)[2] / self.k + 5, 81, unit, 15, "mu")
+        if change and abs(change) >= .5 * 10 ** -digits:
+            self.text(self.bbox(item)[2] / self.k + 10, 81, ("+" if change > 0 else "−") + num(abs(change), digits), 15, "up" if change > 0 else "wn", BOLD)
+        self.text(x, 103, t("at {rpm} rpm", rpm=num(round(rpm, -2) if more or digits else rpm, 0, True)) + more, 14, "mu")
+
     def draw(self) -> None:
         w, h, key = self.w, self.h, self.kind
         self.box(0, 0, w, h, 12, "pn")
@@ -279,25 +302,24 @@ class EngineChart(Paint):
             return
         unit, digits = (tr("PS"), 0) if key == "power" else ("kgfm", 1)
         data, rpms = self.now[key], self.now["rpm"]
-        x0, x1, top, base = 50, w - 18, 82, h - 34
+        x0, x1, top, base = 50, w - 18, 130, h - 34
         end = max(self.now["redline"], self.saved["redline"] if self.saved else 0)
-        peak, peak_rpm = self.now["peak_" + key]
+        peak, peak_rpm, peak_gear = self.now["peak_" + key]
+        second, boost = self.now["second"], self.now["boost"]
         high = max(peak, self.saved["peak_" + key][0] if self.saved else 0) * 1.04
         step = next(s for s in (1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000) if high / s <= 4)
         X = lambda r: x0 + (x1 - x0) * r / end
         Y = lambda v: base - (base - top) * v / high
 
-        shown, shown_rpm = peak, peak_rpm            # the peak, or the value under the pointer
+        shown, shown_rpm, more = peak, peak_rpm, t(", in {gear}", gear=ordinal(peak_gear)) if second else ""     # the peak, or the value under the pointer
         if self.at is not None and X(rpms[0]) <= self.at <= X(rpms[-1]):
             i = min(range(len(rpms)), key=lambda n: abs(X(rpms[n]) - self.at))
             shown, shown_rpm = data[i], rpms[i]
-        item = self.text(16, 48, num(shown, digits), 28, "ink", TITLE)
-        end_x = self.bbox(item)[2] / self.k
-        item = self.text(end_x + 6, 51, unit + " " + t("at {rpm} rpm", rpm=num(shown_rpm, 0, True)), 15, "mu")
-        if self.saved and shown_rpm == peak_rpm:
-            d = peak - self.saved["peak_" + key][0]
-            if abs(d) >= .5 * 10 ** -digits:
-                self.text(self.bbox(item)[2] / self.k + 12, 51, ("+" if d > 0 else "−") + num(abs(d), digits), 15, "up" if d > 0 else "wn", BOLD)
+            more = t(", turbo at {v} bar", v=num(boost[i], 2)) if boost else ""
+        sheet, sheet_rpm = self.now["sheet"][key]
+        before = self.saved and (self.saved["sheet"][key][0], self.saved["peak_" + key][0])
+        self._figure(16, tr("Game's garage"), sheet, 0, unit, sheet_rpm, "", before and sheet - before[0])
+        self._figure(max(160, w * .42), tr("From a standstill"), shown, digits, unit, shown_rpm, more, before and shown_rpm == peak_rpm and peak - before[1])
 
         v = 0
         while v <= high:
@@ -307,8 +329,15 @@ class EngineChart(Paint):
         for r in range(0, int(end) + 1, 2000):
             self.text(min(X(r), w - 32), h - 17, num(r, 0, True) if r else "0 rpm", 13, "mu", BODY, "w" if not r else "center")
         flat = lambda src, values: [self.px(c) for r, q in zip(src["rpm"], values) for c in (X(r), Y(q))]
-        low = self.now["filling"]
-        self.create_polygon(self.px(X(rpms[0])), self.px(base), *flat(self.now, (low or self.now)[key]), self.px(X(rpms[-1])), self.px(base), fill=col("rs"), width=0)
+        self.create_polygon(self.px(X(rpms[0])), self.px(base), *flat(self.now, data), self.px(X(rpms[-1])), self.px(base), fill=col("rs"), width=0)
+        if second:
+            self.create_line(*flat(second, second[key]), fill=col("mu"), width=max(1, self.px(2)), joinstyle="round")
+            x = w - 16
+            for name, color, size in ((tr("2nd gear"), "mu", 2), (tr("1st gear"), "ink", 2.5)):
+                item = self.text(x, 22, name, 14, color, BODY, "e")
+                x = self.bbox(item)[0] / self.k - 8
+                self.create_line(self.px(x - 20), self.px(22), self.px(x), self.px(22), fill=col(color), width=max(1, self.px(size)))
+                x -= 36
         if self.saved:
             self.create_line(*flat(self.saved, self.saved[key]), fill=col("mu"), width=max(1, self.px(1.5)), dash=(5, 4))
         self.create_line(self.px(X(self.now["redline"])), self.px(top), self.px(X(self.now["redline"])), self.px(base), fill=col("ac"), width=max(1, self.px(2)))
