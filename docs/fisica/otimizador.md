@@ -58,3 +58,7 @@ Entre as curvas, usa as mesmas fórmulas de [empurrão, arrasto e rolamento](spe
 Um conjunto perde pontos quando a 1ª não passa de 65 km/h, quando uma marcha não chega a pelo menos 3% mais que a anterior, ou quando a queda entre duas marchas passa de 1,5 vez. Diferenças menores que 0,03 s não trocam as suas marchas.
 
 O código está em [`utils/road_gears.py`](../../utils/road_gears.py).
+
+---
+
+[Índice](README.md) · Anterior: [O que não faz nada](o-que-nao-faz-nada.md)

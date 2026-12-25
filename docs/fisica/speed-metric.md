@@ -145,3 +145,7 @@ Motor, escape, admissão e freios são pesados pelo tamanho: cilindrada, comprim
 - **A conta bate com a tela do jogo.** Refizemos a corrida inteira fora do jogo e comparamos com 11 leituras da tela de ajuste, em três carros. As 11 saíram iguais até a segunda casa.
 - **A carroceria 4 pesa mais que a 3.** As duas somam 20 kg, mas a 3 tira 5% do peso e a 4 tira 4%. A 4 ainda ganha em arrasto e rendimento.
 - **Só a troca de marcha tem tempo morto.** Aderência, turbo e nitro não aparecem em nenhum ponto da função.
+
+---
+
+[Índice](README.md) · Próxima: [Motor, turbo e nitro](motor-e-turbo.md)

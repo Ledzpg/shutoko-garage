@@ -159,3 +159,7 @@ A 300 km/h, 0,37 segundo são 31 metros. É também só até aí que o ar do rad
 - **A temperatura do disco não volta para a força do freio.** Ela só é lida pelo brilho e pelo som.
 - **O multiplicador do bloqueio existe e vale 1 em todos os níveis.** Outra coluna da tabela vai de 0,2 a 1,0, mas não é ela que entra nesta conta.
 - **O vácuo é forte**: 70% a menos de arrasto, contra 25% da melhor carroceria.
+
+---
+
+[Índice](README.md) · Anterior: [Suspensão e alinhamento](suspensao.md) · Próxima: [Trânsito](transito.md)

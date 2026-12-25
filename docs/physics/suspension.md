@@ -160,3 +160,7 @@ D_{yaw} = D_0 \cdot (1 - |steer|)
 - **The bar does not move weight between the tires.** The weight on a tire comes only from the spring.
 - **The rear spring is worked out with the front coefficient.** It is a slip in the code, with no effect today because no car has different values for the two.
 - **Camber works the other way around from a real car.** Negative, it pushes the wheel away from the car.
+
+---
+
+[Contents](README.md) · Previous: [Grip](grip.md) · Next: [Brakes, differential and air](brakes-differential-aero.md)

@@ -122,3 +122,7 @@ The speed difference never counts as less than 1 km/h. For oncoming traffic the 
 - **They do not change lanes.** Their brain is the one rivals use (`BTService_LaneChange`), but outside battles the table of rules gives a single option, the center of the current lane.
 - **Traffic jams are off.** `UpdateCourseTrafficJam` only calls `ClearTrafficJamInfo`. We searched every file of the game for `AddTrafficJamInfo`, and nothing calls it.
 - **The horn is off.** `IA_NIG_Horn` appears only in the list of controls, and the condition that would make a car move over (`bRangedHorn`) is never turned on.
+
+---
+
+[Contents](README.md) · Previous: [Brakes, differential and air](brakes-differential-aero.md) · Next: [What does nothing](what-does-nothing.md)

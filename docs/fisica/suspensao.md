@@ -160,3 +160,7 @@ D_{giro} = D_0 \cdot (1 - |volante|)
 - **A barra não transfere peso entre os pneus.** O peso sobre o pneu vem só da mola.
 - **A mola traseira é calculada com o coeficiente da dianteira.** É um engano no código, sem efeito hoje, porque nenhum carro tem os dois diferentes.
 - **A cambagem funciona ao contrário de um carro de verdade.** Negativa, ela empurra a roda para fora do carro.
+
+---
+
+[Índice](README.md) · Anterior: [Aderência](aderencia.md) · Próxima: [Freios, diferencial e ar](freios-diferencial-aero.md)

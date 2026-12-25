@@ -151,3 +151,7 @@ São 6,5 kg de água e 4 kg de óleo. O ar que esfria cresce com a velocidade s�
 - **O turbo do cálculo bate com o do jogo.** Num BNR34 com motor 9, o jogo mostrou 0,31 bar 0,16 s depois do GO. A conta dá 0,30, sem ajustar nada.
 - **A raiz quadrada faz diferença.** Com escape e admissão no máximo, o valor de enchimento é 1,6 × 1,25 = 2, mas a turbina só recebe √2, ou 41% a mais de empurrão.
 - **Válvula, freio e nitro não mudam a mistura das curvas.** Só a pressão entra nela.
+
+---
+
+[Índice](README.md) · Anterior: [Speed Metric](speed-metric.md) · Próxima: [Aderência](aderencia.md)

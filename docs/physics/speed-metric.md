@@ -145,3 +145,7 @@ Engine, exhaust, intake and brakes are weighed by their size: displacement, car 
 - **The math matches the game's screen.** We rebuilt the whole run outside the game and compared it with 11 readings of the tuning screen, on three cars. All 11 were equal to the second decimal.
 - **Body 4 weighs more than body 3.** Both add 20 kg, but level 3 takes 5% off the weight and level 4 takes 4%. Level 4 still wins on drag and efficiency.
 - **Only shifting costs dead time.** Grip, turbo and nitro do not appear anywhere in the function.
+
+---
+
+[Contents](README.md) · Next: [Engine, turbo and nitro](engine-and-turbo.md)

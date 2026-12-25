@@ -151,3 +151,7 @@ There are 6.5 kg of water and 4 kg of oil. The cooling air grows with speed only
 - **The calculated turbo matches the game's.** On a BNR34 with engine 9, the game showed 0.31 bar 0.16 s after GO. The math gives 0.30, with nothing adjusted.
 - **The square root matters.** With the best exhaust and intake, the filling value is 1.6 × 1.25 = 2, but the turbine only gets √2, or 41% more push.
 - **Wastegate, brakes and nitro do not change the mix of the curves.** Only the pressure does.
+
+---
+
+[Contents](README.md) · Previous: [Speed Metric](speed-metric.md) · Next: [Grip](grip.md)

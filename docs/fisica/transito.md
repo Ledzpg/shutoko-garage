@@ -122,3 +122,7 @@ A diferença de velocidade nunca conta como menos de 1 km/h. Na contramão as du
 - **Eles não trocam de faixa.** A inteligência é a dos rivais (`BTService_LaneChange`), mas fora de batalha a tabela de regras só dá uma opção, o centro da faixa atual.
 - **O congestionamento está desligado.** `UpdateCourseTrafficJam` só chama `ClearTrafficJamInfo`. Procuramos `AddTrafficJamInfo` em todos os arquivos do jogo, e nada a chama.
 - **A buzina está desligada.** `IA_NIG_Horn` só aparece na lista de controles, e a condição que faria um carro sair da frente (`bRangedHorn`) nunca é ligada.
+
+---
+
+[Índice](README.md) · Anterior: [Freios, diferencial e ar](freios-diferencial-aero.md) · Próxima: [O que não faz nada](o-que-nao-faz-nada.md)

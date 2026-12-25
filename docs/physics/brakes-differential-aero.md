@@ -159,3 +159,7 @@ At 300 km/h, 0.37 seconds is 31 meters. That is also the only range where the ai
 - **The disc temperature never comes back to the brake force.** Only the glow and the sound read it.
 - **The lock multiplier exists and is 1 at every level.** Another column of the table goes from 0.2 to 1.0, but it is not the one used here.
 - **The slipstream is strong**: 70% less drag, against 25% from the best body.
+
+---
+
+[Contents](README.md) · Previous: [Suspension and alignment](suspension.md) · Next: [Traffic](traffic.md)

@@ -49,3 +49,7 @@ T^4 - T_{air}^4
 **LSD with initial torque 0.** The differential is only created if `initial > 0` or if the car is AWD. Without it the [lock](brakes-differential-aero.md#differential) is zero.
 
 **Rear spring.** `Compute Suspension Tune` uses `front_default_suspension_coef` on both axles.
+
+---
+
+[Contents](README.md) · Previous: [Traffic](traffic.md) · Next: [How the gear search works](optimizer.md)

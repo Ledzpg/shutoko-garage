@@ -49,3 +49,7 @@ T^4 - T_{ar}^4
 **LSD com initial torque 0.** O diferencial só é criado se `initial > 0` ou se o carro for 4x4. Sem ele, o [bloqueio](freios-diferencial-aero.md#diferencial) é zero.
 
 **Mola traseira.** `Compute Suspension Tune` usa `front_default_suspension_coef` nos dois eixos.
+
+---
+
+[Índice](README.md) · Anterior: [Trânsito](transito.md) · Próxima: [Como funciona a busca de marchas](otimizador.md)

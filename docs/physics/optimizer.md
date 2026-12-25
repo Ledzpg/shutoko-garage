@@ -58,3 +58,7 @@ Between corners it uses the same formulas for [push, drag and rolling](speed-met
 A set of gears loses points when 1st does not go past 65 km/h, when a gear does not reach at least 3% more than the one before, or when the ratio falls by more than 1.5 times between two gears. Differences under 0.03 s do not change your gears.
 
 The code is in [`utils/road_gears.py`](../../utils/road_gears.py).
+
+---
+
+[Contents](README.md) · Previous: [What does nothing](what-does-nothing.md)

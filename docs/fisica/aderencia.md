@@ -193,3 +193,7 @@ Nos dois, a cada passo o jogo anda 30% do caminho até o valor calculado.
 - **O eixo da frente é quase sempre o limite.** Por causa do 1,4 atrás, o carro tende a sair de frente enquanto as rodas de trás não patinam.
 - **Repetimos a conta do pneu 400 vezes com o próprio código do jogo**, em ângulos, pesos, velocidades e cambagens sorteados, para conferir as fórmulas acima.
 - **A tração de 162 dos 164 carros é 1,45.** O que separa um carro do outro nas curvas é a aderência lateral, o peso e a posição dele.
+
+---
+
+[Índice](README.md) · Anterior: [Motor, turbo e nitro](motor-e-turbo.md) · Próxima: [Suspensão e alinhamento](suspensao.md)

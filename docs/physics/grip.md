@@ -193,3 +193,7 @@ In both, at every step the game moves 30% of the way to the calculated value.
 - **The front axle is almost always the limit.** Because of the 1.4 at the rear, the car tends to understeer as long as the rear wheels do not spin.
 - **We repeated the tire math 400 times with the game's own code**, with random angles, weights, speeds and cambers, to check the formulas above.
 - **Driving grip is 1.45 in 162 of the 164 cars.** What sets cars apart in corners is their sideways grip, their weight and where it sits.
+
+---
+
+[Contents](README.md) · Previous: [Engine, turbo and nitro](engine-and-turbo.md) · Next: [Suspension and alignment](suspension.md)
