@@ -7,8 +7,8 @@
 Seus carros ficam à esquerda, com o Speed Metric de cada um. Clique em um para abrir; os números do topo acompanham tudo o que você muda. **Ctrl+Z** desfaz, um passo por vez.
 
 - **Marchas.** Cada marcha com a sua velocidade. A parte grossa da barra é a faixa que o jogo recomenda; um valor fora dela muda de cor. A busca das melhores marchas usa as peças que estão no carro e tem dois objetivos: *Equilibrado*, para o mapa inteiro, e *Maior Speed Metric*. A relação e a velocidade sugeridas para cada marcha aparecem ao lado das atuais, e em linha tracejada no gráfico, antes de qualquer mudança. [Como funciona](fisica/otimizador.md).
-- **Suspensão**, **diferencial e freios.** Os mesmos números e limites dos menus do jogo. Um sintoma, como sair de frente ao frear, vira sugestões do que mudar. Se você não quer mexer valor por valor, há perfis prontos:
-  - **C1** e **Wangan** vêm de uma simulação nas pistas do jogo, com as curvas, as subidas e o [trânsito](fisica/transito.md) de lá. O ajuste depende das peças que o carro tem agora, então aperte de novo quando instalar peças melhores. Com transmissão nível 1 ou mais, as marchas também mudam: o programa simula uma batalha com as peças instaladas, o que leva alguns segundos. Elas são as mesmas nos dois perfis e servem para o mapa inteiro, com arrancada rápida no começo da batalha e velocidade final para o Wangan. Ainda não foram testados na pista.
+- **Suspensão**, **diferencial e freios.** Os mesmos números e limites dos menus do jogo. O quadro *O que o carro está fazendo?* transforma um sintoma, como sair de frente na entrada da curva, em sugestões do que mudar. Se você não quer mexer valor por valor, há perfis prontos:
+  - **C1** e **Wangan** vêm de uma simulação nas pistas do jogo, com as curvas, as subidas e o [trânsito](fisica/transito.md) de lá. O ajuste depende das peças que o carro tem agora, então aperte de novo quando instalar peças melhores. Com câmbio nível 1 ou melhor, as marchas também mudam: o programa simula uma batalha com as peças instaladas, o que leva alguns segundos. Elas são as mesmas nos dois perfis e servem para o mapa inteiro, com arrancada rápida no começo da batalha e velocidade final para o Wangan. Esses ajustes ainda não foram testados dentro do jogo.
   - **Os seus** ficam guardados para todos os carros daquele modelo.
   - **grey** carrega os valores de suspensão, diferencial, freios e alinhamento, incluindo o offset das rodas, do [guia de grey](https://steamcommunity.com/sharedfiles/filedetails/?id=3576069208) no Steam, para os carros que ele cobre. Alguns têm meio ponto, como −2,5, que o menu do jogo não permite definir.
 - **Pneus.** O composto é um só para as quatro rodas, como no jogo. A tela mostra quantos km cada composto dura no C1 e no Wangan até começar a perder aderência, com as peças do carro. [Como o pneu gasta](fisica/aderencia.md#desgaste).
@@ -20,7 +20,7 @@ Seus carros ficam à esquerda, com o Speed Metric de cada um. Clique em um para 
 
 Em alguns carros, como os de rivais, o jogo não deixa mudar as marchas nem os ajustes. O programa avisa e pergunta antes de mudar um deles, e os perfis C1 e Wangan ficam apagados.
 
-**Opções do carro** tem quilometragem, troca de chassi, motor e aura, presets para exportar e importar, e a remoção do carro.
+**Opções do carro** é onde você muda a quilometragem, troca o chassi, o motor ou a aura, exporta e importa presets e remove o carro.
 
 ## Carros do jogo
 

@@ -1,11 +1,11 @@
 <p align="center"><img src="img/icon.png" width="112" alt=""></p>
 <h1 align="center">Shutoko Garage</h1>
-<p align="center">Garagem, acerto e editor de save do <b>Tokyo Xtreme Racer 2025</b>, o jogo da série <b>Shutokou Battle</b> (首都高バトル).</p>
+<p align="center">Garagem, acerto e editor de save do <b>Tokyo Xtreme Racer 2025</b>, um jogo da série <b>Shutokou Battle</b> (首都高バトル).</p>
 <p align="center"><a href="https://github.com/Ledzpg/shutoko-garage/releases/latest"><b>Baixar para Windows</b></a> · <a href="docs/manual.pt-BR.md">Manual</a> · <a href="docs/fisica/README.md">Como funciona a física do jogo</a> · <a href="README.md">English</a></p>
 
 ![Marchas de um Skyline GT-R, com a velocidade de cada uma, o Speed Metric e o resultado da busca de marchas](docs/img/gears.pt.png)
 
-O Shutoko Garage abre o seu save, mostra os carros como o jogo mostra e calcula o efeito de cada mudança antes de gravar qualquer coisa: Speed Metric, velocidade máxima, 0 a 150 km/h, potência e torque.
+O Shutoko Garage abre o seu save, mostra os carros como o jogo mostra e calcula o efeito de cada mudança antes de gravar qualquer coisa: Speed Metric (o número de desempenho que o jogo dá a cada carro), velocidade máxima, 0 a 150 km/h, potência e torque.
 
 ## O que ele faz
 
@@ -31,7 +31,7 @@ Um deles exige 20 vinis no carro. O programa alinha logos das equipes e dos opon
 
 ![Vinte logos de equipes vencidas em fileira nas laterais do carro](docs/img/logos.pt.png)
 
-Ele também edita dinheiro, pontos e quilometragem, desbloqueia carros e peças, exporta e importa presets de carros e tem tema claro. Em português do Brasil e inglês.
+Ele também edita dinheiro, pontos e quilometragem, desbloqueia carros, vinis, adesivos e auras, exporta e importa presets de carros e tem tema claro. Em português do Brasil e inglês.
 
 ## Instalação
 
@@ -44,7 +44,7 @@ O Windows pode mostrar uma tela azul, "O Windows protegeu o computador", porque 
 
 - Nada vai para o jogo até você apertar **Revisar e salvar**, que antes lista todas as mudanças.
 - A cada gravação, o programa confere se o jogo está fechado, guarda uma cópia com data e hora e lê o arquivo novo de volta para conferir. **Mais > Restaurar uma cópia** volta para qualquer uma delas.
-- Os números são estimativas feitas com as fórmulas do próprio jogo. Eles batem com a tela de tuning nos carros que comparamos, com diferença de alguns décimos.
+- Os números são estimativas feitas com as fórmulas do próprio jogo. Nos carros que comparamos, o Speed Metric bateu com o da tela de tuning do jogo, com diferença de no máximo alguns décimos de ponto.
 - Os ajustes para oponentes, as placas, as cores, o neon e os adesivos seguem as regras dos arquivos do jogo, mas nem tudo foi experimentado dentro dele. Se algo for recusado, [abra uma issue](https://github.com/Ledzpg/shutoko-garage/issues).
 
 ## De onde veio

@@ -13,7 +13,7 @@ FRONT, REAR = "Front", "Rear"
 SPRINGS = [
     ("Springs", "Higher leans less but feels the bumps more", "Spring", -5, 5, 1),
     ("Dampers", "Higher settles the car faster", "Dumper", -15, 15, 1),
-    ("Damper balance", "Splits the force between extending and compressing", "DumperBalance", 0, 100, 1),
+    ("Damper balance", "Higher holds the extension more, lower the compression", "DumperBalance", 0, 100, 1),
     ("Anti-roll bar", "Softer keeps the car calmer when you brake in a corner", "Stabilizer", -5, 5, 1),
 ]
 HEIGHT = [
@@ -22,7 +22,7 @@ HEIGHT = [
     ("Toe", "Points the wheels in (+) or out (−). 0 is the fastest", "Toe", -5, 5, 1),
     ("Wheel offset", "Mostly for the look, almost no effect on handling", "Offset", 0, 100, 10),
 ]
-BRAKES = [("Brake balance", "Lower brakes less on that end", "BrakeBalane", -10, 0, 1)]
+BRAKES = [("Brake balance", "Lower brakes less on that axle", "BrakeBalane", -10, 0, 1)]
 DIFF = [
     ("Pre-load", "How much both wheels always pull together", "LSD{}InitialTorque", 0, 10, 1),
     ("Lock", "Higher puts more power down, but turns less", "LSD{}Ratio", 0, 10, 1),
@@ -39,8 +39,8 @@ for _group in (SPRINGS, HEIGHT, BRAKES, DIFF):
 _RANGE |= {"set:TorqueBalane": (0, 100, 1), "set:LSDCenterInitialTorque": (0, 10, 1), "set:LSDCenterRatio": (0, 10, 1),
            "set:TCS": (0, 1, 1), "set:ABS": (0, 1, 1)}
 _LABEL |= {"set:TorqueBalane": ("Torque to the rear", None), "set:TCS": ("Traction control (TCS)", None),
-           "set:ABS": ("Anti-lock brakes (ABS)", None), "set:LSDCenterInitialTorque": ("Centre pre-load", None),
-           "set:LSDCenterRatio": ("Centre lock", None), "set:Downforce": ("Downforce", None),
+           "set:ABS": ("Anti-lock brakes (ABS)", None), "set:LSDCenterInitialTorque": ("Center pre-load", None),
+           "set:LSDCenterRatio": ("Center lock", None), "set:Downforce": ("Downforce", None),
            "set:TractionControl": ("Traction control", None), "final": ("Final gear", None),
            "reverse": ("Reverse gear", None), "mileage": ("Mileage", None), "code": ("Chassis", None),
            "engine": ("Engine", None), "aura": ("Aura", None)}
@@ -48,7 +48,7 @@ for _axle in (FRONT, REAR):
     _s = _axle.lower()
     _LABEL |= {f"compound:{_s}": ("Tire compound", None), f"tire:{_s}:Width_0": ("Width", _axle),
                f"tire:{_s}:Inchi_0": ("Rim", _axle), f"tire:{_s}:AspectRatio_0": ("Profile", _axle),
-               f"tire:{_s}:Pulling_0": ("Stretch", _axle), f"disc:{_s}:RotorScale_0": ("Brake disc", _axle),
+               f"tire:{_s}:Pulling_0": ("Tire stretch", _axle), f"disc:{_s}:RotorScale_0": ("Brake disc", _axle),
                f"disc:{_s}:CaliperAngle_0": ("Caliper angle", _axle)}
 
 PARTS = {"PowerUnit": "Engine", "IntakeSystem": "Intake", "ExhaustSystem": "Exhaust", "Transmission": "Gearbox",
@@ -88,7 +88,7 @@ def plate_text(car) -> str:
     return ", ".join([f"{plates.area_label(p['Area_0'])} {plates.class_text(p)} {plates.letter(p['CharactorIndex_0'])} {plates.number_text(p)}"] + use)
 
 
-SUMMARY = {"paint": ("Paint", paint_text), "plate": ("Licence plate", plate_text)}
+SUMMARY = {"paint": ("Paint", paint_text), "plate": ("License plate", plate_text)}
 
 
 def label(name: str) -> str:

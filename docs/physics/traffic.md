@@ -51,7 +51,7 @@ The lane is drawn at random when the car is created. We did not confirm whether 
 
 ## Traffic jams
 
-On some stretches the game switches to another table, with up to **23 cars** going your way. The distance between them drops to about 30 m on the C1 and 46 m on the Wangan.
+On some stretches the game switches to another table, with up to **23 cars** going your way. On the Wangan and Yokohane they also start to appear from farther away, at 525 m. The distance between them drops to about 30 m on the C1 and 46 m on the Wangan.
 
 The map has eight of these stretches:
 
@@ -79,4 +79,4 @@ The 10 m are the length of two cars. This sum is ours, not the game's.
 | 250 km/h | 1.1 s | 1.5 s |
 | 300 km/h | 0.9 s | 1.2 s |
 
-This is why grip matters so much in traffic: **what limits the dodge is the tire and the weight of the car**, far more than the springs or the stabilizers. We used these numbers to choose the program's C1 and Wangan settings.
+This is why grip matters so much in traffic: **what limits the dodge is the tire and the weight of the car**, far more than the springs or the anti-roll bars. We used these numbers to choose the program's C1 and Wangan settings.

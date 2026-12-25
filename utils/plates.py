@@ -1,4 +1,4 @@
-"""Licence plate rules, taken from the game's plate screen.
+"""License plate rules, taken from the game's plate screen.
 
 A plate is a dict with the names used in the save. The kind of car decides the first digits, the plate color
 and, together with the use (private or business), the letters.

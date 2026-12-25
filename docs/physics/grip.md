@@ -26,7 +26,7 @@ What a tire spends pushing forward it cannot spend holding the corner:
 
 ![Friction ellipse: the more force used to drive, the less is left to corner](../img/friction-ellipse.en.svg)
 
-Using half of the driving limit still leaves 87% for the corner. Using 90% leaves 44%. **If the wheel spins, the corner gets zero.** That is why a rear-wheel drive car goes sideways at once when you press too hard.
+Using half of the driving limit still leaves 87% for the corner. Using 90% leaves 44%. **If the wheel spins, the corner gets zero.** That is why a rear-wheel drive car goes sideways at once when you press the throttle too hard.
 
 ## Slip angle
 

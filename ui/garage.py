@@ -645,7 +645,7 @@ class Assistant:
             return tr("Fit a level 1 suspension or differential first: without them the game has nothing to adjust.")
         if self._gear_key():
             return tr("Suspension, differential and gears for the parts of this car. Fit better parts and press again.")
-        return tr("Suspension and differential for the parts of this car. The gears stay as they are: the game only lets you change them with a level 1 transmission.")
+        return tr("Suspension and differential for the parts of this car. The gears stay as they are: the game only lets you change them with a level 1 gearbox or better.")
 
     def use_ready(self, name) -> None:
         """Settings at once from the table; gears from a simulation of the parts in the car, which takes a few seconds."""
@@ -815,8 +815,8 @@ class Drivetrain(WithAssistant):
         self.heading(box, "Traction and aids")
         for title, hint, name, kind in (
                 ("Torque to the rear", "The rest goes to the front wheels", "set:TorqueBalane", "step"),
-                ("Centre pre-load", "Ignored by cars with an electronic centre differential", "set:LSDCenterInitialTorque", "step"),
-                ("Centre lock", "Ignored by cars with an electronic centre differential", "set:LSDCenterRatio", "step"),
+                ("Center pre-load", "Ignored by cars with an electronic center differential", "set:LSDCenterInitialTorque", "step"),
+                ("Center lock", "Ignored by cars with an electronic center differential", "set:LSDCenterRatio", "step"),
                 ("Traction control (TCS)", "Keeps a spinning wheel at the limit of its grip", "set:TCS", "toggle"),
                 ("Anti-lock brakes (ABS)", "Keeps the wheels from locking under braking", "set:ABS", "toggle")):
             self.rows.append(ValueRow(self, box, title, hint, [name], kind))
@@ -845,8 +845,8 @@ class Tires(Page):
             for i, w in enumerate(self.km[compound]):
                 w.grid(row=0, column=1 + i, padx=(16, 0))
             line(row).grid(row=1, column=0, columnspan=3, sticky="ew")
-        Text(self.life, tr("Driving at full pace until the grip starts to fall; at twice that the tire is finished. It is a simulation with the parts of this car, "
-                           "for the game's option that shows oil and water temperature turned on. With it off, tires only wear in battles, but twice as fast."),
+        Text(self.life, tr("Distance at full pace until the grip starts to fall; at twice that distance the tire is worn out. It is a simulation with the parts of this car, "
+                           "and it assumes that the game's option to show oil and water temperature is on. With that option off, tires only wear in battles, but twice as fast."),
              15, "mu").pack(fill="x", pady=(8, 0))
         box = frame(self.frame)
         box.pack(fill="x", pady=(0, 22))
@@ -854,9 +854,9 @@ class Tires(Page):
         self.heading(box, "Tires and wheels", (F.FRONT, F.REAR))
         for title, hint, name in (
                 ("Width", "The sizes this car takes in the game", "tire:{}:Width_0"),
-                ("Rim", "The profile follows, to keep the wheel the same size", "tire:{}:Inchi_0"),
+                ("Rim", "The profile follows, to keep the same outside size", "tire:{}:Inchi_0"),
                 ("Profile", "Worked out by the game from the width and the rim", "tire:{}:AspectRatio_0"),
-                ("Stretch", "Makes the tire narrower on the wheel, mostly for the look", "tire:{}:Pulling_0")):
+                ("Tire stretch", "Makes the tire narrower on the wheel, mostly for the look", "tire:{}:Pulling_0")):
             names = [name.format(s) for s in ("front", "rear")]
             self.rows.append(ValueRow(self, box, title, hint, names, tip=[n.replace(":", "_") for n in names]))
         box = frame(self.frame)
@@ -1025,7 +1025,7 @@ class Look(Page):
              16, "mu", width=300).pack(side="left", fill="x", expand=True, padx=(0, 24))
         Btn(row, tr("Copy to other cars"), self.garage.copy_look, "raised", 44, None, 16, 20).pack(side="right")
 
-        self.heading(right, "Licence plate")
+        self.heading(right, "License plate")
         self.plate = Plate(right)
         self.plate.pack(anchor="w", pady=(16, 0))
         self.warning = frame(right)

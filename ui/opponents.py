@@ -91,7 +91,8 @@ class AddCar(Overlay):
             self.paragraph(tr("The car goes in with every part at the original level, as this opponent asks."), size=15)
         else:
             self.paragraph(tr("The car goes in with the best parts that this opponent accepts and that you have already unlocked in the perks, gears worked out for them "
-                              "and the suggested suspension for that road. Under a limit, the engine level and the final gear are the ones that get through the first 3 km fastest."), size=15)
+                              "and the suggested suspension for that road. With a Speed Metric limit it keeps the original gears, and the program picks the engine level "
+                              "and the final gear that cover the first 3 km fastest."), size=15)
             levels = O.allowed(rule, area.app.save.open_levels())
             self.paragraph(tr("Highest levels:") + " " + ", ".join(f"{tr(F.PARTS[k])} {n or tr('stock')}" for k, n in levels.items()), "ink", 15)
         self.go = self.button(tr("Add to the garage"), self.start, "primary")
@@ -376,7 +377,7 @@ class Opponents:
         """Ask which car to create, unless the opponent only takes one model, and show what goes in."""
         save, rival = self.app.save, self.rival
         if len(save.cars()) >= save.slots:
-            self.app.error(tr("The car was not added"), t("There is room for {n} more car(s). Increase the garage slots in Player first.", n=0))
+            self.app.error(tr("The car was not added"), tr("The garage is full. Increase the garage slots in Player first."))
             return
         rule, top = O.get(rival).get("rule"), save.open_levels()
         models = O.models(rule)

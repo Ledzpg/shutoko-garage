@@ -2,7 +2,7 @@
 
 Uso:  python ferramentas/gerar_exe.py        (precisa de: pip install pyinstaller customtkinter pillow)
 
-O bin/uesave.exe não fica no repositório; baixe a versão 0.6.2 em https://github.com/trumank/uesave-rs/releases
+O bin/uesave.exe não fica no repositório; baixe a versão 0.6.2 em https://github.com/trumank/uesave/releases/tag/v0.6.2
 """
 
 import os

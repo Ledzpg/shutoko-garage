@@ -4,7 +4,7 @@
 
 Each car has two torque curves in the game's files: without boost and with full boost. What reaches the wheels sits between them, depending on the turbo pressure at that moment.
 
-![Torque of the Skyline GT-R: with the turbo empty and with the turbo full](../img/torque.en.svg)
+![Torque of the Skyline GT-R: at full boost, and what the turbine can hold at each rpm](../img/torque.en.svg)
 
 Parts multiply these curves. Intake and exhaust have two values each: a higher one when their level fits the engine's level, and a lower one when it does not. The best exhaust, for example, gives +15% with engine 8 or 9, and +12% with any other.
 

@@ -27,7 +27,7 @@ O programa consegue andar com o carro no papel em poucos milésimos de segundo. 
 
 ## Carros para um oponente com limite
 
-Para montar um carro abaixo de um limite, o programa mantém os melhores pneus, freios, suspensão e carroceria, porque aderência e freio não contam para o número. Depois experimenta cada nível de motor com várias relações finais e escolhe o par que percorre os primeiros 3 km em menos tempo.
+Para montar um carro abaixo de um limite, o programa mantém os melhores pneus, freios, suspensão e carroceria, porque aderência e freio não contam para o número. Depois, com as marchas originais, experimenta cada nível de motor com várias relações finais e escolhe o par que percorre os primeiros 3 km em menos tempo.
 
 ## O que ele não sabe
 

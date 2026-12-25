@@ -24,7 +24,7 @@ TRIP_M, TRIP_FROM = 3000.0, 60.0    # a battle under a limit: the first 3 km, fr
 NO_TURBO_LEVEL = 4                  # from engine level 5 on the game counts any car as turbo
 TEAM_STICKERS = {"Team025": "INFINITY", "Team006": "DESIRE"}
 PLACES = {1: "C1 Outer Loop", 2: "C1 Inner Loop", 3: "New Circular Route Left Turn", 4: "New Circular Route Right Turn",
-          5: "Bayshore Eastbound", 6: "Bayshore Westbound", 7: "Yokohane Upbound", 8: "Yokohane Downbound"}
+          5: "Bayshore (Wangan) Eastbound", 6: "Bayshore (Wangan) Westbound", 7: "Yokohane Upbound", 8: "Yokohane Downbound"}
 PARKING = ("Hakozaki Parking Area", "Shibaura Parking Area", "Daikoku Parking Area", "Heiwajima Parking Area (Up)",
            "Heiwajima Parking Area (Down)", "Tatsumi Parking Area", "Yoyogi Parking Area")
 DAYS = ("Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday")
@@ -91,7 +91,7 @@ def short(rival: str) -> str:
         return t("{n} rivals beaten", n=value)
     if what == "TuneLevel":
         return tr("Standard brakes") if value[0] == "Brake" else t("Body level {n} or more", n=value[2])
-    return tr({"EngineType": "Rotary engine", "Intake": "No turbo", "Neon": "Neon on", "CustomBodyColor": "Own color", "ChangeAero": "Body parts changed",
+    return tr({"EngineType": "Rotary engine", "Intake": "No turbo", "Neon": "Neon on", "CustomBodyColor": "Custom color", "ChangeAero": "Body parts changed",
                "NoTune": "No tuning", "NoNitro": "No nitro", "LowDown": "Lowered car", "Aura": "Aura on"}[what])
 
 
@@ -123,13 +123,13 @@ def requirement(rival: str) -> tuple[str, str]:
     if what == "VinylNum":
         return t("Only battles against cars with {n} vinyls or more.", n=value), tr("Vinyls on the body and on the rear wing count. Window stickers do not.")
     if what == "DefeatNum":
-        return t("Only battles against who has beaten {n} rivals or more.", n=value), ""
+        return t("Only battles against players who have beaten {n} rivals or more.", n=value), ""
     if what == "TuneLevel":
         if value[0] == "Brake":
             return tr("Only battles against cars with the original brakes."), ""
         return t("Only battles against cars with the body at level {n} or more.", n=value[2]), ""
     if what == "CustomBodyColor":
-        return tr("Only battles against cars with an own color."), tr("Factory colors do not count, even if you bought another one. Rival cars always count.")
+        return tr("Only battles against cars with a custom color."), tr("Factory colors do not count, even if you changed to another one. Rival cars always count.")
     if what == "ChangeAero":
         return tr("Only battles against cars with a changed body part."), tr("One part is enough. Rival cars always count.")
     if what == "NoTune":
@@ -193,7 +193,7 @@ def check(rule, car, save) -> tuple[str, str]:
         good = engine == value if what == "EngineType" else not turbo
         return (OK, "") if good else (NO, tr("another kind of engine"))
     if what in ("NoTune", "NoNitro", "TuneLevel", "Intake") and custom:
-        return NO, tr("the game fixes the parts of this car")
+        return NO, tr("the game does not let its parts change")
     if not fits_model(rule, car.code):
         return NO, {"Vehicle": tr("another model"), "Maker": tr("another maker"), "Drive": DRIVES[drive], "EngineType": tr("another kind of engine"),
                     "Intake": tr("turbo engine"), "ChangeAero": tr("no body parts for this car"),
@@ -228,7 +228,7 @@ def check(rule, car, save) -> tuple[str, str]:
     if what == "Aura":
         return (OK, "") if car.get("aura") not in (None, "None") else (FIX, tr("turn an aura on"))
     if what == "CustomBodyColor":
-        return (OK, "") if custom or not car.get("paint:IsGenuine_0") else (FIX, tr("same color, as an own color"))
+        return (OK, "") if custom or not car.get("paint:IsGenuine_0") else (FIX, tr("same color, set as a custom color"))
     if what == "ChangeAero":
         return (OK, "") if custom or car_looks.has_aero(car) else (FIX, tr("put other side skirts on"))
     if what == "LowDown":

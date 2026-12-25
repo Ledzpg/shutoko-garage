@@ -51,7 +51,7 @@ A faixa é sorteada quando o carro nasce. Não confirmamos se o carro pode troca
 
 ## Congestionamento
 
-Em alguns trechos o jogo troca a tabela por outra, com até **23 carros** no seu sentido. A distância entre eles cai para cerca de 30 m no C1 e 46 m no Wangan.
+Em alguns trechos o jogo troca a tabela por outra, com até **23 carros** no seu sentido. No Wangan e na Yokohane eles também passam a aparecer mais longe, a 525 m. A distância entre eles cai para cerca de 30 m no C1 e 46 m no Wangan.
 
 O mapa tem oito desses trechos:
 
@@ -79,4 +79,4 @@ Os 10 m são o comprimento de dois carros. Esta conta é nossa, não do jogo.
 | 250 km/h | 1,1 s | 1,5 s |
 | 300 km/h | 0,9 s | 1,2 s |
 
-É por isso que a aderência conta tanto no trânsito: **o que limita o desvio é o pneu e o peso do carro**, bem mais do que as molas ou os estabilizadores. Usamos esses números para escolher os ajustes C1 e Wangan do programa.
+É por isso que a aderência conta tanto no trânsito: **o que limita o desvio é o pneu e o peso do carro**, bem mais do que as molas ou as barras estabilizadoras. Usamos esses números para escolher os ajustes C1 e Wangan do programa.

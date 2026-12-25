@@ -12,7 +12,7 @@ e a aderência para tracionar são três números multiplicados:
 | :--- | :--- |
 | O carro | 1,45 em 162 dos 164 carros que lemos |
 | Nível do pneu | 1,0, 1,2, 1,4, 1,6, 1,8, 2,0 |
-| Composto | Hard 1,0, Medium 1,1, Soft 1,2 |
+| Composto | Hard (duro) 1,0, Medium (médio) 1,1, Soft (macio) 1,2 |
 
 De lado, o valor próprio do carro varia bem mais, em geral maior atrás, e o nível do pneu vai de 1,0 a 1,5. **O composto quase não muda a aderência em curva**: o Soft ajuda mesmo é a colocar a potência no chão. O jogo usa um composto só para as quatro rodas. A largura do pneu não muda a aderência para tracionar.
 

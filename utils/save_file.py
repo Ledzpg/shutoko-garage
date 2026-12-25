@@ -409,7 +409,8 @@ class SaveFile:
         """New cars, in the given paint (see car_colors) or in the color of their pictures."""
         free = self.slots - len(self.cars())
         if len(codes) > free:
-            raise SaveError(t("There is room for {n} more car(s). Increase the garage slots in Player first.", n=max(free, 0)))
+            raise SaveError(t("There is room for {n} more car(s). Increase the garage slots in Player first.", n=free) if free > 0 else
+                            tr("The garage is full. Increase the garage slots in Player first."))
         ids, area = [], self._home_area()
         counter = self.user["MyCarIdSrc_0"]
         for code in codes:

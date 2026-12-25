@@ -40,7 +40,7 @@ Two cars with the same number can be very different to drive. A setup made only 
 | Part | From original to best |
 | :--- | :--- |
 | Engine, intake, exhaust | more torque; intake and exhaust work best when their level matches the engine's |
-| Transmission and clutch | each shift falls from 1.4 s to 0.3 s, plus 5% torque at the wheels |
+| Gearbox and clutch | each shift falls from 1.4 s to 0.3 s, plus 5% torque at the wheels |
 | Body | 25% less drag, up to 15% less weight, plus 5% torque at the wheels |
 | Tires | less rolling resistance (grip does not count here) |
 | Gears | free, and worth dozens of points |

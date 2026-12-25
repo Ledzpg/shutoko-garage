@@ -12,11 +12,11 @@ No fim do curso há um batente de borracha, feito para segurar 4,5 vezes o peso.
 
 ## Amortecedores
 
-A base deles é o *amortecimento crítico*, o valor exato em que o carro assenta sem ficar balançando: `2 × √(mola × massa)`. Molas mais duras já o aumentam sozinhas. O menu, de −15 a +15, vai abaixo e acima dessa base, e o **balanço** divide o resultado: 50 é igual, acima de 50 freia mais a extensão, abaixo de 50 freia mais a compressão.
+A base deles é o *amortecimento crítico*, o valor exato em que o carro assenta sem ficar balançando: `2 × √(mola × massa)`. Molas mais duras já o aumentam sozinhas. O menu, de −15 a +15, vai abaixo e acima dessa base, e o **equilíbrio** divide o resultado: 50 é igual, acima de 50 freia mais a extensão, abaixo de 50 freia mais a compressão.
 
-## Estabilizadores
+## Barras estabilizadoras
 
-Eles só agem quando as rodas da esquerda e da direita estão em alturas diferentes, ou seja, em curva. De −5 a +5, a força vai de 1 a 3 vezes a base da barra, que acompanha a mola daquele eixo: uma mola mais dura também deixa a barra mais dura.
+O jogo as chama de *stabilizers*. Elas só agem quando as rodas da esquerda e da direita estão em alturas diferentes, ou seja, em curva. De −5 a +5, a força vai de 1 a 3 vezes a base da barra, que acompanha a mola daquele eixo: uma mola mais dura também deixa a barra mais dura.
 
 Aqui o jogo é diferente de um carro de verdade. A barra segura a carroceria, mas não passa peso de um pneu para o outro. Por isso endurecer um eixo **não** faz esse eixo perder aderência primeiro.
 

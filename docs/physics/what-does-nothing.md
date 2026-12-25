@@ -7,8 +7,8 @@ Some values are kept in the save, but the game never uses them in the physics.
 | Setting | What happens |
 | :--- | :--- |
 | Traction control strength | Written and never read. Only TCS ON/OFF counts. |
-| Downforce value | Ignored. Downforce comes from the body part. |
-| Tire width as a setup value | Ignored. The width that counts is the one of the wheel itself. |
+| Downforce value | Ignored. Downforce comes from the Body upgrade. |
+| Tire width among the settings | Ignored. It is a second, unused copy: what counts is the size of the tire fitted to the car. |
 | Wings, bumpers, skirts | Looks only. |
 | Hot brakes | They glow and squeal, and do not lose force. |
 | AYC and S-AYC | The whole system is in the game's code, but nothing turns it on. |

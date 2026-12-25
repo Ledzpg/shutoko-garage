@@ -10,7 +10,7 @@ for %%P in ("py -3.13" "py -3" "python") do (
     )
 )
 
-echo Faltam bibliotecas (customtkinter, pillow). Instalando...
+echo Installing the missing libraries / Instalando as bibliotecas que faltam: customtkinter, pillow
 py -3 -m pip install customtkinter pillow 2>nul || python -m pip install customtkinter pillow
 for %%P in ("py -3" "python") do (
     %%~P -c "import customtkinter, PIL" >nul 2>&1 && (
@@ -19,13 +19,15 @@ for %%P in ("py -3" "python") do (
     )
 )
 echo.
-echo Nao foi possivel iniciar. Instale o Python 3 (python.org) e rode: pip install customtkinter pillow
+echo Could not start. Install Python 3 from python.org and run:  pip install customtkinter pillow
+echo Nao foi possivel iniciar. Instale o Python 3 de python.org e rode o comando acima.
 pause
 goto :eof
 
 :fim
 if errorlevel 1 (
     echo.
+    echo The program ended with an error. See the message above.
     echo O programa terminou com erro. Veja a mensagem acima.
     pause
 )

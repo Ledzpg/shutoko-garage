@@ -8,7 +8,7 @@ Alguns valores ficam guardados no save, mas o jogo nunca os usa na física.
 | :--- | :--- |
 | Força do controle de tração | É gravada e nunca lida. Só o TCS ON/OFF conta. |
 | Valor de downforce | Ignorado. O downforce vem da peça de carroceria. |
-| Largura do pneu como ajuste | Ignorada. A largura que conta é a da própria roda. |
+| Largura do pneu entre os ajustes | Ignorada. É uma segunda cópia, sem uso: o que conta é a medida do pneu montado no carro. |
 | Aerofólios, para-choques, saias | Só aparência. |
 | Freios quentes | Brilham e chiam, e não perdem força. |
 | AYC e S-AYC | O sistema inteiro está no código do jogo, mas nada o liga. |

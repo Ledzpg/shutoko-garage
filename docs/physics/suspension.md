@@ -14,9 +14,9 @@ At the end of the travel there is a rubber stop, sized to hold 4.5 times the wei
 
 Their base is the *critical damping*, the exact value where the car settles without bouncing: `2 × √(spring × mass)`. Stiffer springs raise it on their own. The menu, from −15 to +15, goes below and above that base, and **balance** divides the result: 50 is even, more than 50 brakes the extension more, less than 50 brakes the compression more.
 
-## Stabilizers
+## Anti-roll bars
 
-They only act when the left and right wheels are at different heights, that is, in corners. From −5 to +5 the force goes from 1 to 3 times the bar's base, which follows the spring of that axle: a stiffer spring also makes a stiffer bar.
+The game calls them *stabilizers*. They only act when the left and right wheels are at different heights, that is, in corners. From −5 to +5 the force goes from 1 to 3 times the bar's base, which follows the spring of that axle: a stiffer spring also makes a stiffer bar.
 
 Here the game differs from a real car. The bar holds the body, but it does not move weight from one tire to the other. So making an axle stiffer does **not** make that axle lose grip first.
 

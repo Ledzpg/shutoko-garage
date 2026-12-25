@@ -5,7 +5,7 @@ O Tokyo Xtreme Racer 2025 não usa a física de veículos pronta da Unreal Engin
 1. [Speed Metric](speed-metric.md): o que o número quer dizer e como o jogo chega nele
 2. [Motor, turbo e nitro](motor-e-turbo.md): de onde vem o torque e por que a pressão demora
 3. [Aderência](aderencia.md): quanta força um pneu aguenta, patinação, TCS e tração nas quatro rodas
-4. [Suspensão e alinhamento](suspensao.md): molas, amortecedores, estabilizadores, cambagem e convergência
+4. [Suspensão e alinhamento](suspensao.md): molas, amortecedores, barras estabilizadoras, cambagem e convergência
 5. [Freios, diferencial e ar](freios-diferencial-aero.md): distância de parada, LSD, arrasto, downforce e vácuo
 6. [Trânsito](transito.md): quantos carros aparecem, onde, a que distância e a que velocidade
 7. [O que não faz nada](o-que-nao-faz-nada.md): ajustes sem efeito e alguns deslizes no código do jogo

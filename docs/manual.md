@@ -7,8 +7,8 @@
 Your cars are on the left, with the Speed Metric of each. Click one to open it; the numbers at the top follow everything you change. **Ctrl+Z** undoes, one step at a time.
 
 - **Gears.** Each gear with its speed. The thick part of the bar is the range the game recommends; a value outside it changes color. **Find the best gears** uses the parts the car has and has two goals: *Balanced*, for the whole map, and *Highest Speed Metric*. The suggested ratio and speed of each gear appear beside the current ones, and as a dashed line on the chart, before anything changes. [How it works](physics/optimizer.md).
-- **Suspension**, **differential and brakes.** The same numbers and limits as the game's menus. *What is the car doing?* turns a symptom, such as understeer when braking, into changes. If you would rather not set value by value, there are ready profiles:
-  - **C1** and **Wangan** come from a simulation on the game's roads, with their corners, slopes and [traffic](physics/traffic.md). The setup depends on the parts the car has now, so press it again when you fit better ones. With a level 1 transmission or better the gears change too: the program simulates a battle with the parts installed, which takes a few seconds. They are the same in both profiles and suit the whole map, with a quick launch when the battle starts and top speed for the Wangan. They have not been tested on the road yet.
+- **Suspension**, **differential and brakes.** The same numbers and limits as the game's menus. *What is the car doing?* turns a symptom, such as understeer on corner entry, into changes. If you would rather not set value by value, there are ready profiles:
+  - **C1** and **Wangan** come from a simulation on the game's roads, with their corners, slopes and [traffic](physics/traffic.md). The setup depends on the parts the car has now, so press it again when you fit better ones. With a level 1 gearbox or better the gears change too: the program simulates a battle with the parts installed, which takes a few seconds. They are the same in both profiles and suit the whole map, with a quick launch when the battle starts and top speed for the Wangan. These setups have not been tested inside the game yet.
   - **Your own** are kept for every car of that model.
   - **grey** loads the suspension, differential, brake and alignment values, wheel offset included, of [the guide by grey](https://steamcommunity.com/sharedfiles/filedetails/?id=3576069208) on Steam, for the cars it covers. Some have half steps, such as −2.5, which the game's menu cannot set.
 - **Tires.** There is one compound for the four wheels, as in the game. The page shows how many km each compound lasts on the C1 and on the Wangan before it starts to lose grip, with the parts of the car. [How tires wear](physics/grip.md#wear).
@@ -20,7 +20,7 @@ Your cars are on the left, with the Speed Metric of each. Click one to open it; 
 
 On some cars, such as those of rivals, the game does not let you change gears or settings. The program warns you and asks before changing one of them, and the C1 and Wangan profiles are turned off.
 
-**Car options** has mileage, chassis, engine and aura swaps, presets to export and import, and removing the car.
+**Car options** is where you change the mileage, swap the chassis, engine or aura, export and import presets, and remove the car.
 
 ## Cars of the game
 

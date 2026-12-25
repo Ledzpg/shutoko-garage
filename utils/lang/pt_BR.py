@@ -201,7 +201,7 @@ STRINGS = {
     "The game does not let anyone change the settings of this car.": "O jogo não deixa ninguém mexer nos ajustes deste carro.",
     "Fit a level 1 suspension or differential first: without them the game has nothing to adjust.": "Instale antes uma suspensão ou um diferencial nível 1: sem eles o jogo não tem o que ajustar.",
     "Suspension, differential and gears for the parts of this car. Fit better parts and press again.": "Suspensão, diferencial e marchas para as peças deste carro. Instalou peças melhores? Aperte de novo.",
-    "Suspension and differential for the parts of this car. The gears stay as they are: the game only lets you change them with a level 1 transmission.": "Suspensão e diferencial para as peças deste carro. As marchas ficam como estão: o jogo só deixa mudar com transmissão nível 1.",
+    "Suspension and differential for the parts of this car. The gears stay as they are: the game only lets you change them with a level 1 gearbox or better.": "Suspensão e diferencial para as peças deste carro. As marchas ficam como estão: o jogo só deixa mudar com câmbio nível 1 ou melhor.",
     "Suspension, differential, brakes and alignment from the guide by grey on Steam. One setup for every road.": "Suspensão, diferencial, freios e alinhamento do guia de grey no Steam. Um só ajuste para todas as pistas.",
     "The game does not let anyone change the parts or the settings of this car.": "O jogo não permite mudar as peças nem os ajustes deste carro.",
     "The game does not let anyone change the settings of this car, only the parts.": "O jogo não permite mudar os ajustes deste carro, só as peças.",
@@ -324,6 +324,7 @@ STRINGS = {
     "This file is not a Tokyo Xtreme Racer save.": "Este arquivo não é um save do Tokyo Xtreme Racer.",
     "The biggest value the save can hold is {max}.": "O maior valor que cabe no save é {max}.",
     "There is room for {n} more car(s). Increase the garage slots in Player first.": "Há espaço para mais {n} carro(s). Aumente antes as vagas da garagem em Jogador.",
+    "The garage is full. Increase the garage slots in Player first.": "A garagem está cheia. Aumente antes as vagas em Jogador.",
     "The garage needs at least one car.": "A garagem precisa de pelo menos um carro.",
     "The converted save does not match your changes, so nothing was written.": "O save convertido não corresponde às suas mudanças, então nada foi gravado.",
     "Could not read the file: {error}": "Não foi possível ler o arquivo: {error}",
@@ -339,7 +340,7 @@ STRINGS = {
     "Dampers": "Amortecedores",
     "Higher settles the car faster": "Maior estabiliza o carro mais rápido",
     "Damper balance": "Equilíbrio do amortecedor",
-    "Splits the force between extending and compressing": "Divide a força entre extensão e compressão",
+    "Higher holds the extension more, lower the compression": "Maior segura mais a extensão; menor, a compressão",
     "Anti-roll bar": "Barra estabilizadora",
     "Softer keeps the car calmer when you brake in a corner": "Mais macia deixa o carro mais calmo ao frear na curva",
     "Ride height": "Altura",
@@ -374,34 +375,34 @@ STRINGS = {
     "Front": "Dianteira",
     "Rear": "Traseira",
     "Brake balance": "Equilíbrio dos freios",
-    "Lower brakes less on that end": "Menor freia menos naquela ponta",
+    "Lower brakes less on that axle": "Menor freia menos naquele eixo",
     "Torque to the rear": "Torque na traseira",
     "The rest goes to the front wheels": "O resto vai para as rodas da frente",
-    "Centre pre-load": "Pré-carga central",
-    "Centre lock": "Bloqueio central",
-    "Ignored by cars with an electronic centre differential": "Ignorado por carros com diferencial central eletrônico",
+    "Center pre-load": "Pré-carga central",
+    "Center lock": "Bloqueio central",
+    "Ignored by cars with an electronic center differential": "Ignorado por carros com diferencial central eletrônico",
     "Downforce": "Downforce",
     "Traction control": "Controle de tração",
     "Traction control (TCS)": "Controle de tração (TCS)",
     "Keeps a spinning wheel at the limit of its grip": "Mantém a roda que patina no limite da aderência",
     "Anti-lock brakes (ABS)": "Freios ABS",
     "Keeps the wheels from locking under braking": "Impede que as rodas travem na frenagem",
-    "Final gear": "Marcha final",
+    "Final gear": "Relação final",
     "Reverse gear": "Marcha ré",
     "Tire compound": "Composto dos pneus",
     "C1": "C1",
     "Wangan": "Wangan",
     "The same for the four wheels": "O mesmo para as quatro rodas",
     "How far the tires go, in km": "Quanto os pneus duram, em km",
-    "Driving at full pace until the grip starts to fall; at twice that the tire is finished. It is a simulation with the parts of this car, for the game's option that shows oil and water temperature turned on. With it off, tires only wear in battles, but twice as fast.": "Andando no limite, até a aderência começar a cair; com o dobro disso o pneu acaba. É uma simulação com as peças deste carro, para a opção do jogo que mostra a temperatura de óleo e água ligada. Com ela desligada, os pneus só gastam nas batalhas, mas duas vezes mais rápido.",
+    "Distance at full pace until the grip starts to fall; at twice that distance the tire is worn out. It is a simulation with the parts of this car, and it assumes that the game's option to show oil and water temperature is on. With that option off, tires only wear in battles, but twice as fast.": "Distância andando no limite até a aderência começar a cair; com o dobro dela, o pneu acaba. É uma simulação com as peças deste carro e considera ligada a opção do jogo que mostra a temperatura de óleo e água. Com ela desligada, os pneus só gastam nas batalhas, mas duas vezes mais rápido.",
     "Soft grips more and wears faster": "Macio agarra mais e gasta mais rápido",
     "Width": "Largura",
     "The sizes this car takes in the game": "As medidas que este carro aceita no jogo",
     "Rim": "Aro",
-    "The profile follows, to keep the wheel the same size": "O perfil acompanha, para manter o tamanho da roda",
+    "The profile follows, to keep the same outside size": "O perfil acompanha, para manter o tamanho total",
     "Profile": "Perfil",
     "Worked out by the game from the width and the rim": "Calculado pelo jogo a partir da largura e do aro",
-    "Stretch": "Stretch",
+    "Tire stretch": "Pneu esticado",
     "Makes the tire narrower on the wheel, mostly for the look": "Deixa o pneu mais estreito na roda, mais pelo visual",
     "Disc size": "Tamanho do disco",
     "The limit follows the rim. It does not change the braking force": "O limite acompanha o aro. Não muda a força de frenagem",
@@ -433,7 +434,7 @@ STRINGS = {
     "Metallic": "Metálico",
     "Matte": "Fosco",
     "Paint": "Pintura",
-    "Licence plate": "Placa",
+    "License plate": "Placa",
     "Region": "Região",
     "Number": "Número",
     "Class number": "Número da classe",
@@ -458,25 +459,25 @@ STRINGS = {
     "Spring rear": "Mola traseira",
     "Damper front": "Amortecedor dianteiro",
     "Damper rear": "Amortecedor traseiro",
-    "Damper balance front": "Balanço do amortecedor diant.",
-    "Damper balance rear": "Balanço do amortecedor tras.",
+    "Damper balance front": "Equilíbrio do amortecedor diant.",
+    "Damper balance rear": "Equilíbrio do amortecedor tras.",
     "Stabilizer front": "Estabilizadora dianteira",
     "Stabilizer rear": "Estabilizadora traseira",
     "Ride height front": "Altura dianteira",
     "Ride height rear": "Altura traseira",
     "Offset front": "Offset dianteiro",
     "Offset rear": "Offset traseiro",
-    "Brake balance front": "Balanço de freio diant.",
-    "Brake balance rear": "Balanço de freio tras.",
+    "Brake balance front": "Equilíbrio dos freios diant.",
+    "Brake balance rear": "Equilíbrio dos freios tras.",
     "TCS": "TCS",
     "ABS": "ABS",
-    "LSD front initial torque": "LSD diant.: torque inicial",
-    "LSD front ratio": "LSD diant.: razão",
+    "LSD front initial torque": "LSD diant.: pré-carga",
+    "LSD front ratio": "LSD diant.: bloqueio",
     "LSD front type": "LSD diant.: tipo",
-    "LSD center initial torque": "LSD central: torque inicial",
-    "LSD center ratio": "LSD central: razão",
-    "LSD rear initial torque": "LSD tras.: torque inicial",
-    "LSD rear ratio": "LSD tras.: razão",
+    "LSD center initial torque": "LSD central: pré-carga",
+    "LSD center ratio": "LSD central: bloqueio",
+    "LSD rear initial torque": "LSD tras.: pré-carga",
+    "LSD rear ratio": "LSD tras.: bloqueio",
     "LSD rear type": "LSD tras.: tipo",
     "Torque balance (front/rear)": "Distribuição de torque (diant./tras.)",
     "Pick": "Escolher",
@@ -507,24 +508,24 @@ STRINGS = {
     "Moderate": "Moderada",
     "Strong": "Forte",
     "Apply to the fields": "Aplicar nos campos",
-    "Understeer on corner entry": "Subesterço na entrada",
-    "Understeer in mid-corner": "Subesterço no meio da curva",
-    "Understeer on corner exit (on power)": "Subesterço na saída (acelerando)",
-    "Oversteer on corner entry": "Sobresterço na entrada",
-    "Oversteer on corner exit (on power)": "Sobresterço na saída (acelerando)",
-    "Wheelspin when accelerating": "Patinação ao acelerar",
-    "Inside wheel spins in tight corners": "Roda interna patina (curva fechada)",
+    "Understeer on corner entry": "Sai de frente na entrada da curva",
+    "Understeer in mid-corner": "Sai de frente no meio da curva",
+    "Understeer on corner exit (on power)": "Sai de frente na saída (acelerando)",
+    "Oversteer on corner entry": "Sai de traseira na entrada da curva",
+    "Oversteer on corner exit (on power)": "Sai de traseira na saída (acelerando)",
+    "Wheelspin when accelerating": "Patina ao acelerar",
+    "Inside wheel spins in tight corners": "Roda de dentro patina em curva fechada",
     "Rear steps out when braking": "Traseira sai ao frear",
-    "Front locks or pushes when braking": "Dianteira trava ou empurra ao frear",
-    "Too much body roll": "Rolagem demais da carroceria",
+    "Front locks or runs wide when braking": "Frente trava ou sai reto ao frear",
+    "Too much body roll": "A carroceria inclina demais",
     "Too stiff: skips on bumps": "Duro demais: pula nas ondulações",
-    "Bounces after bumps (floaty)": "Balança depois das ondulações (flutuando)",
+    "Keeps bouncing after bumps": "Continua balançando depois das ondulações",
     "Nose dives and rear squats": "Frente mergulha e traseira agacha",
     "Twitchy at high speed (Wangan)": "Nervoso em alta velocidade (Wangan)",
     "Stiffer bars make the car turn in more when you brake.": "Barras mais duras fazem o carro fechar mais a curva quando você freia.",
     "Softer bars keep the car calmer when you brake or lift in a corner.": "Barras mais macias deixam o carro mais calmo ao frear ou tirar o pé na curva.",
     "This is the camber where this car corners best.": "Esta é a cambagem em que este carro faz melhor as curvas.",
-    "Less front braking while turning in stops the front from pushing.": "Menos freio na frente ao entrar na curva evita que a frente empurre.",
+    "Less front braking while turning in keeps the front from running wide.": "Menos freio na frente ao entrar na curva evita que o carro saia de frente.",
     "A rear LSD that locks less off the throttle lets the car turn in more freely.": "Um LSD traseiro que trava menos sem acelerar deixa o carro entrar na curva com mais liberdade.",
     "Any toe makes the tires drag sideways.": "Qualquer convergência faz os pneus arrastarem de lado.",
     "Sending more torque to the rear helps the car rotate.": "Mandar mais torque para trás ajuda o carro a girar.",
@@ -535,7 +536,7 @@ STRINGS = {
     "A softer front spring keeps the car calmer when you brake in a corner.": "Uma mola dianteira mais macia deixa o carro mais calmo ao frear na curva.",
     "Less rear braking keeps the rear planted.": "Menos freio atrás mantém a traseira firme.",
     "ABS stops the wheels from locking while you brake and turn.": "O ABS evita o travamento das rodas ao frear e virar.",
-    "A rear LSD that also locks off the throttle (2 way) steadies the rear when you lift or brake.": "Um LSD traseiro que também trava sem acelerar (2 way) firma a traseira ao tirar o pé ou frear.",
+    "A rear LSD that also locks off the throttle (2 way) steadies the rear when you lift or brake.": "Um LSD traseiro que também trava sem acelerar (2 vias) firma a traseira ao tirar o pé ou frear.",
     "A less locked rear diff makes the rear break away more gently.": "Um diferencial traseiro menos travado faz a traseira escapar de forma mais suave.",
     "Less pre-load in the rear diff softens the sudden grip loss.": "Menos pré-carga no diferencial traseiro suaviza a perda repentina de aderência.",
     "A softer rear spring helps the rear tires put the power down.": "Uma mola traseira mais macia ajuda os pneus de trás a passar a potência.",
@@ -544,30 +545,31 @@ STRINGS = {
     "A softer front spring helps the front tires put the power down.": "Uma mola dianteira mais macia ajuda os pneus da frente a passar a potência.",
     "More pre-load makes both front wheels pull together.": "Mais pré-carga faz as duas rodas da frente tracionarem juntas.",
     "More pre-load makes both rear wheels pull together.": "Mais pré-carga faz as duas rodas de trás tracionarem juntas.",
-    "If it still spins, try a softer tire compound (Tires section).": "Se ainda patinar, experimente um composto de pneu mais macio (seção Pneus).",
+    "If it still spins, try a softer tire compound (Tires tab).": "Se ainda patinar, experimente um composto de pneu mais macio (aba Pneus).",
     "A more locked front diff sends torque to the wheel that still has grip.": "Um diferencial dianteiro mais travado manda torque para a roda que ainda tem aderência.",
     "A more locked rear diff sends torque to the wheel that still has grip.": "Um diferencial traseiro mais travado manda torque para a roda que ainda tem aderência.",
-    "More lock also adds understeer in slow corners; go back one step if the car stops turning.": "Mais trava também aumenta o subesterço em curvas lentas; volte um passo se o carro parar de virar.",
-    "Less rear braking sends more braking to the front and keeps the rear stable.": "Menos freio atrás manda mais frenagem para a frente e mantém a traseira estável.",
+    "More lock also adds understeer in slow corners; go back one step if the car stops turning.": "Mais bloqueio também faz o carro sair mais de frente em curvas lentas; volte um passo se ele parar de virar.",
+    "Less rear braking leaves the rear tires more grip, so the rear stays stable.": "Menos freio atrás deixa mais aderência para os pneus traseiros, e a traseira fica estável.",
     "ABS stops the wheels from locking.": "O ABS evita o travamento das rodas.",
-    "A rear LSD that locks off the throttle (2 way) steadies the rear under braking.": "Um LSD traseiro que trava sem acelerar (2 way) firma a traseira na frenagem.",
+    "A rear LSD that locks off the throttle (2 way) steadies the rear under braking.": "Um LSD traseiro que trava sem acelerar (2 vias) firma a traseira na frenagem.",
     "Less front braking leaves the front tires more grip to turn.": "Menos freio na frente deixa mais aderência para os pneus dianteiros virarem.",
     "A stiffer front spring limits nose dive, so the front load stays steadier.": "Uma mola dianteira mais dura limita o mergulho da frente, e a carga na frente fica mais constante.",
-    "A stiffer spring reduces roll.": "Uma mola mais dura reduz a rolagem.",
-    "A stiffer bar reduces roll.": "Uma barra mais dura reduz a rolagem.",
-    "More damping slows the roll down.": "Mais amortecimento desacelera a rolagem.",
+    "A stiffer spring reduces roll.": "Uma mola mais dura reduz a inclinação da carroceria.",
+    "A stiffer bar reduces roll.": "Uma barra mais dura reduz a inclinação da carroceria.",
+    "More damping slows the roll down.": "Mais amortecimento faz a carroceria inclinar mais devagar.",
     "Front and rear change together, so the balance of the car stays the same.": "Frente e traseira mudam juntas, então o equilíbrio do carro continua o mesmo.",
     "A softer spring absorbs bumps better.": "Uma mola mais macia absorve melhor as ondulações.",
     "Less damping lets the wheel follow the road.": "Menos amortecimento deixa a roda seguir o piso.",
     "A little more ride height avoids bottoming out.": "Um pouco mais de altura evita raspar o fundo.",
     "More damping settles the body faster.": "Mais amortecimento acalma a carroceria mais rápido.",
-    "More of the damping is applied while the suspension extends back.": "Mais amortecimento é aplicado enquanto a suspensão volta a estender.",
-    "A stiffer spring limits the pitch movement.": "Uma mola mais dura limita o movimento de arfagem.",
-    "More of the damping is applied while the suspension compresses.": "Mais amortecimento é aplicado enquanto a suspensão comprime.",
+    "More of the damping acts while the suspension extends.": "Mais do amortecimento age enquanto a suspensão se estende.",
+    "A stiffer spring reduces the dive and the squat.": "Uma mola mais dura reduz o mergulho da frente e o agachamento da traseira.",
+    "More of the damping acts while the suspension compresses.": "Mais do amortecimento age enquanto a suspensão comprime.",
     "In this game the front tires are almost always the limit. Better tires help more than any setting.": "Neste jogo os pneus da frente são quase sempre o limite. Pneus melhores ajudam mais do que qualquer ajuste.",
     "More damping calms the body in fast direction changes.": "Mais amortecimento acalma a carroceria nas trocas rápidas de direção.",
     "More pre-load keeps both rear wheels pulling together.": "Mais pré-carga mantém as duas rodas de trás tracionando juntas.",
     "Sending more torque to the front adds stability.": "Mandar mais torque para a frente aumenta a estabilidade.",
+    "Nothing to change: the values are already at the limit, or this car has no setting that helps.": "Nada a mudar: os valores já estão no limite, ou este carro não tem um ajuste que ajude.",
     # paint and plate
     "The game does not allow {what} on this car.": "O jogo não aceita {what} neste carro.",
     "Fix the plate": "Corrigir a placa",
@@ -625,7 +627,7 @@ STRINGS = {
     "{car}: done ({what}).": "{car}: pronto ({what}).",
     "{car}: now with Speed Metric {n}.": "{car}: agora com {n} de Speed Metric.",
     "The car goes in with every part at the original level, as this opponent asks.": "O carro entra com todas as peças originais, como este oponente pede.",
-    "The car goes in with the best parts that this opponent accepts and that you have already unlocked in the perks, gears worked out for them and the suggested suspension for that road. Under a limit, the engine level and the final gear are the ones that get through the first 3 km fastest.": "O carro entra com as melhores peças que este oponente aceita e que você já liberou nos perks, marchas calculadas para elas e a suspensão sugerida para aquela via. Com limite, o nível do motor e a relação final são os que percorrem os primeiros 3 km no menor tempo.",
+    "The car goes in with the best parts that this opponent accepts and that you have already unlocked in the perks, gears worked out for them and the suggested suspension for that road. With a Speed Metric limit it keeps the original gears, and the program picks the engine level and the final gear that cover the first 3 km fastest.": "O carro entra com as melhores peças que este oponente aceita e que você já liberou nos perks, marchas calculadas para elas e a suspensão sugerida para aquela via. Com limite de Speed Metric, ele mantém as marchas originais, e o programa escolhe o nível do motor e a relação final que percorrem os primeiros 3 km no menor tempo.",
     "Highest levels:": "Níveis máximos:",
     "body level {n} is not unlocked in your perks yet": "a carroceria nível {n} ainda não está liberada nos seus perks",
     "stock": "de fábrica",
@@ -683,9 +685,8 @@ STRINGS = {
     "Rotary engine": "Motor rotativo",
     "No turbo": "Sem turbo",
     "Neon on": "Neon ligado",
-    "Own color": "Cor própria",
     "Body parts changed": "Peça de aparência trocada",
-    "No tuning": "Sem nenhuma peça",
+    "No tuning": "Sem peças de tuning",
     "No nitro": "Sem nitro",
     "Lowered car": "Carro rebaixado",
     "Aura on": "Aura ligada",
@@ -706,11 +707,11 @@ STRINGS = {
     "It is the one called ColoredAnimal1, in the Camouflage group.": "É o que se chama ColoredAnimal1, no grupo Camouflage.",
     "Only battles against cars with {n} vinyls or more.": "Só batalha contra carros com {n} vinis ou mais.",
     "Vinyls on the body and on the rear wing count. Window stickers do not.": "Valem os vinis da carroceria e do aerofólio. Adesivos dos vidros não contam.",
-    "Only battles against who has beaten {n} rivals or more.": "Só batalha contra quem já venceu {n} rivais ou mais.",
+    "Only battles against players who have beaten {n} rivals or more.": "Só batalha contra quem já venceu {n} rivais ou mais.",
     "Only battles against cars with the original brakes.": "Só batalha contra carros com os freios originais.",
     "Only battles against cars with the body at level {n} or more.": "Só batalha contra carros com a carroceria no nível {n} ou mais.",
-    "Only battles against cars with an own color.": "Só batalha contra carros com cor própria.",
-    "Factory colors do not count, even if you bought another one. Rival cars always count.": "Cores de fábrica não valem, mesmo que você tenha trocado por outra. Carros de rivais sempre valem.",
+    "Only battles against cars with a custom color.": "Só batalha contra carros com cor personalizada.",
+    "Factory colors do not count, even if you changed to another one. Rival cars always count.": "Cores de fábrica não valem, mesmo que você tenha trocado por outra. Carros de rivais sempre valem.",
     "Only battles against cars with a changed body part.": "Só batalha contra carros com alguma peça de aparência trocada.",
     "One part is enough. Rival cars always count.": "Uma peça basta. Carros de rivais sempre valem.",
     "Only battles against cars with no tuning at all.": "Só batalha contra carros sem nenhuma peça de tuning.",
@@ -722,7 +723,7 @@ STRINGS = {
     "unknown car": "carro desconhecido",
     "unknown engine": "motor desconhecido",
     "another kind of engine": "outro tipo de motor",
-    "the game fixes the parts of this car": "o jogo fixa as peças deste carro",
+    "the game does not let its parts change": "o jogo não permite mudar as peças dele",
     "another model": "outro modelo",
     "another maker": "outra montadora",
     "turbo engine": "motor turbo",
@@ -737,7 +738,7 @@ STRINGS = {
     "put the {name} sticker on the window": "colar o adesivo {name} no vidro",
     "put the leopard vinyl on": "aplicar o vinil de onça",
     "turn an aura on": "ligar uma aura",
-    "same color, as an own color": "a mesma cor, como cor própria",
+    "same color, set as a custom color": "a mesma cor, como cor personalizada",
     "put other side skirts on": "trocar as saias laterais",
     "lower it a step": "rebaixar um passo",
     "Not in the game's table": "Não consta na tabela do jogo",
@@ -761,8 +762,8 @@ STRINGS = {
     "C1 Inner Loop": "C1, sentido interno",
     "New Circular Route Left Turn": "Nova Circular, sentido à esquerda",
     "New Circular Route Right Turn": "Nova Circular, sentido à direita",
-    "Bayshore Eastbound": "Bayshore, sentido leste",
-    "Bayshore Westbound": "Bayshore, sentido oeste",
+    "Bayshore (Wangan) Eastbound": "Wangan (Bayshore), sentido leste",
+    "Bayshore (Wangan) Westbound": "Wangan (Bayshore), sentido oeste",
     "Yokohane Upbound": "Yokohane, sentido Tóquio",
     "Yokohane Downbound": "Yokohane, sentido Yokohama",
     "Hakozaki Parking Area": "PA Hakozaki",
@@ -798,7 +799,7 @@ STRINGS = {
     "Copy to other cars": "Copiar para outros carros",
     "{n} of {m} places": "{n} de {m} lugares",
     "Which logos": "Quais logos",
-    "Only teams and opponents already beaten in this save. For a team, every member.": "Só equipes e oponentes já vencidos neste save. No caso da equipe, todos os integrantes.",
+    "Only teams and opponents already beaten in this save. For a team, every member has to be beaten.": "Só equipes e oponentes já vencidos neste save. No caso da equipe, é preciso ter vencido todos os integrantes.",
     "Use these logos": "Usar estes logos",
     "Fill in order": "Preencher em ordem",
     "Clear": "Limpar",
@@ -816,7 +817,7 @@ STRINGS = {
     "stickers left out: {n}, the game does not accept them on this maker": "adesivos que ficaram de fora: {n}, o jogo não aceita nesta montadora",
     "There is no other car in the garage.": "Não há outro carro na garagem.",
     "The look of {name} on other cars": "Visual do {name} em outros carros",
-    "Rim and tire get as close as each car allows, so its numbers may change a little. Vinyls keep the same position in centimeters: on a car of another size, look at them in the game.": "Aro e pneu ficam o mais perto possível dentro do que cada carro aceita, então os números dele podem mudar um pouco. Os vinis mantêm a posição em centímetros: em um carro de outro tamanho, confira no jogo.",
+    "Rim and tire sizes get as close to this car's as each one allows, so they may differ a little. Vinyls keep the same position in centimeters: on a car of another size, check them in the game.": "As medidas de aro e pneu ficam o mais perto possível das deste carro, dentro do que cada um aceita, então podem mudar um pouco. Os vinis mantêm a posição em centímetros: em um carro de outro tamanho, confira no jogo.",
     "Select all": "Marcar todos",
     "Copy": "Copiar",
     "Cars chosen: {n}": "Carros marcados: {n}",
@@ -892,7 +893,7 @@ STRINGS = {
 # Explicações dos campos (chave = nome-base do ajuste, ver utils/setting_help.py)
 HELP = {
     "Camber": """
-Inclina o topo do pneu (negativo = inclinado para dentro). O menu do jogo mostra este valor dividido por 10: save -30 = menu -3, permitido de -10 a +10.
+Inclina o topo do pneu: negativo inclina para dentro, positivo para fora.
 Neste jogo a cambagem negativa empurra a roda para fora, e o pneu de fora perde força lateral. Só que em muitos carros a própria suspensão inclina a roda para o outro lado ao afundar, e um pouco de negativo na frente corrige isso.
 Em uma simulação, o melhor valor na frente no C1 foi de -2 a -3 nesses carros e de 0 a +2 nos outros. Os botões C1 e Wangan já usam o valor deste carro.
 Atrás ela quase não muda o tempo.""".strip(),
@@ -901,11 +902,11 @@ Vira as rodas de um eixo para dentro (positivo, convergência) ou para fora (neg
 Cada ponto vale 1 grau, o que é muito: os pneus arrastam de lado o tempo todo.
 Em uma simulação nas pistas do próprio jogo, qualquer outro valor foi mais lento e quase não ajudou nos desvios. Deixe em 0.""".strip(),
     "Spring": """
-Rigidez da mola: taxa = (valor + 5) x 0,1 da mola base do carro.
-Maior: mais dura, menos rolagem e arfagem, resposta mais rápida, mas as irregularidades chegam mais fortes à carroceria.
-Menor: mais macia, mais rolagem e mergulho, mais transferência de peso. Trabalha junto com o amortecedor.""".strip(),
+Rigidez da mola. 0 é a mola do próprio carro; peças de suspensão melhores endurecem a faixa inteira.
+Maior: mais dura; a carroceria inclina, mergulha e agacha menos e responde mais rápido, mas sente mais as ondulações.
+Menor: mais macia; a carroceria se mexe mais e absorve melhor as ondulações. Trabalha junto com o amortecedor.""".strip(),
     "Dumper": """
-Força do amortecedor: (valor + 15) / 30 do máximo.
+Força do amortecedor. 0 é a força normal do carro; -15 é cerca de um terço dela e +15 quase o dobro.
 Maior: os movimentos da carroceria se acalmam mais rápido e o carro fica mais firme.
 Menor: mais macio, mas a carroceria continua balançando depois de irregularidades.""".strip(),
     "DumperBalance": """
@@ -917,61 +918,63 @@ Barra estabilizadora: de 1x a 3x a rigidez base do carro. Só age quando as roda
 Neste jogo ela segura a carroceria, mas não passa peso de um pneu para o outro, então uma barra dura não tira aderência daquele eixo.
 Mais dura: o carro fecha mais a curva ao frear e abre um pouco mais ao acelerar. Mais macia: mais calmo nos dois casos. Frente e traseira funcionam do mesmo jeito.""".strip(),
     "RideHeight": """
-Move a carroceria, negativo = mais baixo. O menu do jogo mostra este valor dividido por 10 (-5 a +5; save -30 = menu -3).
+Levanta ou abaixa a carroceria: negativo é mais baixo.
 O efeito é pequeno. Em uma simulação, mais baixo deixou o carro um pouco mais calmo ao frear ou acelerar na curva, com quase o mesmo tempo de volta.""".strip(),
     "Downforce": "O jogo ignora este valor. O downforce real vem dos dados do carro e da peça de carroceria.",
     "TorqueBalane": """
 Só para tração integral. Porcentagem do torque enviada ao eixo TRASEIRO; o menu mostra dianteira:traseira (20 = 80:20).
-Mais atrás: o carro gira mais com potência. Mais na frente: mais estável, tende ao subesterço.
-Os carros com ATTESA E-TS partem dessa distribuição e mandam torque para a frente quando a traseira escorrega; os carros com DCCD e ACD são controlados pelo próprio sistema sob potência.""".strip(),
+Mais atrás: o carro gira mais com potência. Mais na frente: mais estável, tende a sair de frente.
+Os carros com ATTESA E-TS partem dessa distribuição e mandam torque para a frente quando a traseira escorrega; nos carros com DCCD e ACD, o próprio carro muda a divisão ao acelerar.""".strip(),
     "LSDInitialTorque": """
 Pré-carga do diferencial, 0-10 (0% a 50%): o travamento que sempre existe, mesmo sem torque.
 Maior: o diferencial trava mais cedo e mais forte com pequenas diferenças de rotação entre as rodas.
-Atenção: em carros 2WD, 0 aqui faz o jogo nem criar o LSD, mesmo com Razão 10.""".strip(),
+Atenção: em carros 2WD, 0 aqui faz o jogo nem criar o LSD, mesmo com Bloqueio 10.""".strip(),
     "LSDRatio": """
 Quanto o diferencial pode travar, 0-10 (0% a 100% do travamento máximo).
 Maior: travamento mais forte quando as rodas giram em velocidades diferentes, o que dá mais tração na saída e mais resistência para virar.""".strip(),
     "LSDType": """
 Quando o diferencial trava.
-1 way: só sob aceleração.
-1.5 way: sob aceleração, e cerca de metade disso ao tirar o pé ou frear.
-2 way: igual nos dois sentidos (mais estável ao tirar o pé e frear, mas mais subesterço na entrada de curva; conselho comum).""".strip(),
+1 via: só sob aceleração.
+1,5 via: sob aceleração, e cerca de metade disso ao tirar o pé ou frear.
+2 vias: igual nos dois casos. Em geral, isso firma o carro ao tirar o pé ou frear, mas faz ele sair mais de frente na entrada da curva.""".strip(),
     "LSDCenter": """
 Diferencial central (só carros de tração integral com LSD central comum).
-Pré-carga e razão funcionam como no LSD dianteiro e traseiro. Carros com ATTESA E-TS, DCCD e ACD usam um controlador e ignoram esses dois valores.""".strip(),
+Pré-carga e bloqueio funcionam como no LSD dianteiro e traseiro. Nos carros com ATTESA E-TS, DCCD e ACD, quem age é um diferencial central eletrônico, e esses dois valores são ignorados.""".strip(),
     "BrakeBalane": """
-Força de frenagem neste eixo: 0 = total, -10 = 60% (o jogo interpola de 0,6 a 1,0).
-Reduzir a traseira manda mais frenagem para a frente (estável, mas a frente pode travar ou empurrar).
-Reduzir a dianteira manda mais para trás (o carro gira, mas a traseira pode travar).""".strip(),
+Força de frenagem neste eixo: 0 é a força total, -10 é 60%.
+Só tira força deste eixo; o outro não passa a frear mais.
+Menos atrás deixa o carro estável. Menos na frente deixa mais aderência para os pneus dianteiros virarem.
+Quem limita continua sendo o pneu: força além da aderência só trava a roda.""".strip(),
     "TractionControl": "O jogo nunca lê este controle. Só o interruptor TCS abaixo tem efeito.",
     "TCS": """
-Interruptor do controle de tração (1 = ligado).
+Controle de tração.
 Ligado: quando um pneu tracionado patina, a força de tração é mantida no limite de aderência, e o acelerador é reduzido quando duas ou mais rodas tracionadas escorregam.
-Desligado: um pneu que escorrega perde a força longitudinal e lateral naquele quadro, então a patinação prejudica a aceleração e também as curvas.""".strip(),
+Desligado: enquanto o pneu patina ele não entrega força nenhuma, nem para a frente nem de lado, e o carro perde aceleração e curva.""".strip(),
     "ABS": """
-Interruptor do ABS (1 = ligado).
+Freios antitravamento.
 Ligado: ao frear acima de cerca de 7 km/h, o jogo limita a frenagem a 80% da aderência do pneu para as rodas não travarem por completo.""".strip(),
     "Offset": """
-Move as rodas para dentro ou para fora. O menu do jogo mostra este valor dividido por 10 (0 a 10; save 100 = menu 10).
+Move as rodas para dentro ou para fora: número maior deixa as rodas mais para fora.
 Mais offset alarga a bitola em poucos centímetros, mas isso quase não muda nada: cerca de 0,1 s em uma volta simulada no C1, de 0 a 10. Escolha pelo visual.""".strip(),
     "TireCompound": """
-Composto do pneu, o mesmo nas quatro rodas, como no jogo. Aderência de tração com pneu novo: Soft x1,2, Medium x1,1, Hard x1,0. Em curva os três são quase iguais.
-Vida: Soft 80, Medium 140, Hard 200. A aderência começa a cair na metade dela.
-As estimativas de largada e tração do editor usam o composto.""".strip(),
+Composto do pneu, o mesmo nas quatro rodas, como no jogo. Aderência de tração com pneu novo: Macio x1,2, Médio x1,1, Duro x1,0. Em curva os três são quase iguais.
+Vida: o Médio dura 1,75 vez o que dura o Macio, e o Duro 2,5 vezes. A aderência começa a cair na metade dela.
+As estimativas de largada deste programa levam o composto em conta.""".strip(),
     "TireSize": """
-Valor do tamanho do pneu gravado no save (largura, perfil ou aro).
-O menu oferece só os tamanhos que este carro aceita no jogo: aro de -2 a +2 polegadas do original (varia por carro), largura do original até o máximo do carro, em passos de 5 mm. O perfil não é escolhido: o jogo o recalcula para manter o raio externo original.""".strip(),
+Largura, aro ou perfil do pneu.
+Só aparecem os tamanhos que o jogo aceita neste carro: aro até 2 polegadas menor ou maior que o original, conforme o carro, e largura da original até a máxima do carro, em passos de 5 mm.
+O perfil não se escolhe: o jogo o calcula para manter o tamanho externo do pneu original.""".strip(),
     "TirePulling": """
-Estica o pneu (stretch). É o slider "Tire width" da tela de alinhamento do jogo, que só desce a partir de 0 (0 = normal, 60 = mais esticado): deixa o pneu mais estreito na roda, para o visual de pneu esticado. Também entra no cálculo do offset da roda (0,1 x pulling).
-É principalmente um valor visual e de bitola; o efeito no comportamento não foi analisado.""".strip(),
+O quanto o pneu fica esticado na roda, de 0 (normal) a 60 (máximo). É o controle "Tire width" da tela de alinhamento do jogo.
+Deixa o pneu mais estreito e move um pouco a roda, mais pelo visual. Não estudamos o efeito no comportamento do carro.""".strip(),
     "BrakeDisc": """
-Tamanho do disco de freio em % do disco original. O jogo limita pelo aro: de (aro original -2) / aro original até (aro atual +2) / aro original. Seu efeito não foi analisado.
-No jogo, o calor do disco só muda o brilho e o chiado; não existe fade de freio, então um disco quente não freia menos.""".strip(),
+Tamanho do disco de freio, em % do original. O menor e o maior tamanho dependem do aro.
+Não muda a força de frenagem, que vem da peça de freio. Um disco quente brilha e chia, mas não freia menos.""".strip(),
     "Gear": """
 Relação desta marcha. Número maior = marcha mais curta: mais aceleração e menor velocidade máxima nessa marcha.
-A velocidade à direita é a máxima nesta marcha na rotação do limitador. A faixa clara do controle é a faixa recomendada pelo jogo.""".strip(),
+A velocidade à direita é a máxima nesta marcha, no limite de rotação. A parte grossa da barra é a faixa que o jogo recomenda.""".strip(),
     "FinalGear": """
 Multiplica todas as marchas. Número maior encurta todas elas (acelera mais, velocidade máxima menor).
-A faixa clara do controle é a faixa recomendada pelo jogo.""".strip(),
+A parte grossa da barra é a faixa que o jogo recomenda.""".strip(),
     "Reverse": "Relação da marcha ré. Não altera a aceleração nem a velocidade máxima para a frente. A velocidade à direita é a estimativa na rotação do limitador (o jogo não a mostra).",
 }

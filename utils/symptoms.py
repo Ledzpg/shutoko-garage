@@ -36,7 +36,7 @@ SYMPTOMS = {
             ("StabilizerFront", +1, "Stiffer bars make the car turn in more when you brake.", None),
             ("StabilizerRear", +1, "Stiffer bars make the car turn in more when you brake.", None),
             ("CamberFront", ("best",), "This is the camber where this car corners best.", None),
-            ("BrakeBalaneFront", -1, "Less front braking while turning in stops the front from pushing.", None),
+            ("BrakeBalaneFront", -1, "Less front braking while turning in keeps the front from running wide.", None),
             ("LSDTypeRear", ("shift", -1), "A rear LSD that locks less off the throttle lets the car turn in more freely.", ("RWD", "AWD")),
         ],
     },
@@ -91,7 +91,7 @@ SYMPTOMS = {
             ("LSDFrontInitialTorque", +1, "More pre-load makes both front wheels pull together.", ("FWD", "AWD")),
             ("LSDRearInitialTorque", +1, "More pre-load makes both rear wheels pull together.", ("RWD", "AWD")),
         ],
-        "note": "If it still spins, try a softer tire compound (Tires section).",
+        "note": "If it still spins, try a softer tire compound (Tires tab).",
     },
     "inside_spin": {
         "title": "Inside wheel spins in tight corners",
@@ -106,13 +106,13 @@ SYMPTOMS = {
     "brake_unstable": {
         "title": "Rear steps out when braking",
         "rules": [
-            ("BrakeBalaneRear", -1, "Less rear braking sends more braking to the front and keeps the rear stable.", None),
+            ("BrakeBalaneRear", -1, "Less rear braking leaves the rear tires more grip, so the rear stays stable.", None),
             ("ABS", ("set", 1), "ABS stops the wheels from locking.", None),
             ("LSDTypeRear", ("shift", +1), "A rear LSD that locks off the throttle (2 way) steadies the rear under braking.", ("RWD", "AWD")),
         ],
     },
     "front_locks": {
-        "title": "Front locks or pushes when braking",
+        "title": "Front locks or runs wide when braking",
         "rules": [
             ("BrakeBalaneFront", -1, "Less front braking leaves the front tires more grip to turn.", None),
             ("ABS", ("set", 1), "ABS stops the wheels from locking.", None),
@@ -143,21 +143,21 @@ SYMPTOMS = {
         ],
     },
     "bouncy": {
-        "title": "Bounces after bumps (floaty)",
+        "title": "Keeps bouncing after bumps",
         "rules": [
             ("DumperFront", +1, "More damping settles the body faster.", None),
             ("DumperRear", +1, "More damping settles the body faster.", None),
-            ("DumperBalanceFront", +3, "More of the damping is applied while the suspension extends back.", None),
-            ("DumperBalanceRear", +3, "More of the damping is applied while the suspension extends back.", None),
+            ("DumperBalanceFront", +3, "More of the damping acts while the suspension extends.", None),
+            ("DumperBalanceRear", +3, "More of the damping acts while the suspension extends.", None),
         ],
     },
     "dive_squat": {
         "title": "Nose dives and rear squats",
         "rules": [
-            ("SpringFront", +1, "A stiffer spring limits the pitch movement.", None),
-            ("SpringRear", +1, "A stiffer spring limits the pitch movement.", None),
-            ("DumperBalanceFront", -3, "More of the damping is applied while the suspension compresses.", None),
-            ("DumperBalanceRear", -3, "More of the damping is applied while the suspension compresses.", None),
+            ("SpringFront", +1, "A stiffer spring reduces the dive and the squat.", None),
+            ("SpringRear", +1, "A stiffer spring reduces the dive and the squat.", None),
+            ("DumperBalanceFront", -3, "More of the damping acts while the suspension compresses.", None),
+            ("DumperBalanceRear", -3, "More of the damping acts while the suspension compresses.", None),
         ],
     },
     "high_speed_unstable": {

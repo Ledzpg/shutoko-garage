@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" role="img" aria-label="Sideways force by slip angle" font-family="'Segoe UI',system-ui,-apple-system,Helvetica,Arial,sans-serif">
 <rect width="760" height="400" rx="10" fill="#191919"/>
 <text x="20" y="30" fill="#efefef" font-size="17" font-weight="600">Sideways force by slip angle</text>
-<text x="20" y="50" fill="#9c9c9c" font-size="13">Slip angle: difference between where the tyre points and where it is going</text>
+<text x="20" y="50" fill="#9c9c9c" font-size="13">Slip angle: difference between where the tire points and where it is going</text>
 <line x1="66" x2="732" y1="346.0" y2="346.0" stroke="#4a4a4a"/>
 <text x="57" y="350.0" fill="#9c9c9c" font-size="12" text-anchor="end">0</text>
 <line x1="66" x2="732" y1="292.4" y2="292.4" stroke="#2c2c2c"/>

@@ -43,8 +43,8 @@ class CopyLook(Overlay):
                 self.parts[key] = box
             else:
                 Text(self.body, text, 15, "mu", bg="pn").pack(fill="x", pady=5)
-        self.paragraph(tr("Rim and tire get as close as each car allows, so its numbers may change a little. Vinyls keep the same position in centimeters: "
-                          "on a car of another size, look at them in the game."), size=14, pady=(8, 10))
+        self.paragraph(tr("Rim and tire sizes get as close to this car's as each one allows, so they may differ a little. Vinyls keep the same position in centimeters: "
+                          "on a car of another size, check them in the game."), size=14, pady=(8, 10))
         row = frame(self.body, "pn")
         row.pack(fill="x", pady=(0, 6))
         self.count = Text(row, "", 16, "ink", bg="pn", width=300)

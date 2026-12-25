@@ -147,7 +147,7 @@ class LogoPicker(Overlay):
     def __init__(self, app, logos, chosen, limit, done) -> None:
         super().__init__(app, tr("Which logos"), 760, 700)
         self.done, self.limit, self.logos = done, limit, logos
-        self.paragraph(tr("Only teams and opponents already beaten in this save. For a team, every member."), size=15)
+        self.paragraph(tr("Only teams and opponents already beaten in this save. For a team, every member has to be beaten."), size=15)
         self.status = self.paragraph("", "ink", 16)
         area = Scroll(self.body, "pn")
         area.pack(fill="both", expand=True)

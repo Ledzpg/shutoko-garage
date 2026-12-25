@@ -24,7 +24,7 @@ An open differential gives both wheels the same torque, so the one with less gri
 
 ![How many times more torque the wheel with grip can get, by lock](../img/lsd.en.svg)
 
-- **Ratio** is the lock at full throttle, and **initial torque** is how much of it is there from the start.
+- **Ratio** (*Lock* in the program) is the lock at full throttle, and **initial torque** (*Pre-load* in the program) is how much of it is there from the start.
 - **1 way** locks only when accelerating. **1.5 way** also locks off the throttle, by half. **2 way** locks fully in both.
 - **On two-wheel drive cars, initial torque 0 turns the LSD off**, whatever the ratio is. Use at least 1.
 
@@ -32,7 +32,7 @@ A better LSD part also reacts faster, from 0.5 s down to 0.1 s. Whether it also 
 
 ## Air
 
-- **Drag** grows with the square of speed. Double the speed, four times the drag. The body part cuts it by up to 25%.
-- **Downforce** comes only from the body part, from level 3 on, and is strongest at level 5. Without it every car has a slight lift.
+- **Drag** grows with the square of speed. Double the speed, four times the drag. The Body upgrade cuts it by up to 25%.
+- **Downforce** comes only from the Body upgrade, from level 3 on, and is strongest at level 5. Without it every car has a slight lift.
 - **Wings, bumpers and skirts** are looks only. None of them changes drag or downforce.
 - **Slipstream** reduces the drag, and takes the downforce with it: be careful in fast corners right behind someone.

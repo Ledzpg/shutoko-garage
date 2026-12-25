@@ -27,7 +27,7 @@ The program can drive the car on paper in a few milliseconds. So it tries: it ch
 
 ## Cars for an opponent with a limit
 
-When it sets up a car to stay under a limit, the program keeps the best tires, brakes, suspension and body, because grip and brakes do not count for the number. Then it tries each engine level with several final gears, and picks the pair that covers the first 3 km in the least time.
+When it sets up a car to stay under a limit, the program keeps the best tires, brakes, suspension and body, because grip and brakes do not count for the number. Then, with the original gears, it tries each engine level with several final gears, and picks the pair that covers the first 3 km in the least time.
 
 ## What it does not know
 

@@ -4,7 +4,7 @@
 
 Cada carro tem duas curvas de torque nos arquivos do jogo: sem pressão e com pressão total. O que chega às rodas fica entre as duas, conforme a pressão do turbo naquele instante.
 
-![Torque do Skyline GT-R: com o turbo vazio e com o turbo cheio](../img/torque.pt.svg)
+![Torque do Skyline GT-R: com pressão total, e o que a turbina sustenta em cada rotação](../img/torque.pt.svg)
 
 As peças multiplicam essas curvas. Admissão e escape têm dois valores cada: um maior, quando o nível deles combina com o do motor, e um menor, quando não combina. O melhor escape, por exemplo, dá +15% com motor 8 ou 9, e +12% com qualquer outro.
 
