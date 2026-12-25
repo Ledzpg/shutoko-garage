@@ -14,7 +14,7 @@ e a aderência para tracionar são três números multiplicados:
 | Nível do pneu | 1,0, 1,2, 1,4, 1,6, 1,8, 2,0 |
 | Composto | Hard 1,0, Medium 1,1, Soft 1,2 |
 
-De lado, o valor próprio do carro varia bem mais, em geral maior atrás, e o nível do pneu vai de 1,0 a 1,5. **O composto não muda a aderência em curva enquanto o pneu está novo**: o Soft só ajuda a colocar a potência no chão. A largura do pneu não muda a aderência para tracionar.
+De lado, o valor próprio do carro varia bem mais, em geral maior atrás, e o nível do pneu vai de 1,0 a 1,5. **O composto quase não muda a aderência em curva**: o Soft ajuda mesmo é a colocar a potência no chão. O jogo usa um composto só para as quatro rodas. A largura do pneu não muda a aderência para tracionar.
 
 ## O peso se move
 
@@ -40,7 +40,16 @@ Cada composto mantém a aderência até metade da vida. Dali em diante ela cai e
 
 ![Aderência de cada composto conforme o pneu gasta](../img/tyre-wear.pt.svg)
 
-A vida é 80 no Soft, 140 no Medium e 200 no Hard, na unidade do jogo. Velocidade, peso, derrapagem e patinação gastam o pneu mais rápido.
+A vida é 80 no Soft, 140 no Medium e 200 no Hard, na unidade do jogo. A cada metro, cada pneu perde:
+
+> **desgaste = 0,003 × (peso no pneu ÷ peso parado) × (1 + uso da tração) × (1 + derrapagem) × (1 + patinação)**
+
+A distância conta, a velocidade não entra direto. Só que em alta velocidade o pneu motriz trabalha perto do limite de tração, e isso chega a quase dobrar a perda.
+
+**Quando gasta** depende da opção do jogo que mostra a temperatura de óleo e água:
+
+- **Ligada:** o pneu gasta sempre, também fora das batalhas, em metade desse ritmo.
+- **Desligada:** só gasta em batalha, no ritmo cheio.
 
 ## TCS
 
@@ -56,3 +65,5 @@ A divisão de torque é a parte que vai para **trás**: 80:20 no menu quer dizer
 - **ATTESA (GT-R):** manda torque para a frente quando a traseira chega perto do limite, até a metade.
 - **DCCD (WRX STI):** vai para 50:50 conforme você acelera em linha reta.
 - **ACD (Lancer Evolution)** e os demais: dividem pela aderência de cada eixo, até onde o LSD central permite.
+
+A divisão muda três coisas ao mesmo tempo. Mais torque atrás melhora um pouco o tempo no C1, deixa o carro fechar mais a curva ao frear e gasta mais os pneus de trás. Perto de 50:50 os quatro pneus gastam por igual e duram mais. No nosso simulador, o melhor equilíbrio ficou por volta de 60% atrás no C1 e 50% no Wangan. Nos carros com DCCD e ACD não sugerimos valor, porque o próprio carro muda a divisão ao acelerar.

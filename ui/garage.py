@@ -6,16 +6,19 @@ import threading
 from tkinter import filedialog
 
 from utils import car_colors, car_looks, car_names, car_setup, engine_curve, plates, setting_help, speed_metric as sm, symptoms, tire_limits, tune_profiles
+from utils.car_catalog import parts_locked, settings_locked
 from utils.i18n import t, tr
 from utils.save_file import PART_MAX, SaveError, TUNE_KINDS
 
 from . import fields as F
+from .dialogs import Message
 from .kit import (BODY, BOLD, C, NUM, TITLE, Btn, Check, Levels, Overlay, Paint, Scroll, Stepper, Tabs, Text, Tip, Toggle, col,
                   entry, frame, line, maker_logo, num, panel, popup)
 from .look_copy import CopyLook
 from .neon import NeonPicker
 from .paint_picker import PaintPicker
 from .widgets import CarList, Compare, EngineChart, GearChart, GearHead, GearRow, Plate, Reels, Tiles, about_engine
+from .wheels import WheelPicker
 
 START_KMH = sm.ROLLING_START_KMH
 GAIN = 0.05                      # seconds of launch that are worth mentioning
@@ -353,7 +356,7 @@ class GearSearch:
         self.holder.pack(fill="x", pady=(4, 8))
         self.ideal = Check(self.holder, tr("Stay in the recommended range"), command=self.changed)
         self.ideal.pack(fill="x")
-        self.auto = Check(self.holder, tr("1st gear from tire grip"), command=self.changed)
+        self.auto = Check(self.holder, tr("1st gear chosen by the simulation"), command=self.changed)
         self.auto.pack(fill="x")
         self.boxes = {}
         for key, label, value in (("lo", "1st gear, at least (km/h)", "85"), ("hi", "1st gear, at most (km/h)", "90"),
@@ -398,7 +401,7 @@ class GearSearch:
 
     def refresh(self) -> None:
         balanced = self.mode.value == "balanced"
-        self.about.set(tr("Even gears and a good launch. You see the comparison before anything changes.") if balanced
+        self.about.set(tr("One set for the whole map: a quick launch when the battle starts and top speed for the Wangan, with the parts of this car. You see the comparison before anything changes.") if balanced
                        else tr("Looks for the biggest number, even if the car gets worse to drive."))
         manual = balanced and not self.auto.value
         for key, (row, _) in self.boxes.items():
@@ -520,7 +523,8 @@ class GearSearch:
             best, now, (l0, l1) = done
             new = best["result"]
             gain, faster = new["speed_metric"] - now["speed_metric"], l0 - l1
-            pointless = cap is None and gain <= .005 and (not balanced or faster < GAIN)
+            pointless = cap is None and (gain <= .005 if not balanced else gain <= .005 and faster < GAIN if "seconds" not in best
+                                         else [round(g, 3) for g in (*best["gears"], best["final"])] == [round(g, 3) for g in (*before[0], before[1])])
             if pointless:
                 self.found[rules] = tr("The gears you have are already better than any set inside these rules. Nothing was changed.")
             else:
@@ -537,7 +541,8 @@ class GearSearch:
                               for label, a, b, d, small in (
                                   ("Speed Metric", now["speed_metric"], new["speed_metric"], 2, False),
                                   (t("Launch {a} to 150, in s", a=num(start, 0)), l0, l1, 2, True),
-                                  (tr("Top speed"), int(now["top_speed"]), int(new["top_speed"]), 0, False))]}
+                                  (tr("Top speed"), int(now["top_speed"]), int(new["top_speed"]), 0, False),
+                                  *(((tr("Battle of 5 km, in s"), best["seconds_before"], best["seconds"], 1, True),) if "seconds" in best else ()))]}
         self.page.numbers()
 
 
@@ -548,23 +553,28 @@ class Assistant:
     GROUPS = (("corner", "Corners", ("understeer_entry", "understeer_mid", "understeer_exit", "oversteer_entry", "oversteer_exit")),
               ("power", "Power and brakes", ("wheelspin", "inside_spin", "brake_unstable", "front_locks")),
               ("body", "Body", ("too_much_roll", "too_stiff", "bouncy", "dive_squat", "high_speed_unstable")))
+    ABOUT = "C1 and Wangan come from a simulation on the game's roads, with traffic, for the parts this car has now. grey has the values of a player's guide on Steam."
 
     def __init__(self, page, master) -> None:
-        self.page = page
+        self.page, self.job, self.gears = page, None, {}      # gears: found for each car and parts
         W = 262
         start = panel(master)
         start.pack(fill="x")
         box = start.inside
         Text(box, tr("Starting point"), 21, family=TITLE, bg="pn", width=W).pack(fill="x", pady=(0, 6))
-        self.about = Text(box, tr("Values worked out for this car. Not tested on the road yet."), 15, "mu", bg="pn", width=W)
+        self.about = Text(box, tr(self.ABOUT), 15, "mu", bg="pn", width=W)
         self.about.pack(fill="x", pady=(0, 10))
         row = frame(box, "pn")
         row.pack(fill="x")
-        row.grid_columnconfigure((0, 1), weight=1, uniform="x")
+        row.grid_columnconfigure((0, 1, 2), weight=1, uniform="x")
         self.ready = {}
-        for i, name in enumerate(tune_profiles.PROFILE_NAMES):
-            b = self.ready[name] = Btn(row, "", lambda n=name: self.use(tune_profiles.suggested(self.code, n)), "raised", 46, 100, bg="pn", radius=10)
-            b.grid(row=0, column=i, sticky="ew", padx=(0 if i == 0 else 8, 0))
+        for i, name in enumerate((*tune_profiles.PROFILE_NAMES, tune_profiles.GUIDE)):
+            b = self.ready[name] = Btn(row, name, lambda n=name: self.use_ready(n), "raised", 46, 80, pad=6, bg="pn", radius=10)
+            b.grid(row=0, column=i, sticky="ew", padx=(0 if i == 0 else 4, 0 if i == 2 else 4))
+            if name != tune_profiles.GUIDE:
+                Tip(b, lambda n=name: self._ready_tip(n))
+        Tip(b, lambda: tr("Suspension, differential, brakes and alignment from the guide by grey on Steam. One setup for every road."
+                          if tune_profiles.suggested(self.code, tune_profiles.GUIDE) else "The guide by grey on Steam has no setup for this car."))
         Text(box, tr("Your own, for this model"), 15, "mu", bg="pn", width=W).pack(fill="x", pady=(16, 4))
         self.mine = {}
         for name in tune_profiles.PROFILE_NAMES:
@@ -604,6 +614,79 @@ class Assistant:
     def code(self):
         return self.page.car.code
 
+    def _levels(self) -> dict:
+        return {k: self.page.car.get(f"part:{k}") or 0 for k in PART_MAX}
+
+    def _ready(self, name) -> dict | None:
+        """The ready profile of this car with the parts it has now."""
+        levels = self._levels()
+        settings = tune_profiles.suggested(self.code, name, levels)
+        if not settings:
+            return None
+        profile = {"settings": settings}
+        if name != tune_profiles.GUIDE and self.gears.get(self._gear_key()):
+            profile["gears"] = self.gears[self._gear_key()]
+        return profile
+
+    def _gear_key(self) -> tuple | None:
+        """What the best gears depend on; None when they cannot be searched or changed."""
+        car, levels = self.page.car, self._levels()
+        if car.swapped or not levels["Transmission"] or not sm.has_car(car.code):
+            return None
+        # the same torque split for both roads, so that both buttons give the same gears
+        setup = car.grip_setup() | {"torque_balance": (tune_profiles.suggested(car.code, "C1", levels) or {}).get("TorqueBalane")}
+        return car.code, car.gear_count, tuple(sorted(car.levels().items())), tuple(sorted(setup.items(), key=str))
+
+    def _ready_tip(self, name) -> str:
+        ready = self._ready(name)
+        if settings_locked(self.code):
+            return tr("The game does not let anyone change the settings of this car.")
+        if not ready:
+            return tr("Fit a level 1 suspension or differential first: without them the game has nothing to adjust.")
+        if self._gear_key():
+            return tr("Suspension, differential and gears for the parts of this car. Fit better parts and press again.")
+        return tr("Suspension and differential for the parts of this car. The gears stay as they are: the game only lets you change them with a level 1 transmission.")
+
+    def use_ready(self, name) -> None:
+        """Settings at once from the table; gears from a simulation of the parts in the car, which takes a few seconds."""
+        key = None if name == tune_profiles.GUIDE else self._gear_key()
+        if self.job or not self._ready(name):
+            return
+        if key is None or key in self.gears:
+            self.use(self._ready(name))
+            return
+        car = self.page.car
+        code, levels, setup, (gears, final) = car.code, car.levels(), dict(key[3]), car.gears()
+        job = self.job = {"done": False, "found": None}
+
+        def work():
+            try:
+                best = sm.optimize(code, levels, gears, final, balanced=True, setup=setup)
+                job["found"] = best and {"ratios": [round(g, 3) for g in best["gears"]], "final": round(best["final"], 3)}
+            except Exception as err:            # shown to the user, never lost in the thread
+                job["found"] = err
+            job["done"] = True
+
+        threading.Thread(target=work, daemon=True).start()
+        self.about.set(tr("Simulating the gears for the parts of this car…"))
+        self.refresh()
+        self.wait(job, name, car.id, key)
+
+    def wait(self, job, name, car_id, key) -> None:
+        if not self.about.winfo_exists():
+            return
+        if not job["done"]:
+            self.about.after(100, lambda: self.wait(job, name, car_id, key))
+            return
+        self.job = None
+        self.about.set(tr(self.ABOUT))
+        if isinstance(job["found"], Exception):
+            self.page.app.say(t("The search failed: {error}", error=job["found"]))
+        self.gears[key] = None if isinstance(job["found"], Exception) else job["found"]
+        if self.page.car is not None and self.page.car.id == car_id and self._gear_key() == key:      # still the same car and parts
+            self.use(self._ready(name))
+        self.refresh()
+
     def use(self, profile) -> None:
         if not profile:
             return
@@ -615,6 +698,8 @@ class Assistant:
         elif gears:
             self.page.app.say(tr("The gears of this profile were left out: this car has a different number of gears."))
         self.page.garage.change(values)
+        if "LSDTypeFront" in settings and not car.has("set:LSDTypeFront") and sm.has_car(car.code) and sm.drive_label(car.code) == "FWD":
+            self.page.app.say(tr("The differential values were left out: this car has no front differential in the save."))
 
     def _settings(self) -> dict:
         car = self.page.car
@@ -656,9 +741,9 @@ class Assistant:
             return
         saved = tune_profiles.get(self.code)
         for name, b in self.ready.items():
-            ready = tune_profiles.suggested(self.code, name)
+            ready = self._ready(name)
             using = bool(ready) and self._same(ready)
-            b.set(t("{name}, in use", name=name) if using else t("Use {name}", name=name), enabled=bool(ready) and not using)
+            b.set(kind="on" if using else "raised", enabled=bool(ready) and not self.job)
         for name, b in self.mine.items():
             using = name in saved and self._same(saved[name])
             b.set(tr("In use") if using else tr("Use"), enabled=name in saved and not using)
@@ -669,7 +754,8 @@ class Assistant:
             return
         car = self.page.car
         drive = sm.drive_label(car.code) if sm.has_car(car.code) else None
-        out = symptoms.suggest(self.current, self._settings(), int(self.strength.value), drive)
+        out = symptoms.suggest(self.current, self._settings(), int(self.strength.value), drive,
+                               tune_profiles.best_camber(self.code, self._levels()))
         self.proposal = out["changes"]
         shown = (tuple(self.proposal), self.current)
         if shown != self.drawn:
@@ -745,16 +831,34 @@ class Tires(Page):
         super().__init__(garage, master)
         box = frame(self.frame)
         box.pack(fill="x", pady=(0, 22))
+        self.heading(box, "Tire compound")
+        self.rows.append(ValueRow(self, box, "The same for the four wheels", "Soft grips more and wears faster", ["compound:front"], tip=["tire_front_type"]))
+        self.life = frame(self.frame)
+        self.heading(self.life, "How far the tires go, in km", ("C1", "Wangan"))
+        self.km = {}
+        for compound in F.COMPOUNDS:
+            row = frame(self.life)
+            row.pack(fill="x")
+            row.grid_columnconfigure(0, weight=1)
+            Text(row, tr(compound), 16, family=BOLD).grid(row=0, column=0, sticky="ew", pady=8)
+            self.km[compound] = [Text(row, "", 16, family=BOLD, width=152, justify="center") for _ in range(2)]
+            for i, w in enumerate(self.km[compound]):
+                w.grid(row=0, column=1 + i, padx=(16, 0))
+            line(row).grid(row=1, column=0, columnspan=3, sticky="ew")
+        Text(self.life, tr("Driving at full pace until the grip starts to fall; at twice that the tire is finished. It is a simulation with the parts of this car, "
+                           "for the game's option that shows oil and water temperature turned on. With it off, tires only wear in battles, but twice as fast."),
+             15, "mu").pack(fill="x", pady=(8, 0))
+        box = frame(self.frame)
+        box.pack(fill="x", pady=(0, 22))
+        self.sizes = box
         self.heading(box, "Tires and wheels", (F.FRONT, F.REAR))
         for title, hint, name in (
-                ("Compound", "Soft grips more and wears faster", "compound:{}"),
                 ("Width", "The sizes this car takes in the game", "tire:{}:Width_0"),
                 ("Rim", "The profile follows, to keep the wheel the same size", "tire:{}:Inchi_0"),
                 ("Profile", "Worked out by the game from the width and the rim", "tire:{}:AspectRatio_0"),
                 ("Stretch", "Makes the tire narrower on the wheel, mostly for the look", "tire:{}:Pulling_0")):
             names = [name.format(s) for s in ("front", "rear")]
-            tips = [n.replace(":", "_").replace("compound_front", "tire_front_type").replace("compound_rear", "tire_rear_type") for n in names]
-            self.rows.append(ValueRow(self, box, title, hint, names, tip=tips))
+            self.rows.append(ValueRow(self, box, title, hint, names, tip=[n.replace(":", "_") for n in names]))
         box = frame(self.frame)
         box.pack(fill="x", pady=(0, 22))
         self.heading(box, "Brake discs", (F.FRONT, F.REAR))
@@ -763,9 +867,23 @@ class Tires(Page):
             names = [name.format(s) for s in ("front", "rear")]
             self.rows.append(ValueRow(self, box, title, hint, names, tip=[n.replace("disc:", "brake_").replace(":", "_") for n in names]))
 
+    def refresh(self) -> None:
+        super().refresh()
+        car = self.car
+        km = tune_profiles.tire_km(car.code, {k: car.get(f"part:{k}") or 0 for k in PART_MAX}, car.gears(), car.get("set:TorqueBalane")) if not car.swapped else None
+        if not km:
+            self.life.pack_forget()
+            return
+        for i, compound in enumerate(F.COMPOUNDS):
+            for w, name in zip(self.km[compound], tune_profiles.PROFILE_NAMES):
+                w.set(num(km[name][i], 0), "ink" if car.get("compound:front") == compound else "mu")
+        self.life.pack(fill="x", pady=(0, 22), before=self.sizes)
+
     def change(self, name, value) -> None:
         values = {name: value}
         parts = name.split(":")
+        if parts[0] == "compound":                       # the game has one compound for the four wheels
+            values = {"compound:front": value, "compound:rear": value}
         if parts[0] == "tire" and parts[2] in ("Width_0", "Inchi_0"):
             side, car = parts[1], self.car
             lim = tire_limits.get(car.code, side)
@@ -894,6 +1012,9 @@ class Look(Page):
 
         below = frame(f)
         below.grid(row=1, column=0, columnspan=2, sticky="ew", pady=(34, 0))
+        self.heading(below, "Wheels")
+        self.wheels = WheelPicker(below, self.put_wheels)
+        self.wheels.frame.pack(fill="x", pady=(16, 34))
         self.heading(below, "Neon")
         self.neon = NeonPicker(below, self.light_up)
         self.neon.frame.pack(fill="x", pady=(16, 0))
@@ -947,6 +1068,12 @@ class Look(Page):
         car_looks.set_neon(self.car, places, kind, color)
         self.garage.edited()
 
+    # -- wheels --
+    def put_wheels(self, sides, model, color) -> None:
+        self.app.remember(self.car.id, ("wheels", sides))
+        car_looks.set_wheels(self.car, sides, model, color, self.saved)
+        self.garage.edited()
+
     # -- plate --
     @property
     def kind(self) -> int:
@@ -980,6 +1107,7 @@ class Look(Page):
     def refresh(self) -> None:
         super().refresh()
         self.paint.set(self.car.code, car_colors.read(self.car))
+        self.wheels.set(self.car)
         self.neon.set(self.car.id, car_looks.neon(self.car))
         p, kind = plates.read(self.car), self.kind
         if None in p.values():
@@ -1011,6 +1139,7 @@ class Garage:
         self.app, self.perf = app, app.perf
         self.car = self.saved = self.result = self.saved_result = None
         self.fresh, self.pages, self._later, self._list_job, self._last = False, {}, None, None, None
+        self.agreed = set()             # cars locked by the game that the player chose to change anyway
         f = self.frame = frame(master)
         f.grid_columnconfigure(2, weight=1)
         f.grid_rowconfigure(0, weight=1)
@@ -1056,6 +1185,8 @@ class Garage:
         self.menu = Btn(bar, tr("Car options"), self.options, "ghost", 40, size=15, pad=8)
         self.menu.grid(row=0, column=1, sticky="e")
         line(bar).grid(row=1, column=0, columnspan=2, sticky="ew")
+        self.lock = Text(bar, "", 15, "wn")
+        self.lock.grid(row=2, column=0, columnspan=2, sticky="ew", pady=(12, 0))
         self.scroll = Scroll(main)
         self.scroll.grid(row=2, column=0, sticky="nsew", padx=(30, 8))
         self.scroll.grid_columnconfigure(0, weight=1)
@@ -1150,15 +1281,54 @@ class Garage:
             if k != key:
                 p.frame.grid_remove()
         page = self.pages[key]
+        text = self._locked_text() if key in (("gears", "chassis", "drive", "tires", "parts") if parts_locked(self.car.code) else ("gears", "chassis", "drive")) else ""
+        self.lock.set(text)
+        self.lock.grid() if text else self.lock.grid_remove()
         page.refresh()
         page.numbers()
         page.frame.grid(row=0, column=0, sticky="new", padx=(0, 14), pady=(18, 30))
         if top:
             self.scroll.top()
 
+    # -- cars the game does not let anyone change --
+    def _locked_text(self) -> str:
+        if parts_locked(self.car.code):
+            return tr("The game does not let anyone change the parts or the settings of this car.")
+        return tr("The game does not let anyone change the settings of this car, only the parts.") if settings_locked(self.car.code) else ""
+
+    def _touches_lock(self, names) -> bool:
+        kinds = ("part:", "compound:", "tire:", "disc:") if parts_locked(self.car.code) else ()
+        kinds += ("set:", "gear:", "final", "reverse") if settings_locked(self.car.code) else ()
+        return any(n.startswith(kinds) for n in names) if kinds else False
+
+    def guard(self, locked: bool, go) -> None:
+        """Run ``go``, asking first (once per car) when it changes something the game keeps locked."""
+        car = self.car
+        key = (self.app.save.path, car.id, car.code)
+        if not locked or key in self.agreed:
+            go()
+            return
+        self.pages[self.tab].refresh()                  # the control goes back to the value of the car
+        if any(isinstance(o, Message) for o in self.app.overlays):
+            return                                      # a button held down asks only once
+
+        def agree() -> None:
+            self.agreed.add(key)
+            if self.car is None or self.car.id != car.id:
+                self.open(car.id)
+                self.list.select(car.id)
+            go()
+
+        Message(self.app, tr("The game keeps this car locked"),
+                tr("The program can write the change to the save, but nobody has tested it: the game may ignore it, or even crash. It is safer to leave this car as it is."),
+                [(tr("Leave it as it is"), None, "primary"), (tr("Change anyway"), agree, "quiet")])
+
     # -- editing --
     def change(self, values: dict) -> None:
         """Every edit of a car comes through here."""
+        self.guard(self._touches_lock(values), lambda: self._change(values))
+
+    def _change(self, values: dict) -> None:
         car = self.car
         self.app.remember(car.id, tuple(values))
         for name, value in values.items():
@@ -1235,6 +1405,9 @@ class Garage:
                 self.app.error(tr("The preset was not exported"), err.strerror or str(err))
 
     def import_(self) -> None:
+        self.guard(settings_locked(self.car.code), self._import)
+
+    def _import(self) -> None:
         path = filedialog.askopenfilename(parent=self.app, filetypes=[(tr("Car preset"), "*.sb25_preset"), (tr("All files"), "*.*")])
         if not path:
             return

@@ -7,8 +7,9 @@ Tokyo Xtreme Racer 2025 does not use the ready-made vehicle physics of Unreal En
 3. [Grip](grip.md): how much force a tire can take, wheelspin, TCS and all-wheel drive
 4. [Suspension and alignment](suspension.md): springs, dampers, stabilizers, camber and toe
 5. [Brakes, differential and air](brakes-differential-aero.md): stopping distance, LSD, drag, downforce and slipstream
-6. [What does nothing](what-does-nothing.md): settings with no effect, and a few slips in the game's code
-7. [How the gear search works](optimizer.md): this one is ours, not the game's
+6. [Traffic](traffic.md): how many cars appear, where, how far apart and how fast
+7. [What does nothing](what-does-nothing.md): settings with no effect, and a few slips in the game's code
+8. [How the gear search works](optimizer.md): this one is ours, not the game's
 
 ## How sure we are
 

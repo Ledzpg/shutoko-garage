@@ -6,12 +6,19 @@
 
 Your cars are on the left, with the Speed Metric of each. Click one to open it; the numbers at the top follow everything you change. **Ctrl+Z** undoes, one step at a time.
 
-- **Gears.** Each gear with its speed. The thick part of the bar is the range the game recommends; a value outside it changes color. **Find the best gears** has two goals: *Balanced* and *Highest Speed Metric*. The suggested ratio and speed of each gear appear beside the current ones, and as a dashed line on the chart, before anything changes. [How it works](physics/optimizer.md).
-- **Suspension**, **differential and brakes**, **tires.** The same numbers and limits as the game's menus. *What is the car doing?* turns a symptom, such as understeer when braking, into changes. The C1 and Wangan profiles fill in a starting point for the car, or keep your own.
+- **Gears.** Each gear with its speed. The thick part of the bar is the range the game recommends; a value outside it changes color. **Find the best gears** uses the parts the car has and has two goals: *Balanced*, for the whole map, and *Highest Speed Metric*. The suggested ratio and speed of each gear appear beside the current ones, and as a dashed line on the chart, before anything changes. [How it works](physics/optimizer.md).
+- **Suspension**, **differential and brakes.** The same numbers and limits as the game's menus. *What is the car doing?* turns a symptom, such as understeer when braking, into changes. If you would rather not set value by value, there are ready profiles:
+  - **C1** and **Wangan** come from a simulation on the game's roads, with their corners, slopes and [traffic](physics/traffic.md). The setup depends on the parts the car has now, so press it again when you fit better ones. With a level 1 transmission or better the gears change too: the program simulates a battle with the parts installed, which takes a few seconds. They are the same in both profiles and suit the whole map, with a quick launch when the battle starts and top speed for the Wangan. They have not been tested on the road yet.
+  - **Your own** are kept for every car of that model.
+  - **grey** loads the suspension, differential, brake and alignment values, wheel offset included, of [the guide by grey](https://steamcommunity.com/sharedfiles/filedetails/?id=3576069208) on Steam, for the cars it covers. Some have half steps, such as −2.5, which the game's menu cannot set.
+- **Tires.** There is one compound for the four wheels, as in the game. The page shows how many km each compound lasts on the C1 and on the Wangan before it starts to lose grip, with the parts of the car. [How tires wear](physics/grip.md#wear).
 - **Parts.** Level of each part, with two figures of power and torque: *Game's garage*, the number the game shows, which counts the turbo as always full, and *From a standstill*, an estimate with the throttle floored, counting the time the turbo takes to fill. The lines draw the second one. White is 1st gear, gray is 2nd, dashed is 1st as it is in the save. Point at the chart to see the turbo pressure at each rpm.
 - **Look.** Factory and custom colors, metallic and matte. The plate editor follows the game's rules for each kind of car and region, and **Fix the plate** corrects one the game would refuse.
   - **Neon.** The 15 types of the game, described in words and moving on the drawing the way they do in the game, and its 17 colors. Keep the box checked to use the same at the front, on the sides and at the rear, or set each place on its own. Two of the types (5 and 11) pick the colors by themselves.
+  - **Wheels.** Pick them by picture, at the front, at the rear or both.
   - **Copy to other cars.** Gives other cars of your garage the body color, wheels, neon and stickers of this one; you choose what goes and to which cars. Rim and tire go to the closest size each car accepts. What cannot be copied is listed at the end: original wheels only exist for their own car, rival cars do not take custom colors, some stickers are not accepted by every maker, and rear wing vinyls stay behind because each car has its own wing. One Ctrl+Z undoes it on all the cars.
+
+On some cars, such as those of rivals, the game does not let you change gears or settings. The program warns you and asks before changing one of them, and the C1 and Wangan profiles are turned off.
 
 **Car options** has mileage, chassis, engine and aura swaps, presets to export and import, and removing the car.
 
@@ -26,9 +33,9 @@ All 150 cars, with search. From the sheet you can add the car to your garage, wi
 - **Ready to battle:** it meets the requirement.
 - **Adjust this car:** changes only what is missing, such as the plate region or the neon. Ctrl+Z undoes it.
 - **Logos on the sides:** for the opponent who asks for 20 vinyls, pick a layout and the program lines up logos of teams and opponents you have beaten in this save, at the smallest size (10%). You can choose which ones go and turn them upside down. The body holds 40 vinyls.
-- **Add the right car:** for requirements no adjustment can solve, such as a model or a drivetrain. The car goes in with the best parts the opponent accepts.
+- **Add the right car** (or **Add car**, when there is no requirement): opens the list of cars that can battle this opponent, for you to choose which one to create. When only one model is accepted, it goes straight to it. The car goes in with the best parts that the opponent accepts **and that you have already unlocked in the perks**, and only with the settings those parts open.
 
-Opponents also have a Speed Metric limit, but the game only enforces it in the **MASTER-TUNE** mode. Turn on **Count the limit** to have it considered; adjusting then lowers the engine level and changes the final gear.
+Opponents also have a Speed Metric limit, but the game only enforces it in **MASTER-TUNE【HARD】**, the regulation chosen when a NEW GAME+ starts. The program reads in the save whether you are in it. If you are, cars over the limit show in red and a warning opens when you pick one; adjusting lowers the engine level and changes the final gear. In any other save the limit does not apply, and **Count the limit** lets you consider it anyway.
 
 For neon and for the INFINITY and DESIRE stickers, the English text in the game says the opposite of what it checks. The program follows the check, which matches the Japanese text.
 

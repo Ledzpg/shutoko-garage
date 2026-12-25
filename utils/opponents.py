@@ -12,9 +12,10 @@ import os
 
 from . import car_colors, car_looks, car_names, plates
 from . import speed_metric as sm
-from .car_catalog import CAR_CODES
+from .car_catalog import CAR_CODES, settings_locked
 from .i18n import t, tr
 from .save_file import PART_MAX
+from .tune_profiles import can_set
 
 _PATH = os.path.join(os.path.dirname(__file__), "opponents.json")
 OK, FIX, NO = "ok", "fix", "no"
@@ -143,6 +144,8 @@ def requirement(rival: str) -> tuple[str, str]:
 # ---------- does a car fit? ----------
 def fits_model(rule, code: str) -> bool:
     """Whether this model can meet the requirement at all (before looking at parts and plates)."""
+    if rule is None:
+        return True
     what, value = rule[0], rule[1] if len(rule) > 1 else None
     base, drive, engine, turbo, custom = _facts(code)
     if what == "Vehicle":
@@ -157,12 +160,19 @@ def fits_model(rule, code: str) -> bool:
         return not turbo
     if what == "ChangeAero":
         return custom or base in _data()["aero"]
+    if what == "LowDown":
+        return custom or not settings_locked(code)
     return True
 
 
-def needs_model(rule) -> bool:
-    """Requirements that a car either has or not: the way out is another car."""
-    return rule is not None and rule[0] in ("Vehicle", "Maker", "Drive", "EngineType", "Intake", "NoTune")
+def can_build(rule, top: dict) -> bool:
+    """Whether a new car can meet the requirement with the parts unlocked in the save.
+    ``top`` is the highest level of each part."""
+    if rule and rule[0] == "TuneLevel" and rule[1][1] == ">=":
+        return top[rule[1][0]] >= rule[1][2]
+    if rule and rule[0] == "LowDown":                # the ride height only opens with the first suspension
+        return can_set("RideHeight", top)
+    return True
 
 
 def check(rule, car, save) -> tuple[str, str]:
@@ -186,7 +196,8 @@ def check(rule, car, save) -> tuple[str, str]:
         return NO, tr("the game fixes the parts of this car")
     if not fits_model(rule, car.code):
         return NO, {"Vehicle": tr("another model"), "Maker": tr("another maker"), "Drive": DRIVES[drive], "EngineType": tr("another kind of engine"),
-                    "Intake": tr("turbo engine"), "ChangeAero": tr("no body parts for this car")}[what]
+                    "Intake": tr("turbo engine"), "ChangeAero": tr("no body parts for this car"),
+                    "LowDown": tr("the game does not let its height change")}[what]
     if what == "Intake":
         return (OK, "") if car.get("part:PowerUnit") <= NO_TURBO_LEVEL else (FIX, t("engine down to level {n}", n=NO_TURBO_LEVEL))
     if what == "PlateArea":
@@ -197,7 +208,12 @@ def check(rule, car, save) -> tuple[str, str]:
         part, compare, level = value
         now = car.get("part:" + part)
         good = {"==": now == level, ">=": now >= level, "<=": now <= level}[compare]
-        return (OK, "") if good else (FIX, tr("back to the original brakes") if part == "Brake" else t("body to level {n}", n=PART_MAX[part]))
+        if good:
+            return OK, ""
+        if part == "Brake":
+            return FIX, tr("back to the original brakes")
+        top = save.open_levels()[part]
+        return (FIX, t("body to level {n}", n=top)) if top >= level else (NO, t("body level {n} is not unlocked in your perks yet", n=level))
     if what == "NoTune":
         parts = [k for k in PART_MAX if car.get("part:" + k)] or car.swapped or _tuner_work(car)
         return (OK, "") if not parts else (NO, tr("it has tuned parts"))
@@ -257,8 +273,9 @@ def logo_name(logo: str) -> str:
     return car_looks.logo_sheet()["teams"].get(logo) or name(logo_owner(logo))
 
 
-def adjust(rule, car) -> bool:
-    """Make a car fit, changing as little as possible. False when there was no room for it."""
+def adjust(rule, car, top: dict) -> bool:
+    """Make a car fit, changing as little as possible. False when there was no room for it.
+    ``top`` is the highest level of each part unlocked in the save."""
     what, value = rule[0], rule[1] if len(rule) > 1 else None
     values = {}
     if what == "Intake":
@@ -270,7 +287,7 @@ def adjust(rule, car) -> bool:
     elif what == "NoNitro":
         values = {"part:Nitro": 0}
     elif what == "TuneLevel":
-        values = {"part:" + value[0]: 0 if value[0] == "Brake" else PART_MAX[value[0]]}
+        values = {"part:" + value[0]: 0 if value[0] == "Brake" else top[value[0]]}
     elif what == "Aura":
         values = {"aura": "Normal_Cyan"}
     elif what == "CustomBodyColor":
@@ -298,15 +315,15 @@ def models(rule) -> list[str]:
     return [c for c in CAR_CODES if car_names.base_of(c) == c and c in _data()["cars"] and fits_model(rule, c) and sm.has_car(c)]
 
 
-def _allowed(rule) -> dict:
-    """Highest level of each part that the requirement lets through."""
-    top = dict(PART_MAX)
+def allowed(rule, top: dict) -> dict:
+    """Highest level of each part that the requirement lets through, among the ones unlocked in the save."""
+    top = dict(top)
     if rule and rule[0] == "NoTune":
         return dict.fromkeys(top, 0)
     if rule and rule[0] == "NoNitro":
         top["Nitro"] = 0
     if rule and rule[0] == "Intake":
-        top["PowerUnit"] = NO_TURBO_LEVEL
+        top["PowerUnit"] = min(top["PowerUnit"], NO_TURBO_LEVEL)
     if rule and rule[0] == "TuneLevel" and rule[1][0] == "Brake":
         top["Brake"] = 0
     return top
@@ -316,10 +333,10 @@ def _named(levels: dict) -> dict:
     return {k: f"Level{n}" if n else "Normal" for k, n in levels.items()}
 
 
-def estimate(rule, code: str) -> float | None:
+def estimate(rule, code: str, top: dict) -> float | None:
     """Speed Metric with the best parts allowed and the original gears. Quick, to sort a list of cars."""
     gears, final = sm.default_gears(code)
-    r = sm.compute(code, _named(_allowed(rule)), gears, final)
+    r = sm.compute(code, _named(allowed(rule, top)), gears, final)
     return r["speed_metric"] if r else None
 
 
@@ -341,10 +358,11 @@ def under_limit(code: str, levels: dict, gears: list, final: float, limit: float
     """The engine level and final gear that get through a battle fastest while the Speed Metric stays under a limit.
 
     Every other part stays as it is, because grip, brakes and suspension do not count for the Speed Metric.
+    With the original gearbox, or in a car with locked settings, the final gear stays too: the game does not let anyone change it.
     """
     best = None
     low, high = max(sm.FINAL_LIMITS[0], final - sm.IDEAL_MARGIN), min(sm.FINAL_LIMITS[1], final + sm.IDEAL_MARGIN)
-    finals = [round(low + (high - low) * i / 10, 3) for i in range(11)] + [round(final, 3)]
+    finals = [round(low + (high - low) * i / 10, 3) for i in range(11)] + [round(final, 3)] if levels["Transmission"] and not settings_locked(code) else [final]
     for engine in range(levels["PowerUnit"], -1, -1):
         p = sm._parameters(code, _named(levels | {"PowerUnit": engine}))
         if p is None:
@@ -360,13 +378,13 @@ def under_limit(code: str, levels: dict, gears: list, final: float, limit: float
     return best
 
 
-def best_setup(rule, code: str, limit: float | None = None, area: int = 0, cancel=None) -> dict | None:
-    """Values for a new car: the best parts the requirement allows, with gears to match.
+def best_setup(rule, code: str, top: dict, limit: float | None = None, area: int = 0, cancel=None) -> dict | None:
+    """Values for a new car: the best unlocked parts the requirement allows, with gears to match.
 
     None when there is no way to stay under the limit, or when it was cancelled.
     """
     from . import tune_profiles
-    levels = _allowed(rule)
+    levels = allowed(rule, top)
     gears, final = sm.default_gears(code)
     if rule and rule[0] == "NoTune":                 # nothing to choose: parts and gears stay original
         r = sm.compute(code, _named(levels), gears, final)
@@ -378,14 +396,14 @@ def best_setup(rule, code: str, limit: float | None = None, area: int = 0, cance
         if found is None:
             return None
         levels["PowerUnit"], final = found["PowerUnit"], found["final"]
-    else:
+    elif levels["Transmission"] and not settings_locked(code):
         found = sm.optimize(code, _named(levels), gears, final, balanced=True, cancel=cancel)
         if found is None or cancel and cancel():
             return None
         gears, final = found["gears"], found["final"]
     values = {f"part:{k}": n for k, n in levels.items()}
     values |= {f"gear:{i}": g for i, g in enumerate(gears)} | {"final": final}
-    ready = tune_profiles.suggested(code, "C1" if area in (1, 2, 3, 4) else "Wangan") or {}
+    ready = {} if settings_locked(code) else tune_profiles.suggested(code, "C1" if area in (1, 2, 3, 4) else "Wangan", levels) or {}
     values |= {"set:" + k: int(v) for k, v in ready.items()}
     return values
 
@@ -400,7 +418,7 @@ def where(rival: str) -> str:
 
 
 def limit_counts(save) -> bool:
-    """The Speed Metric limit is only enforced in the MASTER-TUNE mode."""
+    """The Speed Metric limit is only enforced in the MASTER-TUNE【HARD】 regulation, chosen when a NEW GAME+ starts."""
     return bool(save) and save.user.get("StoryKind_0", {}).get("Enum", "").endswith("::PlusPlus")
 
 
@@ -433,7 +451,9 @@ def _condition(c: list, save, wins: dict) -> tuple[str, bool | None]:
         "rivals": ("Beat {n} rivals or more", lambda: user.get("NumOfRivalDefeated_0", {}).get("Int", 0)), "teams": ("Beat {n} teams or more", None),
         "wins": ("Win {n} battles or more", lambda: player("WinNum_0")), "cp_total": ("Earn {n} CP in the whole career", lambda: player("CumulativeAcquisitionCP_0")),
         "speed": ("Reach {n} km/h", None), "km_type": ("Drive {n} km with one kind of car", None), "km": ("Drive {n} km in total", lambda: player("TotalMileages_0")),
-        "owned": ("Have {n} cars or more", lambda: len(save.cars()) if save else 0), "streak": ("Win {n} battles in a row", None), "level": ("Driver level {n}", None),
+        "owned": ("Have {n} cars or more", lambda: len(save.cars()) if save else 0),
+        # the game compares the best streak ever, which is in the save, and not the current one
+        "streak": ("Win {n} battles in a row", lambda: player("MaxWiningStreak_0")), "level": ("Driver level {n}", None),
         "battles": ("Do {n} battles or more", lambda: sum(player(k) for k in ("WinNum_0", "LoseNum_0", "DrawNum_0"))),
         "cp": ("Have {n} CP in the wallet", lambda: player("Cp_0")), "wanderers": ("Beat {n} wanderers or more", lambda: sum(w[0] > 0 for r, w in wins.items() if r.startswith("Wan_"))),
         "clean": ("Do {n} clean corners in a row", None), "push": ("Push another car from behind for a long stretch", None),

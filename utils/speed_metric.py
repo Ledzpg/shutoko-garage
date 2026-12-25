@@ -804,7 +804,8 @@ def optimize(code: str, levels: dict, gears: list[float], final: float,
     game's recommended band; otherwise they only have to fit the slider ranges.
     ``progress(fraction)`` is called now and then; ``cancel()`` returning True stops early.
 
-    ``balanced`` optimizes the rolling start while penalizing uneven upshift drops. When
+    ``balanced`` looks for the fastest battle on the whole map (see road_gears). Cars without road data
+    fall back to the rolling start alone, while penalizing uneven upshift drops. There, when
     ``first_gear_kmh`` is None, 1st gear is bounded below by the tire-grip limit calculated
     from the car's weight transfer, drivetrain split and tire setup (capped, see
     ``auto_first_gear_window``); otherwise it stays inside the manual ``(lo, hi)`` km/h window.
@@ -818,6 +819,20 @@ def optimize(code: str, levels: dict, gears: list[float], final: float,
     g_bounds = (list(ideal_gears) + [GEAR_LIMITS] * n)[:n] if within_ideal else [GEAR_LIMITS] * n
     f_bounds = ideal_final if within_ideal else FINAL_LIMITS
     bounds = list(g_bounds) + [f_bounds]
+    if balanced:
+        from . import road_gears                      # it uses this module
+        if road_gears.available(code):
+            found = road_gears.search(code, levels, p, [(list(gears), final)] + [stock] * (n == len(stock[0])), bounds[:n], f_bounds, start_kmh,
+                                      first_gear_kmh, max_metric, progress, cancel)
+            if found is not None and (found["fits"] or not within_ideal):
+                result = compute(code, levels, found["gears"], found["final"], setup=setup, grip=grip)
+                return found | {"result": result, "relaxed": False,
+                                "within_limit": max_metric is None or result["speed_metric"] <= max_metric}
+            if within_ideal:                          # the recommended band has no usable 1st gear
+                found = optimize(code, levels, gears, final, False, progress, cancel, True, first_gear_kmh,
+                                 start_kmh, max_metric, setup, grip)
+                return found and found | {"relaxed": True}
+            return None
     cache: dict = {}
     speed_cache: dict = {}
     evaluations = [0]

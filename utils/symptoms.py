@@ -1,7 +1,7 @@
 """Setup suggestions from a driving symptom ("understeer on corner entry", "rear locks when braking"...).
 
 Each symptom is a short list of small changes to the car's setting values. The directions come from
-what the game's physics does with each value (see utils/setting_help.py); the step sizes are
+a simulation of the game's own physics (see docs/physics/suspension.md); the step sizes are
 conservative rules of thumb and are NOT tested in the game. Nothing here touches the save: the editor
 shows the proposal and, if asked, fills the form (the usual Save writes it).
 
@@ -13,7 +13,7 @@ from __future__ import annotations
 # Value range of each setting as stored in the save
 RANGES = {
     "RideHeight": (-50, 50), "Spring": (-5, 5), "Dumper": (-15, 15), "DumperBalance": (0, 100),
-    "Stabilizer": (-5, 5), "Camber": (-100, 0), "Toe": (-5, 5), "BrakeBalane": (-10, 0),
+    "Stabilizer": (-5, 5), "Camber": (-100, 100), "Toe": (-5, 5), "BrakeBalane": (-10, 0),
     "TorqueBalane": (0, 100), "TCS": (0, 1), "ABS": (0, 1),
     "LSDFrontInitialTorque": (0, 10), "LSDFrontRatio": (0, 10),
     "LSDRearInitialTorque": (0, 10), "LSDRearRatio": (0, 10),
@@ -27,14 +27,15 @@ DEFAULT_STRENGTH = 1                              # index into STRENGTHS (Modera
 #   change = number            -> added to the current value, multiplied by the strength (1, 2 or 3)
 #          = ("set", value)    -> forced to that value
 #          = ("shift", n)      -> LSD type moved n positions (1 way < 1.5 way < 2 way), not scaled
+#          = ("best",)         -> moved toward the best known value of this car (the ``best`` argument)
 #   drives = None (all cars) or a tuple of "FWD", "RWD", "AWD"
 SYMPTOMS = {
     "understeer_entry": {
         "title": "Understeer on corner entry",
         "rules": [
-            ("StabilizerFront", -1, "A softer front bar keeps more front grip while the car leans.", None),
-            ("StabilizerRear", +1, "A stiffer rear bar lets the rear rotate sooner.", None),
-            ("CamberFront", -1, "More front camber adds side force at the front tires.", None),
+            ("StabilizerFront", +1, "Stiffer bars make the car turn in more when you brake.", None),
+            ("StabilizerRear", +1, "Stiffer bars make the car turn in more when you brake.", None),
+            ("CamberFront", ("best",), "This is the camber where this car corners best.", None),
             ("BrakeBalaneFront", -1, "Less front braking while turning in stops the front from pushing.", None),
             ("LSDTypeRear", ("shift", -1), "A rear LSD that locks less off the throttle lets the car turn in more freely.", ("RWD", "AWD")),
         ],
@@ -42,18 +43,19 @@ SYMPTOMS = {
     "understeer_mid": {
         "title": "Understeer in mid-corner",
         "rules": [
-            ("StabilizerFront", -1, "A softer front bar keeps more front grip while the car leans.", None),
-            ("StabilizerRear", +1, "A stiffer rear bar lets the rear rotate sooner.", None),
-            ("SpringFront", -1, "A softer front spring gives the front tires more grip over bumps.", None),
-            ("CamberFront", -1, "More front camber adds side force at the front tires.", None),
+            ("CamberFront", ("best",), "This is the camber where this car corners best.", None),
+            ("ToeFront", ("set", 0), "Any toe makes the tires drag sideways.", None),
             ("TorqueBalane", +5, "Sending more torque to the rear helps the car rotate.", ("AWD",)),
         ],
+        "note": "In this game the front tires are almost always the limit. Better tires help more than any setting.",
     },
     "understeer_exit": {
         "title": "Understeer on corner exit (on power)",
         "rules": [
-            ("StabilizerFront", -1, "A softer front bar keeps more front grip while the car leans.", None),
-            ("CamberFront", -1, "More front camber adds side force at the front tires.", None),
+            ("StabilizerFront", -1, "Softer bars make the car run less wide on the throttle.", None),
+            ("StabilizerRear", -1, "Softer bars make the car run less wide on the throttle.", None),
+            ("SpringFront", -1, "A softer front spring makes the car run less wide on the throttle.", None),
+            ("CamberFront", ("best",), "This is the camber where this car corners best.", None),
             ("LSDFrontRatio", -1, "A less locked front diff stops it pulling the nose straight.", ("FWD",)),
             ("LSDRearRatio", -1, "A less locked rear diff lets the rear wheels turn at different speeds, so the car rotates.", ("RWD", "AWD")),
             ("TorqueBalane", +5, "Sending more torque to the rear helps the car rotate.", ("AWD",)),
@@ -62,9 +64,9 @@ SYMPTOMS = {
     "oversteer_entry": {
         "title": "Oversteer on corner entry",
         "rules": [
-            ("StabilizerRear", -1, "A softer rear bar keeps more rear grip while the car leans.", None),
-            ("StabilizerFront", +1, "A stiffer front bar moves the grip balance toward the rear.", None),
-            ("CamberRear", -1, "More rear camber adds side force at the rear tires.", None),
+            ("StabilizerFront", -1, "Softer bars keep the car calmer when you brake or lift in a corner.", None),
+            ("StabilizerRear", -1, "Softer bars keep the car calmer when you brake or lift in a corner.", None),
+            ("SpringFront", -1, "A softer front spring keeps the car calmer when you brake in a corner.", None),
             ("BrakeBalaneRear", -1, "Less rear braking keeps the rear planted.", None),
             ("ABS", ("set", 1), "ABS stops the wheels from locking while you brake and turn.", None),
             ("LSDTypeRear", ("shift", +1), "A rear LSD that also locks off the throttle (2 way) steadies the rear when you lift or brake.", ("RWD", "AWD")),
@@ -75,7 +77,6 @@ SYMPTOMS = {
         "rules": [
             ("LSDRearRatio", -1, "A less locked rear diff makes the rear break away more gently.", ("RWD", "AWD")),
             ("LSDRearInitialTorque", -1, "Less pre-load in the rear diff softens the sudden grip loss.", ("RWD", "AWD")),
-            ("StabilizerRear", -1, "A softer rear bar keeps more rear grip while the car leans.", None),
             ("SpringRear", -1, "A softer rear spring helps the rear tires put the power down.", None),
             ("TCS", ("set", 1), "Traction control keeps the driven wheels at the grip limit.", None),
             ("TorqueBalane", -5, "Sending more torque to the front takes load off the rear tires.", ("AWD",)),
@@ -90,7 +91,7 @@ SYMPTOMS = {
             ("LSDFrontInitialTorque", +1, "More pre-load makes both front wheels pull together.", ("FWD", "AWD")),
             ("LSDRearInitialTorque", +1, "More pre-load makes both rear wheels pull together.", ("RWD", "AWD")),
         ],
-        "note": "If it still spins, try a softer tire compound on the driven axle (Tires section).",
+        "note": "If it still spins, try a softer tire compound (Tires section).",
     },
     "inside_spin": {
         "title": "Inside wheel spins in tight corners",
@@ -162,13 +163,15 @@ SYMPTOMS = {
     "high_speed_unstable": {
         "title": "Twitchy at high speed (Wangan)",
         "rules": [
-            ("StabilizerRear", +1, "A stiffer rear bar makes the rear more settled in fast direction changes.", None),
+            ("StabilizerFront", -1, "Softer bars keep the car calmer when you brake or lift in a corner.", None),
+            ("StabilizerRear", -1, "Softer bars keep the car calmer when you brake or lift in a corner.", None),
+            ("ToeFront", ("set", 0), "Any toe makes the tires drag sideways.", None),
+            ("ToeRear", ("set", 0), "Any toe makes the tires drag sideways.", None),
             ("DumperFront", +1, "More damping calms the body in fast direction changes.", None),
             ("DumperRear", +1, "More damping calms the body in fast direction changes.", None),
             ("LSDRearInitialTorque", +1, "More pre-load keeps both rear wheels pulling together.", ("RWD", "AWD")),
             ("TorqueBalane", -5, "Sending more torque to the front adds stability.", ("AWD",)),
         ],
-        "note": "Toe is only visual in the game, so it is not part of this suggestion.",
     },
 }
 
@@ -197,7 +200,7 @@ def _range(key: str):
 
 
 def suggest(symptom: str, current: dict, strength: int = DEFAULT_STRENGTH,
-            drive: str | None = None) -> dict:
+            drive: str | None = None, best: dict | None = None) -> dict:
     """Changes proposed for a symptom.
 
     ``current`` maps setting keys to their numbers (what the form holds). ``strength`` indexes
@@ -214,6 +217,12 @@ def suggest(symptom: str, current: dict, strength: int = DEFAULT_STRENGTH,
         old = current[key]
         if isinstance(change, tuple) and change[0] == "set":
             new = change[1]
+        elif isinstance(change, tuple) and change[0] == "best":
+            goal = (best or {}).get(key)
+            if goal is None:
+                continue
+            reach = factor * _unit(key)
+            new = old + max(-reach, min(reach, goal - old))
         elif isinstance(change, tuple):                       # LSD type shift
             new = old + change[1]
         else:

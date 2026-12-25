@@ -1,6 +1,6 @@
 # Brakes, differential and air
 
-[Contents](README.md) · Previous: [Suspension and alignment](suspension.md) · Next: [What does nothing](what-does-nothing.md)
+[Contents](README.md) · Previous: [Suspension and alignment](suspension.md) · Next: [Traffic](traffic.md)
 
 ## Brakes
 

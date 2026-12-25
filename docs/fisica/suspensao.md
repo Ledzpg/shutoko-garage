@@ -18,7 +18,9 @@ A base deles é o *amortecimento crítico*, o valor exato em que o carro assenta
 
 Eles só agem quando as rodas da esquerda e da direita estão em alturas diferentes, ou seja, em curva. De −5 a +5, a força vai de 1 a 3 vezes a base da barra, que acompanha a mola daquele eixo: uma mola mais dura também deixa a barra mais dura.
 
-O eixo mais duro é o que perde aderência primeiro. Frente mais dura: o carro sai mais de frente. Traseira mais dura: ele vira mais.
+Aqui o jogo é diferente de um carro de verdade. A barra segura a carroceria, mas não passa peso de um pneu para o outro. Por isso endurecer um eixo **não** faz esse eixo perder aderência primeiro.
+
+O que muda é a reação do carro quando você freia no meio da curva. No nosso simulador, o Skyline GT-R (BNR34) com tudo no 0 fecha a curva cerca de 15% ao frear. Com as barras em −5 são 10%, e em +5 são 19%.
 
 ## Altura
 
@@ -28,9 +30,20 @@ De −5 a +5 no menu. Até onde vai depende do carro, porque cada um tem os seus
 
 Não é só aparência. Um pneu inclinado puxa de lado com uma força de `peso × ângulo ÷ 40°`, somada à do ângulo de deriva: 4° dão um décimo do peso. O mesmo valor no menu dá ângulos diferentes em carros diferentes, porque cada um tem o seu máximo.
 
+**Cambagem negativa não é sempre melhor.** Neste jogo ela empurra cada roda para fora do carro, e o pneu de fora, que faz a maior parte do trabalho, perde força na curva.
+
+Só que em muitos carros a própria suspensão inclina a roda conforme afunda, de 2° a 4° mesmo com o carro parado, e para o lado positivo. Nesses, um pouco de negativo na frente corrige o excesso. No nosso simulador, o melhor valor na dianteira ficou assim:
+
+| Suspensão dianteira | Melhor cambagem no C1 | Exemplos |
+| :--- | :---: | :--- |
+| Inclina a roda ao afundar | −2 a −3 | AE86, 86, Vitz, WRX STI |
+| Não inclina | 0 a +2 | Skyline GT-R (BNR34), RX-7 (FD3S) |
+
+Passar muito disso custa caro: ±10 no menu deixou duas voltas no C1 de 3 a 15 segundos mais lentas. Atrás, a cambagem quase não muda o tempo.
+
 ## Convergência
 
-A roda gira na tela, e isso é o que conseguimos confirmar. O valor também entra no cálculo do pneu, mas esse cálculo nunca o lê. Não encontramos efeito direto na força do pneu.
+Ela vira a roda de verdade, um grau por passo do menu, e o pneu passa a trabalhar torto o tempo todo. No nosso simulador qualquer valor diferente de 0 deixou o carro mais lento, de 0,2 a 3,7 segundos em duas voltas no C1, e quase não ajudou nos desvios. **O melhor é deixar em 0.**
 
 ## O carro tem ajuda
 

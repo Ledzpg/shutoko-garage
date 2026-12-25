@@ -6,12 +6,19 @@
 
 Seus carros ficam à esquerda, com o Speed Metric de cada um. Clique em um para abrir; os números do topo acompanham tudo o que você muda. **Ctrl+Z** desfaz, um passo por vez.
 
-- **Marchas.** Cada marcha com a sua velocidade. A parte grossa da barra é a faixa que o jogo recomenda; um valor fora dela muda de cor. A busca das melhores marchas tem dois objetivos: *Equilibrado* e *Maior Speed Metric*. A relação e a velocidade sugeridas para cada marcha aparecem ao lado das atuais, e em linha tracejada no gráfico, antes de qualquer mudança. [Como funciona](fisica/otimizador.md).
-- **Suspensão**, **diferencial e freios**, **pneus.** Os mesmos números e limites dos menus do jogo. Um sintoma, como sair de frente ao frear, vira sugestões do que mudar. Os perfis C1 e Wangan preenchem um ponto de partida para o carro, ou guardam o seu.
+- **Marchas.** Cada marcha com a sua velocidade. A parte grossa da barra é a faixa que o jogo recomenda; um valor fora dela muda de cor. A busca das melhores marchas usa as peças que estão no carro e tem dois objetivos: *Equilibrado*, para o mapa inteiro, e *Maior Speed Metric*. A relação e a velocidade sugeridas para cada marcha aparecem ao lado das atuais, e em linha tracejada no gráfico, antes de qualquer mudança. [Como funciona](fisica/otimizador.md).
+- **Suspensão**, **diferencial e freios.** Os mesmos números e limites dos menus do jogo. Um sintoma, como sair de frente ao frear, vira sugestões do que mudar. Se você não quer mexer valor por valor, há perfis prontos:
+  - **C1** e **Wangan** vêm de uma simulação nas pistas do jogo, com as curvas, as subidas e o [trânsito](fisica/transito.md) de lá. O ajuste depende das peças que o carro tem agora, então aperte de novo quando instalar peças melhores. Com transmissão nível 1 ou mais, as marchas também mudam: o programa simula uma batalha com as peças instaladas, o que leva alguns segundos. Elas são as mesmas nos dois perfis e servem para o mapa inteiro, com arrancada rápida no começo da batalha e velocidade final para o Wangan. Ainda não foram testados na pista.
+  - **Os seus** ficam guardados para todos os carros daquele modelo.
+  - **grey** carrega os valores de suspensão, diferencial, freios e alinhamento, incluindo o offset das rodas, do [guia de grey](https://steamcommunity.com/sharedfiles/filedetails/?id=3576069208) no Steam, para os carros que ele cobre. Alguns têm meio ponto, como −2,5, que o menu do jogo não permite definir.
+- **Pneus.** O composto é um só para as quatro rodas, como no jogo. A tela mostra quantos km cada composto dura no C1 e no Wangan até começar a perder aderência, com as peças do carro. [Como o pneu gasta](fisica/aderencia.md#desgaste).
 - **Peças.** O nível de cada peça, com dois números de potência e torque: *Garagem do jogo*, o que o jogo mostra, que conta com o turbo sempre cheio, e *Acelerando do zero*, uma estimativa com o acelerador no fundo, contando o tempo que o turbo leva para encher. As linhas desenham o segundo. Branco é a 1ª marcha, cinza é a 2ª, e tracejado é a 1ª como está no save. Aponte para o gráfico para ver a pressão do turbo em cada rotação.
 - **Visual.** Cores de fábrica e personalizadas, metálico e fosco. O editor de placa segue as regras do jogo para cada tipo de carro e região, e **Corrigir a placa** conserta uma que o jogo recusaria.
   - **Neon.** Os 15 tipos do jogo, descritos em palavras e animados no desenho como no jogo, e as 17 cores. Com a caixa marcada, vale o mesmo na frente, nas laterais e na traseira; sem ela, cada lugar tem o seu. Dois dos tipos (5 e 11) escolhem as cores sozinhos.
+  - **Rodas.** Escolha pela imagem, na frente, atrás ou nas duas.
   - **Copiar para outros carros.** Leva a cor, as rodas, o neon e os adesivos deste carro para outros da garagem; você escolhe o que vai e para quais. Aro e pneu vão para o tamanho mais próximo que cada carro aceita. O que não dá para copiar aparece numa lista no fim: rodas originais só existem para o próprio carro, carros de rivais não aceitam cor personalizada, alguns adesivos não são aceitos em todas as montadoras, e os vinis do aerofólio ficam, porque cada carro tem o seu. Um Ctrl+Z desfaz em todos os carros.
+
+Em alguns carros, como os de rivais, o jogo não deixa mudar as marchas nem os ajustes. O programa avisa e pergunta antes de mudar um deles, e os perfis C1 e Wangan ficam apagados.
 
 **Opções do carro** tem quilometragem, troca de chassi, motor e aura, presets para exportar e importar, e a remoção do carro.
 
@@ -26,9 +33,9 @@ Todos os 150 carros, com busca. Pela ficha dá para adicionar o carro à garagem
 - **Pronto para a batalha:** atende ao requisito.
 - **Ajustar este carro:** muda só o que falta, como a região da placa ou o neon. Ctrl+Z desfaz.
 - **Logos nas laterais:** para o oponente que pede 20 vinis, escolha um desenho e o programa alinha logos de equipes e oponentes que você já venceu neste save, no menor tamanho (10%). Dá para escolher quais entram e colocar de cabeça para baixo. A carroceria comporta 40 vinis.
-- **Adicionar o carro certo:** para requisitos que nenhum ajuste resolve, como um modelo ou uma tração. O carro entra com as melhores peças que o oponente aceita.
+- **Adicionar o carro certo** (ou **Adicionar carro**, quando não há requisito): abre a lista dos carros que podem enfrentar aquele oponente, para você escolher qual criar. Se só um modelo é aceito, vai direto para ele. O carro entra com as melhores peças que o oponente aceita **e que você já liberou nos perks**, e só com os ajustes que essas peças permitem.
 
-Os oponentes também têm um limite de Speed Metric, mas o jogo só o cobra no modo **MASTER-TUNE**. Ligue **Considerar o limite** para que ele conte; o ajuste então baixa o nível do motor e muda a relação final.
+Os oponentes também têm um limite de Speed Metric, mas o jogo só o cobra no **MASTER-TUNE【HARD】**, o regulamento escolhido ao começar um NEW GAME+. O programa lê no save se você está nele. Se estiver, os carros acima do limite aparecem em vermelho e um aviso abre quando você escolhe um; o ajuste baixa o nível do motor e muda a relação final. Em qualquer outro save o limite não vale, e **Considerar o limite** serve para contar com ele mesmo assim.
 
 No neon e nos adesivos INFINITY e DESIRE, o texto em inglês do jogo diz o contrário do que ele confere. O programa segue o que o jogo confere, que bate com o texto em japonês.
 

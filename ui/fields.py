@@ -14,13 +14,13 @@ SPRINGS = [
     ("Springs", "Higher leans less but feels the bumps more", "Spring", -5, 5, 1),
     ("Dampers", "Higher settles the car faster", "Dumper", -15, 15, 1),
     ("Damper balance", "Splits the force between extending and compressing", "DumperBalance", 0, 100, 1),
-    ("Anti-roll bar", "Softer on one end gives that end more grip", "Stabilizer", -5, 5, 1),
+    ("Anti-roll bar", "Softer keeps the car calmer when you brake in a corner", "Stabilizer", -5, 5, 1),
 ]
 HEIGHT = [
-    ("Ride height", "Lower is steadier at speed", "RideHeight", -50, 50, 10),
-    ("Camber", "More negative holds better in corners", "Camber", -100, 100, 10),
-    ("Toe", "Only changes the look", "Toe", -5, 5, 1),
-    ("Wheel offset", "Moves the wheels in or out, mostly for the look", "Offset", 0, 100, 10),
+    ("Ride height", "Small effect. Lower leans a little less", "RideHeight", -50, 50, 10),
+    ("Camber", "The best value depends on the suspension of the car", "Camber", -100, 100, 10),
+    ("Toe", "Points the wheels in (+) or out (−). 0 is the fastest", "Toe", -5, 5, 1),
+    ("Wheel offset", "Mostly for the look, almost no effect on handling", "Offset", 0, 100, 10),
 ]
 BRAKES = [("Brake balance", "Lower brakes less on that end", "BrakeBalane", -10, 0, 1)]
 DIFF = [
@@ -46,7 +46,7 @@ _LABEL |= {"set:TorqueBalane": ("Torque to the rear", None), "set:TCS": ("Tracti
            "engine": ("Engine", None), "aura": ("Aura", None)}
 for _axle in (FRONT, REAR):
     _s = _axle.lower()
-    _LABEL |= {f"compound:{_s}": ("Compound", _axle), f"tire:{_s}:Width_0": ("Width", _axle),
+    _LABEL |= {f"compound:{_s}": ("Tire compound", None), f"tire:{_s}:Width_0": ("Width", _axle),
                f"tire:{_s}:Inchi_0": ("Rim", _axle), f"tire:{_s}:AspectRatio_0": ("Profile", _axle),
                f"tire:{_s}:Pulling_0": ("Stretch", _axle), f"disc:{_s}:RotorScale_0": ("Brake disc", _axle),
                f"disc:{_s}:CaliperAngle_0": ("Caliper angle", _axle)}

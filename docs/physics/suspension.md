@@ -18,7 +18,9 @@ Their base is the *critical damping*, the exact value where the car settles with
 
 They only act when the left and right wheels are at different heights, that is, in corners. From −5 to +5 the force goes from 1 to 3 times the bar's base, which follows the spring of that axle: a stiffer spring also makes a stiffer bar.
 
-The stiffer axle is the one that loses grip first. Stiffer front: more understeer. Stiffer rear: the car turns more.
+Here the game differs from a real car. The bar holds the body, but it does not move weight from one tire to the other. So making an axle stiffer does **not** make that axle lose grip first.
+
+What changes is how the car reacts when you brake in the middle of a corner. In our simulator, the Skyline GT-R (BNR34) with everything at 0 tightens the corner by about 15% under braking. With the bars at −5 it is 10%, and at +5 it is 19%.
 
 ## Ride height
 
@@ -28,9 +30,20 @@ The stiffer axle is the one that loses grip first. Stiffer front: more understee
 
 It is not just looks. A leaned tire pulls sideways with a force of `weight × angle ÷ 40°`, on top of the slip angle: 4° gives a tenth of the weight. The same menu value gives different angles in different cars, because each has its own maximum.
 
+**Negative camber is not always better.** In this game it pushes each wheel away from the car, and the outer tire, which does most of the work, loses cornering force.
+
+But in many cars the suspension itself leans the wheel as it compresses, by 2° to 4° even with the car standing still, and toward the positive side. In those, a little negative at the front corrects the excess. In our simulator the best front value came out like this:
+
+| Front suspension | Best camber on the C1 | Examples |
+| :--- | :---: | :--- |
+| Leans the wheel as it compresses | −2 to −3 | AE86, 86, Vitz, WRX STI |
+| Does not lean it | 0 to +2 | Skyline GT-R (BNR34), RX-7 (FD3S) |
+
+Going far beyond that is expensive: ±10 in the menu made two C1 laps 3 to 15 seconds slower. At the rear, camber hardly changes the time.
+
 ## Toe
 
-The wheel turns on screen, and that is what we can confirm. The value also goes into the tire calculation, but that calculation never reads it. We found no direct effect on tire force.
+It really turns the wheel, one degree per menu step, and the tire then works at an angle all the time. In our simulator any value other than 0 made the car slower, by 0.2 to 3.7 seconds over two C1 laps, and it hardly helped when dodging. **Leave it at 0.**
 
 ## The car has help
 

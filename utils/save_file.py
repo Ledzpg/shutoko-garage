@@ -485,6 +485,36 @@ class SaveFile:
                 car.s[key] = copy.deepcopy(preset[key])
         return same
 
+    # -- parts the player may buy --
+    def open_levels(self) -> dict:
+        """Highest level of each part unlocked in the perk tree (0 = only the original part)."""
+        top = dict.fromkeys(TUNE_KINDS, 0)
+        try:
+            for kind, level in zip(TUNE_KINDS, self.user["MyOpenTuneLevel_0"]["Array"]["Base"]["Enum"]):
+                name = level.split("::")[-1]
+                top[kind] = _LEVELS.index(name) if name in _LEVELS else 0
+        except (KeyError, TypeError):
+            for kind in TUNE_KINDS:
+                top[kind] = self._perk_level(kind)
+        # one perk opens the tires of both axles, and the game only writes it down for the front ones
+        top["FrontTire"] = top["RearTire"] = max(top["FrontTire"], top["RearTire"])
+        return {k: min(n, PART_MAX[k]) for k, n in top.items()}
+
+    def _perk_level(self, kind: str) -> int:
+        row = {"FrontTire": "tire", "RearTire": "tire", "Nitro": "nitrosystem"}.get(kind, kind.lower())
+        best = 0
+        try:
+            for tree in _inner(self.user["Perk_0"])["CategoryStatuses_0"]["Map"]:
+                if tree["key"]["Name"] != "TuneTree":
+                    continue
+                for perk in _inner(tree["value"])["Statuses_0"]["Map"]:
+                    name, _, level = perk["key"]["Name"].rpartition("_")
+                    if name.lower() == row and level.isdigit() and perk["value"]["Enum"].endswith("::STS_ACQUIRED"):
+                        best = max(best, int(level))
+        except (KeyError, TypeError):
+            pass
+        return best
+
     # -- unlocks: they only add, never take anything away --
     def _names(self, key: str) -> list:
         prop = self.user.setdefault(key, copy.deepcopy(_NAME_ARRAY))

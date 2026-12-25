@@ -7,7 +7,7 @@ import functools
 import json
 import os
 
-from . import car_colors, car_names, tire_limits
+from . import car_colors, car_names, i18n, tire_limits
 
 
 NEON_OFF, NEON_COLOR = "ENeonLightType::TypeNone", 13
@@ -244,6 +244,71 @@ def _nearest(options, value):
     return min(options, key=lambda o: (abs(o - value), -o)) if options else None
 
 
+# ---------- wheels ----------
+FACTORY = ("Normal", "None")                 # names of the wheels a car left the factory with
+AXLES = {"front": "Front", "rear": "Rear"}
+
+
+@functools.lru_cache(maxsize=1)
+def wheel_models() -> dict:
+    """id in the save -> {maker, colors: [[English, Portuguese]]}, by maker. The place of a color in the list is its id."""
+    with open(os.path.join(os.path.dirname(__file__), "wheels.json"), encoding="utf-8") as f:
+        return json.load(f)
+
+
+def wheel_name(model: str) -> str:
+    about = wheel_models().get(model)
+    return f"{about['maker']} {model}" if about else model
+
+
+def wheel_color(model: str, color: int) -> str:
+    colors = wheel_models()[model]["colors"] if model in wheel_models() else []
+    return colors[color][i18n.language() == "pt_BR"] if 0 <= color < len(colors) else ""
+
+
+def wheels(car) -> dict:
+    """axle -> (model, color). The model is "Normal" for the wheels the car left the factory with."""
+    out = {}
+    for side, axle in AXLES.items():
+        wheel = _inner_of(car, f"{axle}WheelInfo_0")
+        name, color = wheel["WheelId_0"]["Name"], wheel["ColorId_0"]["Name"]
+        out[side] = ("Normal", 0) if name in FACTORY else (name, int(color) if color.isdigit() else 0)
+    return out
+
+
+def set_wheels(car, sides, model: str, color: int = 0, saved=None) -> None:
+    """Put a model on some axles. The rim only changes when the new wheel is not made in that size.
+    With the car as it is in the file, wheels that were only tried on do not stay among the ones it owns."""
+    owned = car.s["HaveWheels_0"]["Array"]["Base"]["Name"]
+    before = wheels(car)
+    for side in sides:
+        wheel = _inner_of(car, f"{AXLES[side]}WheelInfo_0")
+        wheel["WheelId_0"]["Name"], wheel["ColorId_0"]["Name"] = model, "None" if model in FACTORY else str(color)
+        limits, inch = tire_limits.get(car.code, side), car.get(f"tire:{side}:Inchi_0")
+        if not limits or inch is None:
+            continue
+        if model not in FACTORY:
+            new = inch if inch in WHEEL_INCHES else _nearest([i for i in tire_limits.inch_options(limits) if i in WHEEL_INCHES], inch)
+        else:                                # the factory wheel is only made in the size it came with
+            new = inch if before[side][0] in FACTORY else limits["inch"]
+        if new not in (None, inch):
+            _set_rim(car, side, limits, new, car.get(f"tire:{side}:Width_0"))
+    if model not in FACTORY and model not in owned:
+        owned.append(model)
+    if saved is not None:
+        kept = {*saved.s["HaveWheels_0"]["Array"]["Base"]["Name"], *(name for name, _ in wheels(car).values())}
+        owned[:] = [name for name in owned if name in kept]
+
+
+def _set_rim(car, side: str, limits: dict, inch: int, width: int) -> None:
+    low, high = tire_limits.rotor_range(limits, inch)
+    stock = (inch, width) == (limits["inch"], limits["width"])
+    for field, value in ((f"tire:{side}:Inchi_0", inch), (f"tire:{side}:Width_0", width),
+                         (f"tire:{side}:AspectRatio_0", limits["aspect"] if stock else tire_limits.aspect_for(limits, width, inch)),
+                         (f"disc:{side}:RotorScale_0", max(low, min(high, car.get(f"disc:{side}:RotorScale_0"))))):
+        car.set(field, value)
+
+
 def _copy_paint(source, car) -> list[str]:
     choice = car_colors.read(source)
     if source.code != car.code:
@@ -278,12 +343,8 @@ def _copy_wheels(source, car) -> list[str]:
         width = _nearest(tire_limits.width_options(limits), source.get(f"tire:{side}:Width_0"))
         if inch is None:
             continue
-        low, high = tire_limits.rotor_range(limits, inch)
-        for field, value in ((f"tire:{side}:Inchi_0", inch), (f"tire:{side}:Width_0", width),
-                             (f"tire:{side}:AspectRatio_0", tire_limits.aspect_for(limits, width, inch)),
-                             (f"tire:{side}:Pulling_0", source.get(f"tire:{side}:Pulling_0")),
-                             (f"disc:{side}:RotorScale_0", max(low, min(high, car.get(f"disc:{side}:RotorScale_0"))))):
-            car.set(field, value)
+        _set_rim(car, side, limits, inch, width)
+        car.set(f"tire:{side}:Pulling_0", source.get(f"tire:{side}:Pulling_0"))
     return missing
 
 

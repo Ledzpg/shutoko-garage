@@ -60,6 +60,21 @@ def is_custom(code: str) -> bool:
     return car_kind(code) != KIND_ORIGINAL
 
 
+# The game's car table has a flag for tuning and another for settings. Both are off in every rival car
+# (Cu, Ep) and in the taxi; the T-spec GT-R takes parts but no settings.
+_RIVAL = re.compile(r"(Cu|Ep)[A-Z]")
+
+
+def parts_locked(code: str) -> bool:
+    """The game does not let the player change the parts of this car."""
+    return bool(_RIVAL.search(code)) or code == "OtTAXI"
+
+
+def settings_locked(code: str) -> bool:
+    """The game does not let the player change the gears, suspension, differential and brakes of this car."""
+    return parts_locked(code) or code == "R35M2"
+
+
 def load_drivers() -> dict[str, str]:
     try:
         with open(DRIVERS_PATH, "r", encoding="utf-8") as file:

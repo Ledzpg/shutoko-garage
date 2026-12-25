@@ -23,6 +23,7 @@ C = {
     "hv": ("#d3d2ce", "#3a3d42"), "ln": ("#d6d5d1", "#33363a"), "bd": ("#96958f", "#5b6067"),
     "ink": ("#19191a", "#f3f2ee"), "mu": ("#5a5a58", "#abaeb3"), "ac": ("#c93512", "#ff5a36"),
     "on": ("#ffffff", "#1c0a04"), "up": ("#0b5aa8", "#79bdff"), "wn": ("#8f4a00", "#ffb35c"),
+    "no": ("#b3201a", "#ff6b66"),
 }
 
 BODY, BOLD, TITLE, NUM = "Bahnschrift", "Bahnschrift SemiBold", "Bahnschrift SemiBold SemiConden", "Bahnschrift SemiCondensed"

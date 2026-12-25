@@ -1,6 +1,6 @@
 # Freios, diferencial e ar
 
-[Índice](README.md) · Anterior: [Suspensão e alinhamento](suspensao.md) · Próxima: [O que não faz nada](o-que-nao-faz-nada.md)
+[Índice](README.md) · Anterior: [Suspensão e alinhamento](suspensao.md) · Próxima: [Trânsito](transito.md)
 
 ## Freios
 

@@ -7,8 +7,9 @@ O Tokyo Xtreme Racer 2025 não usa a física de veículos pronta da Unreal Engin
 3. [Aderência](aderencia.md): quanta força um pneu aguenta, patinação, TCS e tração nas quatro rodas
 4. [Suspensão e alinhamento](suspensao.md): molas, amortecedores, estabilizadores, cambagem e convergência
 5. [Freios, diferencial e ar](freios-diferencial-aero.md): distância de parada, LSD, arrasto, downforce e vácuo
-6. [O que não faz nada](o-que-nao-faz-nada.md): ajustes sem efeito e alguns deslizes no código do jogo
-7. [Como funciona a busca de marchas](otimizador.md): esta parte é nossa, não do jogo
+6. [Trânsito](transito.md): quantos carros aparecem, onde, a que distância e a que velocidade
+7. [O que não faz nada](o-que-nao-faz-nada.md): ajustes sem efeito e alguns deslizes no código do jogo
+8. [Como funciona a busca de marchas](otimizador.md): esta parte é nossa, não do jogo
 
 ## Quanta certeza temos
 

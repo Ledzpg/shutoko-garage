@@ -15,7 +15,7 @@ sys.path.insert(0, ROOT)
 from ui.app import VERSION  # noqa: E402
 
 DATA = [("app.ico", "."), ("bin/uesave.exe", "bin"), ("LICENSE", "licencas"), ("licencas/*.txt", "licencas"), ("utils/*.json", "utils"),
-        ("img/logos.webp", "img"), ("img/cars/*", "img/cars"), ("img/makers/*", "img/makers"), ("img/paint/*", "img/paint")]
+        ("img/logos.webp", "img"), ("img/cars/*", "img/cars"), ("img/makers/*", "img/makers"), ("img/wheels/*.webp", "img/wheels"), ("img/paint/*", "img/paint")]
 # pacotes que podem estar instalados na máquina e que o programa não usa
 SKIP = ["numpy", "scipy", "pandas", "matplotlib", "torch", "IPython", "pytest", "setuptools", "PyQt5", "PyQt6", "PySide6", "unittest", "pydoc_data", "test"]
 

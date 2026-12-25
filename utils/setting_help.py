@@ -1,8 +1,7 @@
 """Short explanations of the Vehicle Setup fields, shown as tooltips.
 
 Each text says what the game does with the value. Facts come from the decoded game code; statements that are only common tuning advice are marked "(common advice)".
-Status: None = active, "visual" = only changes the look as far as the code shows,
-"dead" = the game ignores the value.
+Status: None = active, "dead" = the game ignores the value.
 """
 
 from __future__ import annotations
@@ -21,13 +20,13 @@ def _add(key: str, text: str, status: str | None = None) -> None:
 # ---- Alignment ----
 _add("Camber", """
 Tilts the top of the tire (negative = leaning inward). The game menu shows this value divided by 10: save -30 = menu -3, allowed -10 to +10.
-In the game's physics it adds a sideways force in corners (camber thrust) that grows with the angle and with the load on the tire.
-More negative: more cornering force from that axle.
-Less negative: less of that force; the code shows no direct effect on braking or traction.
-Rear camber is often kept smaller than the front for traction (common advice).""")
+In this game negative camber pushes the wheel outward, so the outer tire loses side force. But in many cars the suspension itself leans the wheel the other way as it compresses, and a little negative at the front corrects that.
+In a simulation the best front value on the C1 was -2 to -3 in those cars and 0 to +2 in the others. The C1 and Wangan buttons already use the value of this car.
+At the rear it hardly changes the time.""")
 _add("Toe", """
-Visual only as far as the game code shows: it rotates the wheel models, but the tire physics never reads the value.
-Positive = toe-in, negative = toe-out. Do not expect a handling change from it.""", "visual")
+Turns the wheels of an axle inward (positive, toe-in) or outward (negative, toe-out). 0 is neutral.
+Each point is 1 degree, which is a lot: the tires drag sideways all the time.
+In a simulation on the game's own roads any other value was slower, and it hardly helped when dodging. Keep it at 0.""")
 
 # ---- Suspension ----
 _add("Spring", """
@@ -43,13 +42,12 @@ How the damper force is split between rebound (the suspension extending) and com
 Above 50: stronger hold when the suspension extends (after bumps, when the load leaves the wheel).
 Below 50: more resistance when the suspension compresses (bumps, loading in corners and braking).""")
 _add("Stabilizer", """
-Anti-roll bar: 1x to 3x the car's base stiffness.
-Stiffer on an axle: less body roll, and that axle loses grip earlier in corners.
-Stiff front = more understeer; stiff rear = more oversteer.""")
+Anti-roll bar: 1x to 3x the car's base stiffness. It only acts when the left and right wheels are at different heights.
+In this game it holds the body but does not move weight between the tires, so a stiff bar does not take grip from that axle.
+Stiffer: the car turns in more when you brake in a corner, and runs a little wider on the throttle. Softer: calmer in both cases. Front and rear work the same way.""")
 _add("RideHeight", """
 Moves the body, negative = lower. The game menu shows this value divided by 10 (-5 to +5; save -30 = menu -3).
-The game applies it to the suspension geometry; how much it changes handling was not analyzed.
-Common advice: low for stability at speed, a bit higher if the car bottoms out on bumps.""")
+The effect is small. In a simulation, lower made the car a little calmer when braking or accelerating in a corner, with almost the same lap time.""")
 _add("Downforce", "The game ignores this value. Real downforce comes from the car's data and the body part.", "dead")
 
 # ---- Drivetrain ----
@@ -90,10 +88,11 @@ On: while braking above about 7 km/h the game limits braking to 80% of the tire'
 # ---- Wheel offset and tires ----
 _add("Offset", """
 Moves the wheels in or out. The game menu shows this value divided by 10 (0 to 10; save 100 = menu 10).
-Mainly changes the look and the track width; its effect on handling was not analyzed.""")
+More offset makes the track a few centimeters wider, but that changes almost nothing: about 0.1 s in a simulated C1 lap from 0 to 10. Choose it by the look.""")
 _add("TireCompound", """
-Tire compound. New-tire grip multiplier: Soft x1.2, Medium x1.1, Hard x1.0.
-The editor's launch and traction estimates use it.""")
+Tire compound, the same for the four wheels, as in the game. New-tire driving grip: Soft x1.2, Medium x1.1, Hard x1.0. In corners the three are almost the same.
+Life: Soft 80, Medium 140, Hard 200. Grip starts to fall at half of it.
+The editor's launch and traction estimates use the compound.""")
 _add("TireSize", """
 Tire size value stored in the save (width, aspect ratio or rim size).
 The menu offers only the sizes this car allows in the game: rim from stock -2 to +2 inch (per car), width from stock up to the car's maximum in steps of 5 mm. The aspect ratio is not chosen: the game recomputes it to keep the stock outer radius.""")
@@ -115,7 +114,6 @@ _add("Reverse", "Ratio of reverse gear. It does not change forward acceleration 
 
 _STATUS_NOTE = {
     "dead": "No effect in the game.\n",
-    "visual": "Mostly cosmetic.\n",
 }
 
 

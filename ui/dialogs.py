@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from utils import car_looks, car_names, patch_constants
-from utils.car_catalog import CAR_CODES
+from utils.car_catalog import CAR_CODES, settings_locked
 from utils.i18n import t, tr
 
 from . import fields as F
@@ -94,6 +94,10 @@ def describe(save) -> list[tuple[str, str, str, str]]:
                     title, write = F.SUMMARY[group]
                     out.append((car_names.name(car.code), tr(title), write(save.saved_car(car.id)), write(car)))
                 continue
+            if name == "compound:rear" and new == car.get("compound:front"):
+                front = next((r[2] for k, *r in save.changes() if k == "field" and r[0].id == car.id and r[1] == "compound:front"), None)
+                if front is not None:                    # one compound for the four wheels: one line
+                    continue
             what = F.label(name)
             if name in ("code", "engine"):
                 old, new = car_names.name(old), car_names.name(new)
@@ -241,12 +245,18 @@ class SwapDialog(Overlay):
     def use(self) -> None:
         g, values = self.garage, self.values
         self.close()
-        g.app.remember(g.car.id, "swap")
-        for key in ("code", "engine", "aura"):
-            if g.car.has(key) and g.car.get(key) != values[key]:
-                g.car.set(key, values[key])
-        g.open(g.car.id)
-        g.app.pending()
+
+        def go() -> None:
+            g.app.remember(g.car.id, "swap")
+            for key in ("code", "engine", "aura"):
+                if g.car.has(key) and g.car.get(key) != values[key]:
+                    g.car.set(key, values[key])
+            g.open(g.car.id)
+            g.app.pending()
+
+        # the parts and settings of a tuned car would go along to a chassis that cannot have them
+        rebuilt = any(values[k] != self.start[k] for k in ("code", "engine"))
+        g.guard(rebuilt and (settings_locked(self.start["code"]) or settings_locked(values["code"])), go)
 
 
 def aura_name(value) -> str:
