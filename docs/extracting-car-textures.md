@@ -1,5 +1,7 @@
 # Extracting the opponents' car textures from Tokyo Xtreme Racer (2025)
 
+[Versão em português](extracting-car-textures.pt-BR.md)
+
 How to get the paint jobs (liveries) and the other textures of the opponents' cars out of the PC version of the game, as PNG files.
 
 The steps were run on the Steam version in December 2026, on Windows 10, with retoc 0.1.5, Python 3 and Pillow. They extracted 669 files from 81 cars with no errors. A game update can change paths or the encryption key.
@@ -105,11 +107,11 @@ What the options do:
 | `$paks` | Give the whole `Paks` folder, not one file, because assets refer to each other across archives |
 | `extracted` | Output folder |
 
-Each texture becomes three files that must stay together:
+Each texture becomes up to three files that must stay together:
 
 - `.uasset`: names and references
 - `.uexp`: size, pixel format and, for small textures, the pixels
-- `.ubulk`: the pixels of the large sizes, largest first
+- `.ubulk`: the pixels of the large sizes, largest first (the smallest textures do not have this file)
 
 ## 4. Convert to PNG
 

@@ -53,7 +53,7 @@ O Windows pode mostrar uma tela azul, "O Windows protegeu o computador", porque 
 
 ## Extrair e editar as texturas dos carros
 
-Um guia à parte, em inglês, mostra passo a passo como extrair do jogo, em PNG, as pinturas e outras texturas de 81 carros, a maioria de oponentes, e como colocar uma editada de volta como mod: [Extracting car textures](docs/extracting-car-textures.md). Testamos uma pintura editada dentro do jogo, e funcionou. O programa não é necessário para isso. É preciso ter a chave de criptografia do jogo, que o guia não inclui.
+Um guia à parte mostra passo a passo como extrair do jogo, em PNG, as pinturas e outras texturas de 81 carros, a maioria de oponentes, e como colocar uma editada de volta como mod: [Como extrair as texturas dos carros](docs/extracting-car-textures.pt-BR.md). Testamos uma pintura editada dentro do jogo, e funcionou. O programa não é necessário para isso. É preciso ter a chave de criptografia do jogo, que o guia não inclui.
 
 ## De onde veio
 
