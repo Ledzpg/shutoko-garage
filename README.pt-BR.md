@@ -51,6 +51,10 @@ O Windows pode mostrar uma tela azul, "O Windows protegeu o computador", porque 
 - Os números saem das fórmulas do próprio jogo. Comparamos o Speed Metric com o da tela de tuning do jogo 11 vezes, em três carros, e ele bateu até a segunda casa decimal em todas.
 - Os ajustes para oponentes, as placas, as cores, o neon e os adesivos seguem as regras dos arquivos do jogo, mas nem tudo foi experimentado dentro dele. Se algo for recusado, [abra uma issue](https://github.com/Ledzpg/shutoko-garage/issues).
 
+## Extrair e editar as texturas dos carros
+
+Um guia à parte, em inglês, mostra passo a passo como extrair do jogo, em PNG, as pinturas e outras texturas de 81 carros, a maioria de oponentes, e como colocar uma editada de volta como mod: [Extracting car textures](docs/extracting-car-textures.md). Testamos uma pintura editada dentro do jogo, e funcionou. O programa não é necessário para isso. É preciso ter a chave de criptografia do jogo, que o guia não inclui.
+
 ## De onde veio
 
 O Shutoko Garage começou como um fork do [txr-use-py](https://github.com/rafliard23/txr-use-py), o editor de save de Muhammad Rafli Ardiansyah (rafliard23). Primeiro o fork passou a aceitar o formato atual do save. Depois vieram um simulador feito com os cálculos do próprio jogo, a busca de marchas, as sugestões de acerto, o catálogo de carros, os oponentes e uma interface toda nova. Ele deixou de ser só um editor de save simples e virou um projeto próprio. O histórico e a licença originais continuam aqui.

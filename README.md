@@ -51,6 +51,10 @@ Windows may show a blue "Windows protected your PC" screen, because the file is 
 - The numbers come from the game's own formulas. We compared the Speed Metric with the game's tuning screen 11 times, on three cars, and it matched to the second decimal every time.
 - The opponent adjustments, plates, colors, neon and stickers follow the rules in the game's files, but not every one of them has been tried inside the game. If something is refused, please [open an issue](https://github.com/Ledzpg/shutoko-garage/issues).
 
+## Extracting and editing car textures
+
+A separate step-by-step guide shows how to get the liveries and other textures of 81 cars, most of them opponents' cars, out of the game as PNG files, and how to put an edited one back as a mod: [Extracting car textures](docs/extracting-car-textures.md). We tried one edited livery inside the game, and it worked. The program is not needed for this. You do need the game's encryption key, which the guide does not include.
+
 ## Where it came from
 
 Shutoko Garage started as a fork of [txr-use-py](https://github.com/rafliard23/txr-use-py), the save editor by Muhammad Rafli Ardiansyah (rafliard23). The fork began by supporting the current save format. Then came a simulator made from the game's own calculations, the gear search, setup suggestions, the car catalog, the opponents and a whole new interface. It is no longer just a simple save editor, so it became a project of its own. The original history and license are kept here.
