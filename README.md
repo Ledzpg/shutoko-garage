@@ -15,13 +15,13 @@ Shutoko Garage opens your save, shows your cars the way the game does, and works
 
 **Paints and dresses them.** Factory and custom colors with metallic and matte, license plates checked against the game's own rules, and neon. When one car looks right, copy its color, wheels, neon and stickers to the others, within the limits of each.
 
-![Custom color with a metallic sample and the license plate editor](docs/img/paint.en.png)
+![Look tab of a Skyline GT-R, with the car seen from the side, its paint and its wheels](docs/img/paint.en.png)
 
-![Neon with its type and color, and the button that copies the look to other cars](docs/img/neon.en.png)
+![Neon with its type and color, and the buttons for logos and brand stickers](docs/img/neon.en.png)
 
 **Changes the wheels.** 62 models from 11 makers, in 296 colors, picked by picture. You can run one wheel at the front and another at the rear, change the rim and the tire width within what the car accepts, and go back to the original wheels whenever you want.
 
-![Front and rear wheels of a Skyline GT-R, with the choice of model and color](docs/img/wheels.en.png)
+![Front and rear wheels of a Skyline GT-R, with the choice of model, color and rim size, next to the license plate editor](docs/img/wheels.en.png)
 
 **Shows every car in the game.** 150 cars with picture, spec sheet and stock power and torque curves. Pick a color and add one to your garage.
 
@@ -35,7 +35,7 @@ One of them wants 20 vinyls on the car. The program lines up logos of the teams 
 
 ![Twenty logos of beaten teams in a row on the sides of the car](docs/img/logos.en.png)
 
-It also puts sponsor stickers on the doors, hood and windows, sized for each car, edits money, points and mileage, unlocks cars, vinyls, stickers and auras, exports and imports car presets, and has a light theme. In English and Brazilian Portuguese.
+It also puts sponsor stickers on the doors, hood, rear wing (where the game allows it, with up to 10 vinyls) and windows, sized for each car, edits money, points and mileage, unlocks cars, vinyls, stickers and auras, exports and imports car presets, and has a light theme. In English and Brazilian Portuguese.
 
 ## Install
 

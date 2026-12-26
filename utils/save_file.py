@@ -26,7 +26,8 @@ import subprocess
 import tempfile
 import zlib
 
-from . import car_colors, car_setup, car_specs, constants, patch_constants, paths, plates
+from . import car_colors, car_looks, car_setup, car_specs, constants, patch_constants, paths, plates
+from .car_catalog import parts_locked, settings_locked
 from .i18n import t, tr
 
 GAME_PROCESS = "tokyoxtremeracer-win64"
@@ -444,6 +445,119 @@ class SaveFile:
             size = car_specs.tire(car.code, side)
             for key, value in zip(("Width_0", "AspectRatio_0", "Inchi_0"), size or ()):
                 car.set(f"tire:{side}:{key}", value)
+        if settings_locked(car.code):            # these come lowered, with their own camber and offset
+            SaveFile._as_the_game_gives(car)
+
+    @staticmethod
+    def _as_the_game_gives(car: Car) -> None:
+        """Gears and settings of a locked car as they come from the game and, when the parts are locked too, the engine, parts, tires and brakes."""
+        spec, own = car_specs.get(car.code), car_specs.original_settings(car.code)
+        if not spec or not own:
+            raise SaveError(tr("There is no data about the original settings of this car."))
+        own = dict(own)
+        stretch, new = own.pop("stretch"), copy.deepcopy(constants.PLC_TEMPLATE["value"]["Struct"]["Struct"])
+        settings = car_setup._settings_map(new)
+        sample = copy.deepcopy(settings[0])
+        enum = sample["key"]["Enum"].rpartition("::")[0]
+        settings[:] = [copy.deepcopy(sample) | {"key": {"Enum": f"{enum}::{key}"}, "value": {"Int": value}} for key, value in own.items()]
+        gears = car_setup._transmission(new)
+        gears["GearRatios_0"]["Array"]["Base"]["Float"] = [float(g) for g in spec["gears"]]
+        gears["NumberOfGears_0"]["Int"] = len(spec["gears"])
+        gears["FinalGearRatio_0"]["Float"], gears["ReverseGearRatio_0"]["Float"] = float(spec["final"]), float(spec["reverse"])
+        car.s["SettingInfo_0"] = new["SettingInfo_0"]
+        if not parts_locked(car.code):
+            return
+        car.set("engine", car.code)
+        for i, (side, axle) in enumerate(_AXLE.items()):
+            color = _inner(car.s[f"{axle}Brake_0"])["CaliperColor_0"]
+            for key in (f"{axle}Tire_0", f"{axle}TireType_0", f"{axle}Brake_0"):
+                car.s[key] = new[key]
+            _inner(car.s[f"{axle}Brake_0"])["CaliperColor_0"] = color          # only the look
+            for key, value in zip(("Width_0", "AspectRatio_0", "Inchi_0", "Pulling_0"), (*(car_specs.tire(car.code, side) or ()), stretch[i])):
+                car.set(f"tire:{side}:{key}", value)
+        car.s["TuneInfos_0"] = new["TuneInfos_0"]
+
+    def with_original(self, car_id: int) -> Car | None:
+        """The car with its original settings, when the game keeps it locked and it is not like that already."""
+        car = self.car(car_id)
+        if car is None or not settings_locked(car.code):
+            return None
+        new = Car(copy.deepcopy(car.entry))
+        try:
+            self._as_the_game_gives(new)
+        except SaveError:
+            return None
+        names = dict.fromkeys(new.field_names() + car.field_names())
+        return new if any(not _same(new.get(n), car.get(n)) for n in names) else None
+
+    def _first_plate(self, car: Car) -> dict | None:
+        """The plate the car had in the oldest copy of the save that has it. The game makes up the plate when it hands
+        the car over, so no table has it. Cars come and never go back, so the copies can be searched by halves."""
+        if not hasattr(self, "_old_plates"):
+            self._old_plates, self._old_copies = {}, [path for path, _ in reversed(self.backups())]
+
+        def plate(i: int) -> dict | None:
+            if i not in self._old_plates:
+                try:
+                    self._old_plates[i] = {(c.id, c.code): plates.read(c) for c in SaveFile(self._old_copies[i]).cars()}
+                except (SaveError, OSError, KeyError, TypeError, ValueError):
+                    self._old_plates[i] = {}                        # a damaged copy does not count
+            return self._old_plates[i].get((car.id, car.code))
+
+        if self._old_copies and plate(0):
+            return plate(0)
+        low, high = 1, len(self._old_copies)
+        while low < high:
+            middle = (low + high) // 2
+            low, high = (low, middle) if plate(middle) else (middle + 1, high)
+        if low < len(self._old_copies) and plate(low):
+            return plate(low)
+        saved = self.saved_car(car.id)
+        return plates.read(saved) if saved and saved.code == car.code else None
+
+    def with_original_look(self, car_id: int) -> Car | None:
+        """The car looking the way the game hands it over, when it is one of the locked ones and does not look like that already."""
+        car = self.car(car_id)
+        if car is None or not parts_locked(car.code):
+            return None
+        new, stock = Car(copy.deepcopy(car.entry)), Car(copy.deepcopy(car.entry))
+        try:
+            self._as_the_game_gives(stock)
+        except SaveError:
+            return None
+        plain = copy.deepcopy(constants.PLC_TEMPLATE["value"]["Struct"]["Struct"])
+        for name, value in car_colors.fields(car_colors.first_choice(car.code)).items():
+            new.set(name, value)
+        car_looks.set_wheels(new, _AXLE, "Normal", saved=self.saved_car(car_id))
+        saved = self.saved_car(car_id)
+        if saved and not car_looks.has_neon(saved):    # lights that were only tried on leave nothing behind
+            for key in ("Neons_0", "HaveNeons_0"):
+                new.s[key] = copy.deepcopy(saved.s[key])
+        elif car_looks.has_neon(new):
+            car_looks.set_neon(new, car_looks.NEON_PLACES, 0, 0)
+        for key in ("DressUpInfo_0", "Effect_0", *car_looks.STICKERS):
+            new.s[key] = plain[key]
+        for axle in _AXLE.values():                    # what shows of the tires, the brakes and the suspension
+            new.s[f"{axle}Tire_0"], new.s[f"{axle}Brake_0"] = stock.s[f"{axle}Tire_0"], plain[f"{axle}Brake_0"]
+            for key in ("RideHeight", "Camber", "Toe", "Offset"):
+                if new.has(f"set:{key}{axle}"):
+                    new.set(f"set:{key}{axle}", stock.get(f"set:{key}{axle}"))
+
+        def differs() -> bool:
+            return (any(not _same(new.get(n), car.get(n)) for n in car.field_names()) or bool(car_looks.changed(new, car))
+                    or not _same(new.s["Effect_0"], car.s["Effect_0"]))
+
+        look = differs()                               # the copies are only read when they can matter
+        plate = self._first_plate(car)
+        for name, value in plates.fields(plate or {}).items():
+            new.set(name, value)
+        return new if look or differs() else None
+
+    def restore_original(self, car_id: int, look: bool = False) -> None:
+        new = self.with_original_look(car_id) if look else self.with_original(car_id)
+        for e in self.user["MyCars_0"]["Map"]:
+            if new and e["key"]["Int"] == car_id:
+                e["value"] = new.entry["value"]
 
     def remove_car(self, car_id: int) -> None:
         cars = self.user["MyCars_0"]["Map"]
@@ -612,14 +726,16 @@ class SaveFile:
             if car.entry == then[i].entry:
                 continue
             rest = copy.deepcopy(car)
-            for name in car.field_names():
+            for name in dict.fromkeys(car.field_names() + then[i].field_names()):
                 old, new = then[i].get(name), car.get(name)
                 if old != new:
                     out.append(("field", car, name, old, new))
-                    if old is not None:
+                    if old is not None and new is not None:
                         a, b = rest._slot(name), then[i]._slot(name)
                         a[0][a[1]] = b[0][b[1]]
             rest.s["IsReplacedEngine_0"] = then[i].s["IsReplacedEngine_0"]
+            if {n for n in car.field_names()} ^ {n for n in then[i].field_names()}:
+                rest.s["SettingInfo_0"] = then[i].s["SettingInfo_0"]         # a setting that came or went is already listed
             if rest.entry != then[i].entry:
                 out.append(("look", car))
         out += [("player", k, self.player(k, saved=True), self.player(k)) for k in PLAYER_FIELDS
@@ -667,7 +783,7 @@ class SaveFile:
         with open(path, "rb") as a, open(target, "rb") as b:
             if a.read() != b.read():
                 raise SaveError(tr("The backup copy could not be confirmed, so nothing was written."))
-        for old, _ in self.backups()[BACKUPS_KEPT:]:
+        for old, _ in self.backups()[BACKUPS_KEPT:-1]:         # the first one stays: it has the cars before any change
             try:
                 os.remove(old)
             except OSError:

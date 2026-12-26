@@ -11,7 +11,8 @@ from PIL import Image, ImageTk
 from utils import car_looks, car_views, paths, tire_limits
 from utils.i18n import t, tr
 
-from .kit import BODY, BOLD, Btn, Overlay, Paint, Scroll, Tabs, Text, frame
+from . import fields as F
+from .kit import BODY, BOLD, Btn, Overlay, Paint, Scroll, Stepper, Tabs, Text, Tip, frame
 
 CELL, SHEET, COLUMNS = 200, 144, 10           # pictures of a model side by side; sheet with the first color of every model
 
@@ -65,10 +66,10 @@ def label(model: str) -> str:
 class Pair(Paint):
     """The front and the rear wheel, with their sizes. A click picks which one to change."""
 
-    SIZE = 170
+    SIZE = 200                                    # the largest the pictures go
 
     def __init__(self, master, command) -> None:
-        super().__init__(master, 380, 232, "bg")
+        super().__init__(master, 380, 262, "bg")
         self.command, self.code, self.wheels, self.sizes, self.where = command, "", {}, {}, ()
         self.bind("<Button-1>", lambda e: command(self._at(e)))
         tk.Canvas.configure(self, cursor="hand2")
@@ -82,18 +83,19 @@ class Pair(Paint):
 
     def draw(self) -> None:
         w = (self.w - 16) / 2
-        size = min(self.SIZE, w - 20)
+        size = max(20, min(self.SIZE, w - 20))
+        self.size(height=size + 62)
         for i, (side, name) in enumerate((("front", tr("At the front")), ("rear", tr("At the rear")))):
             x = i * (w + 16)
-            self.box(x, 0, w, 230, 12, "pn", "ac" if side in self.where else "ln", 2 if side in self.where else 1)
+            self.box(x, 0, w, size + 60, 12, "pn", "ac" if side in self.where else "ln", 2 if side in self.where else 1)
             model, color = self.wheels.get(side, ("Normal", 0))
             image = factory_picture(self.code, self.px(size)) if model in car_looks.FACTORY else picture(model, color, self.px(size))
             if image:
-                self.create_image(self.px(x + w / 2), self.px(10 + self.SIZE / 2), image=image)
+                self.create_image(self.px(x + w / 2), self.px(10 + size / 2), image=image)
             else:
-                self.text(x + w / 2, 10 + self.SIZE / 2, label(model), 15, "mu", BODY, "center", width=w - 40, justify="center")
-            self.text(x + 14, 207, name, 16, "ink", BOLD)
-            self.text(x + w - 14, 207, self.sizes.get(side, ""), 14, "mu", BODY, "e")
+                self.text(x + w / 2, 10 + size / 2, label(model), 15, "mu", BODY, "center", width=w - 40, justify="center")
+            self.text(x + 14, size + 37, name, 16, "ink", BOLD)
+            self.text(x + w - 14, size + 37, self.sizes.get(side, ""), 14, "mu", BODY, "e")
 
 
 class Pictures(Paint):
@@ -245,25 +247,27 @@ class ModelPicker(Overlay):
 
 
 class WheelPicker:
-    """``command(sides, model, color)`` with sides among front and rear."""
+    """``command(sides, model, color)`` with sides among front and rear, and ``resize({side: inches})``."""
 
     PLACES = (("both", "Front + rear"), ("front", "At the front"), ("rear", "At the rear"))
 
-    def __init__(self, master, command) -> None:
-        self.command, self.car_id, self.wheels, self.place = command, None, {}, "both"
+    def __init__(self, master, command, resize) -> None:
+        self.command, self.resize, self.car, self.saved, self.car_id, self.wheels, self.place = command, resize, None, None, None, {}, "both"
         f = self.frame = frame(master)
-        f.grid_columnconfigure((0, 1), weight=1, uniform="w")
-        self.view = Pair(f, self.tap)
-        self.view.grid(row=0, column=0, sticky="new", padx=(0, 20))
-        side = frame(f)
-        side.grid(row=0, column=1, sticky="nsew", padx=(20, 0))
-        self.where = Tabs(side, [(k, tr(v)) for k, v in self.PLACES], self.move, True, size=15, height=42)
+        self.where = Tabs(f, [(k, tr(v)) for k, v in self.PLACES], self.move, True, size=15, height=42)
         self.where.pack(fill="x", pady=(0, 10))
-        self.model = Btn(side, "", self.pick, "quiet", 48, 300, 16, 14, align="left", family=BODY, arrow=True)
-        self.model.pack(fill="x")
-        self.colors = Pictures(side, 62, self.paint, self.point)
-        self.name = Text(side, "", 15, "mu")
-        self.name.pack(fill="x", pady=(8, 0))
+        row = frame(f)
+        row.pack(fill="x")
+        self.size = Stepper(row, self.step, self.typed)
+        self.size.pack(side="right", padx=(10, 0))
+        Tip(self.size, tr("Rim size. The tire profile follows, to keep the same outside size. Width and the rest are on the Tires tab."))
+        self.model = Btn(row, "", self.pick, "quiet", 44, 180, 16, 14, align="left", family=BODY, arrow=True)
+        self.model.pack(side="left", fill="x", expand=True)
+        self.colors = Pictures(f, 52, self.paint, self.point)
+        self.name = Text(f, "", 15, "mu")
+        self.name.pack(fill="x", pady=(6, 0))
+        self.view = Pair(f, self.tap)
+        self.view.pack(fill="x", pady=(16, 0))
 
     @property
     def sides(self) -> tuple:
@@ -274,8 +278,8 @@ class WheelPicker:
         """Model and color of the place being changed. With both, the front one."""
         return self.wheels[self.sides[0]]
 
-    def set(self, car) -> None:
-        self.code, self.wheels = car.code, car_looks.wheels(car)
+    def set(self, car, saved=None) -> None:
+        self.car, self.saved, self.code, self.wheels = car, saved, car.code, car_looks.wheels(car)
         if car.id != self.car_id:
             self.car_id = car.id
             self.place = "both" if self.wheels["front"] == self.wheels["rear"] else "front"
@@ -290,6 +294,7 @@ class WheelPicker:
         model, color = self.now
         self.view.set(self.code, self.wheels, self.sizes, self.sides)
         self.model.set(label(model))
+        self.show_size()
         about = car_looks.wheel_models().get(model)
         if about:
             self.colors.pack(fill="x", pady=(10, 0), before=self.name)
@@ -304,6 +309,52 @@ class WheelPicker:
             self.name.set(tr("Choose a model to change them."))
         else:
             self.name.set(car_looks.wheel_color(model, now if color is None else color))
+
+    # -- rim size --
+    def _inches(self, side):
+        return self.car.get(f"tire:{side}:Inchi_0")
+
+    def _choices(self, side) -> list:
+        """The rims this car takes in the game that the wheel on it is made in, and the one it has now."""
+        now, made = self._inches(side), car_looks.WHEEL_INCHES
+        sizes = F.options(self.car, f"tire:{side}:Inchi_0") or list(made)
+        return sorted({i for i in sizes if self.wheels[side][0] in car_looks.FACTORY or i in made} | {now})
+
+    def show_size(self) -> None:
+        now = {side: self._inches(side) for side in self.sides}
+        if None in now.values():
+            self.size.set("–", "mu", False)
+            return
+        texts = list(dict.fromkeys(str(i) for i in now.values()))
+        changed = self.saved is not None and any(i != self.saved.get(f"tire:{side}:Inchi_0") for side, i in now.items())
+        self.size.set(t("{n} in", n=texts[0]) if len(texts) == 1 else " / ".join(texts), "ac" if changed else "ink", True,
+                      (any(i > self._choices(side)[0] for side, i in now.items()), any(i < self._choices(side)[-1] for side, i in now.items())))
+
+    def _to(self, sizes: dict) -> None:
+        sizes = {side: i for side, i in sizes.items() if i != self._inches(side)}
+        if sizes:
+            self.resize(sizes)
+
+    def step(self, d) -> None:
+        """With both axles, each one moves from where it is, so different sizes stay different."""
+        sizes = {}
+        for side in self.sides:
+            choices = self._choices(side)
+            sizes[side] = choices[max(0, min(len(choices) - 1, choices.index(self._inches(side)) + d))]
+        self._to(sizes)
+
+    def typed(self, text) -> None:
+        """One number for the axles being changed, or one for each: 18 / 19."""
+        try:
+            wanted = [F.parse_number("".join(c for c in part if c in "0123456789.,")) for part in text.split("/")]
+        except ValueError:
+            self.size.bell()
+            return
+        if len(wanted) not in (1, len(self.sides)):
+            self.size.bell()
+            return
+        wanted = wanted * len(self.sides) if len(wanted) == 1 else wanted
+        self._to({side: min(self._choices(side), key=lambda i: abs(i - n)) for side, n in zip(self.sides, wanted)})
 
     def tap(self, side) -> None:
         self.where.choose(side, False)

@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
-from utils import car_looks, car_names, patch_constants
+from utils import auras, car_looks, car_names
 from utils.car_catalog import CAR_CODES, settings_locked
 from utils.i18n import t, tr
 
 from . import fields as F
+from .auras import AuraPicker
 from .kit import BODY, BOLD, TITLE, Btn, Overlay, Paint, Scroll, Text, entry, frame, line
 from .widgets import CarList
 
@@ -220,7 +221,7 @@ class SwapDialog(Overlay):
     def _text(self, key) -> str:
         value = self.values[key]
         if key == "aura":
-            return aura_name(value)
+            return auras.name(value)
         return f"{car_names.name(value)}  ({value})" if value else "–"
 
     def refresh(self) -> None:
@@ -236,7 +237,7 @@ class SwapDialog(Overlay):
             self.refresh()
 
         if key == "aura":
-            Pick(self.app, tr("Aura"), [("None", tr("None"))] + [(a, aura_name(a)) for a in patch_constants.Aura if a != "None"], self.values[key], done)
+            AuraPicker(self.app, self.garage.car, self.values[key], done)
         else:
             cars = sorted(((c, car_names.describe(c)) for c in CAR_CODES), key=lambda x: (x[1]["maker"] or "", x[1]["name"]))
             Pick(self.app, tr("Chassis") if key == "code" else tr("Engine"),
@@ -257,10 +258,6 @@ class SwapDialog(Overlay):
         # the parts and settings of a tuned car would go along to a chassis that cannot have them
         rebuilt = any(values[k] != self.start[k] for k in ("code", "engine"))
         g.guard(rebuilt and (settings_locked(self.start["code"]) or settings_locked(values["code"])), go)
-
-
-def aura_name(value) -> str:
-    return tr("None") if value in (None, "None") else value.replace("_", " ")
 
 
 class Credits(Overlay):

@@ -315,23 +315,24 @@ class Btn(Paint):
 
 
 class Tabs(Paint):
-    """Row of tabs, or a segmented control when ``segment`` is set."""
+    """Row of tabs, or a segmented control when ``segment`` is set. ``column``: segments one over the other, each with ``height``."""
 
-    def __init__(self, master, options, command, segment=False, bg="bg", size=16, height=46) -> None:
-        super().__init__(master, 100, height, bg, focusable=True)
-        self.options, self.command, self.segment, self.fs = list(options), command, segment, size
+    def __init__(self, master, options, command, segment=False, bg="bg", size=16, height=46, column=False) -> None:
+        super().__init__(master, 100, height * len(options) + 6 if column else height, bg, focusable=True)
+        self.options, self.command, self.segment, self.fs, self.column = list(options), command, segment, size, column
         self.value, self.over, self.spans = self.options[0][0], None, []
         if not segment:
             self.size(width=sum(self.measure(t, size, BOLD) + 28 for _, t in self.options))
         self.bind("<Button-1>", self._click)
-        self.bind("<Motion>", lambda e: self._hover(self._at(e.x)))
+        self.bind("<Motion>", lambda e: self._hover(self._at(e)))
         self.bind("<Leave>", lambda e: self._hover(None))
-        self.bind("<Left>", lambda e: self._step(-1))
-        self.bind("<Right>", lambda e: self._step(1))
+        for key, step in (("<Left>", -1), ("<Right>", 1), *((("<Up>", -1), ("<Down>", 1)) if column else ())):
+            self.bind(key, lambda e, d=step: self._step(d))
         tk.Canvas.configure(self, cursor="hand2")
 
-    def _at(self, x):
-        return next((k for k, a, b in self.spans if a <= x / self.k < b), None)
+    def _at(self, e):
+        at = (e.y if self.column else e.x) / self.k
+        return next((k for k, a, b in self.spans if a <= at < b), None)
 
     def _hover(self, key):
         if key != self.over:
@@ -340,7 +341,7 @@ class Tabs(Paint):
 
     def _click(self, e):
         self.take_focus()
-        key = self._at(e.x)
+        key = self._at(e)
         if key is not None:
             self.choose(key)
 
@@ -359,6 +360,16 @@ class Tabs(Paint):
         self.spans, x, w, h = [], 0.0, self.w, self.h
         if self.segment:
             self.box(0, 0, w, h, 10, "rs", "up" if self.ring else None, line=2)
+            if self.column:
+                each = (h - 6) / len(self.options)
+                for i, (key, label) in enumerate(self.options):
+                    a = 3 + i * each
+                    self.spans.append((key, a, a + each))
+                    if key == self.value:
+                        self.box(3, a, w - 6, each, 8, "bg")
+                    self.text(w / 2, a + each / 2, label, self.fs, "ink" if key in (self.value, self.over) else "mu", BOLD,
+                              "center", width=w - 14, justify="center")
+                return
             each = (w - 6) / len(self.options)
             for i, (key, label) in enumerate(self.options):
                 a = 3 + i * each
@@ -439,12 +450,12 @@ class _Typing:
 
 
 class Stepper(Paint, _Typing):
-    """[-] value [+]. ``on_step(+1/-1)``, ``on_type(text)``; click the value to type it."""
+    """[-] value [+]. ``on_step(+1/-1)``, ``on_type(text)``; click the value to type it. ``ends``: which of the two still have where to go."""
 
     def __init__(self, master, on_step, on_type=None, width=152, bg="bg") -> None:
         super().__init__(master, width, 40, bg, focusable=True)
         self.on_step, self.on_type = on_step, on_type
-        self.value, self.color, self.enabled, self.over = "", "ink", True, 0
+        self.value, self.color, self.enabled, self.over, self.ends = "", "ink", True, 0, (True, True)
         self.hold = Hold(self)
         self.bind("<Button-1>", self._press)
         self.bind("<ButtonRelease-1>", lambda e: self.hold.stop())
@@ -483,17 +494,18 @@ class Stepper(Paint, _Typing):
         if self.enabled and self.on_type:
             self.open_box(47, 2, self.w - 94, 36, self.value, self.on_type)
 
-    def set(self, value: str, color="ink", enabled=True) -> None:
-        if (value, color, enabled) != (self.value, self.color, self.enabled):
-            self.value, self.color, self.enabled = value, color, enabled
+    def set(self, value: str, color="ink", enabled=True, ends=(True, True)) -> None:
+        if (value, color, enabled, ends) != (self.value, self.color, self.enabled, self.ends):
+            self.value, self.color, self.enabled, self.ends = value, color, enabled, ends
             self.redraw()
 
     def draw(self) -> None:
         w = self.w
         if self.enabled:
             for x, sign, zone in ((0, "−", -1), (w - 44, "+", 1)):
-                self.box(x, 0, 44, 40, 8, "hv" if self.over == zone else "rs", "up" if self.ring else None)
-                self.text(x + 22, 20, sign, 20, "ink", BOLD, "center")
+                more = self.ends[zone > 0]
+                self.box(x, 0, 44, 40, 8, "hv" if self.over == zone and more else "rs", "up" if self.ring else None)
+                self.text(x + 22, 20, sign, 20, "ink" if more else "bd", BOLD, "center")
         size = 18 if self.measure(self.value, 18, TITLE) <= w - 90 or not self.enabled else 14
         self.text(w / 2, 20, self.value, size, self.color, TITLE, "center")
 
@@ -582,6 +594,18 @@ class Levels(Paint):
 # ---------- containers ----------
 def frame(master, bg="bg", radius=0, **kw) -> ctk.CTkFrame:
     return ctk.CTkFrame(master, fg_color=C[bg], corner_radius=radius, **kw)
+
+
+def on_width(widget, fit) -> None:
+    """``fit(width)``, unscaled, every time the width of ``widget`` changes, to arrange what is in it."""
+    seen = [0]
+
+    def changed(_e) -> None:
+        width = widget.winfo_width()
+        if width > 1 and width != seen[0]:
+            seen[0] = width
+            fit(width / ScalingTracker.get_widget_scaling(widget))
+    widget.bind("<Configure>", changed, add="+")
 
 
 def line(master, color="ln") -> ctk.CTkFrame:

@@ -200,12 +200,10 @@ class GearChart(Paint):
     def draw(self) -> None:
         w, h = self.w, self.h
         self.box(0, 0, w, h, 12, "pn")
-        title = tr("Engine speed in each gear, up to that gear's top speed")
-        if self.new and self.measure(title, 15) > w - 260:
-            title = tr("Engine speed in each gear")
-        self.text(16, 24, title, 15, "mu")
+        room = w - 32
         if self.saved:
             self.text(w - 16, 24, tr("Dashed: saved gears"), 15, "mu", BODY, "e")
+            room -= self.measure(tr("Dashed: saved gears"), 15) + 20
         if self.new:
             x = w - 16
             for label, color, dash in ((tr("Suggested"), "up", True), (tr("Current"), "ink", False)):
@@ -216,6 +214,9 @@ class GearChart(Paint):
                 else:
                     self.create_line(self.px(x - 26), self.px(24), self.px(x), self.px(24), fill=col(color), width=max(1, self.px(2.5)))
                 x -= 26 + 22
+            room = x - 16
+        titles = tr("Engine speed in each gear, up to that gear's top speed"), tr("Engine speed in each gear")
+        self.text(16, 24, next((v for v in titles if self.measure(v, 15) <= room), ""), 15, "mu")        # what the lines mean comes first
         x0, x1, top, base = 16, w - 16, 98 if self.new else 72, h - 32
         speeds = self._climb(self.now)
         if not speeds:
@@ -530,31 +531,37 @@ class Plate(Paint):
         super().__init__(master, 340, 172, "bg")
         self.now = None
 
+    def fit(self, width) -> None:
+        self.size(width=width, height=width * 172 / 340)
+        self.redraw()
+
     def set(self, place, letter, top, number, look) -> None:
         self.now = place, letter, top, number, look
         self.redraw()
 
     def _japanese(self, x, y, text, size, color, anchor) -> None:
-        self.create_text(self.px(x), self.px(y), text=text, fill=color, font=(self.JAPANESE, -self.px(size), "bold"), anchor=anchor)
+        s = self.lw / 340
+        self.create_text(self.px(x * s), self.px(y * s), text=text, fill=color, font=(self.JAPANESE, -self.px(size * s), "bold"), anchor=anchor)
 
     def draw(self) -> None:
         if self.now is None:
             return
         place, letter, top, number, look = self.now
         back, ink = self.LOOKS.get(look, self.LOOKS[0, 0, 0])
-        self.box(0, 0, 340, 171, 13, back, "bd", line=1)
-        self.box(5, 5, 330, 161, 9, None, ink, line=1)
+        s = self.lw / 340                        # drawn for a width of 340
+        self.box(0, 0, self.lw, self.lh - 1, 13 * s, back, "bd", line=1)
+        self.box(5 * s, 5 * s, 330 * s, 161 * s, 9 * s, None, ink, line=1)
         self._japanese(164, 36, place, 36, ink, "e")
-        self.text(178, 37, top, 42, ink, TITLE, "w")
+        self.text(178 * s, 37 * s, top, 42 * s, ink, TITLE, "w")
         self._japanese(38, 112, letter, 40, ink, "center")
         for i, c in enumerate(number):               # every character in its own place, like on the plate
-            self.text((92, 150, 197, 244, 302)[i], 112, c, 40 if c == "・" else 92, ink, TITLE, "center")
+            self.text((92, 150, 197, 244, 302)[i] * s, 112 * s, c, (40 if c == "・" else 92) * s, ink, TITLE, "center")
 
 
 class Reels(Paint):
     """Characters changed one by one: arrows, wheel or typing. Only what the game accepts comes up."""
 
-    CELL, H = 44, 84
+    CELL, H = 38, 84
 
     def __init__(self, master, command) -> None:
         super().__init__(master, 10, self.H, "bg", focusable=True)
@@ -574,6 +581,12 @@ class Reels(Paint):
     def set(self, values, choices, write) -> None:
         self.values, self.choices, self.write = tuple(values), choices, write
         self.size(width=len(values) * (self.CELL + 4) - 4)
+        self.redraw()
+
+    def cells(self, width) -> None:
+        """Another width for each character."""
+        self.CELL = width
+        self.size(width=max(10, len(self.values) * (width + 4) - 4))
         self.redraw()
 
     def _zone(self, e):

@@ -6,13 +6,14 @@ import copy
 import functools
 import json
 import os
+import re
 
 from . import car_colors, car_names, car_specs, i18n, tire_limits
 
 
 NEON_OFF, NEON_COLOR = "ENeonLightType::TypeNone", 13
 NEON_SIDES = ("Front", "Left", "Right", "Rear")
-WINDOW_SLOTS, BODY_SLOTS = 10, 40       # layers 40 to 49 are the rear wing's
+WINDOW_SLOTS, BODY_SLOTS, WING_SLOTS, WING_FIRST = 10, 40, 10, 40       # layers 40 to 49 are the rear wing's
 STICKERS = ("BodyStickers_0", "RearWingStickers_0", "WindowStickers_0")
 _ENUM = "/Script/TokyoXtremeRacer."
 
@@ -117,25 +118,69 @@ HOOD_BASE, HOOD_LEAN = (10.004696, 138.402676), (0.99368, -0.11226)
 _PLACES = {"left": (1, (0.0, -77.52, 54.8), (0.0, 0.0, 0.0), _LEFT, _LEFT_DOWN),
            "right": (3, (0.0, 77.52, 54.8), (0.0, 0.0, 0.0), *((-y, x, w, -z) for x, y, z, w in (_LEFT, _LEFT_DOWN))),
            "hood": (7, (HOOD_BASE[0], 0.0, HOOD_BASE[1]), (0.0, 90.0, 80.0), _HOOD, _HOOD)}
+# Exact rear wing decal quaternions and cameras confirmed against a real Z33 save (positions 9 to 12).
+_WING_TOP = (-0.5247856047549929, 0.4739198996744086, 0.4739199208093113, 0.5247855813516897)
+_WING_TOP_DOWN = (0.5247855813516897, 0.4739199208093113, -0.4739198996744086, 0.5247856047549929)
+_WING_LEFT = (-0.5178545907849953, -0.48148379520174395, 0.5178545693127823, 0.48148377210753807)
+_WING_LEFT_DOWN = (0.48148377210753807, 0.5178545693127823, 0.48148379520174395, 0.5178545907849953)
+_WING_RIGHT = (-0.4814837952017433, 0.5178545907849957, -0.48148377210753873, 0.5178545693127817)
+_WING_RIGHT_DOWN = (0.5178545693127817, -0.48148377210753873, -0.5178545907849957, 0.4814837952017433)
+_WING_REAR = (-0.7066389494312424, 0.025718036194067262, 0.025718037340988337, 0.7066389179180258)
+_WING_REAR_DOWN = (0.7066389179180258, 0.025718037340988337, -0.025718036194067262, 0.7066389494312424)
+_WING_PLACES = {
+    "wing_top": (9, (0.0, 0.0, 0.0), (0.0, -90.0, 80.0), _WING_TOP, _WING_TOP_DOWN),
+    "wing_left": (10, (0.0, 0.0, 0.0), (0.0, 0.0, 0.0), _WING_LEFT, _WING_LEFT_DOWN),
+    "wing_right": (11, (0.0, 0.0, 0.0), (0.0, 180.0, 0.0), _WING_RIGHT, _WING_RIGHT_DOWN),
+    "wing_rear": (12, (0.0, 0.0, 0.0), (0.0, -90.0, 0.0), _WING_REAR, _WING_REAR_DOWN),
+}
+# Orthonormal (right, down, proj) axes of each wing decal face in car coordinates (cm).
+_WING_AXES = {
+    "wing_top": ((0.0, 1.0, 0.0), (-0.994827, 0.0, -0.101581), (0.101581, 0.0, -0.994827)),
+    "wing_left": ((-1.0, 0.0, 0.0), (0.0, -0.072694, -0.997354), (0.0, 0.997354, -0.072694)),
+    "wing_right": ((1.0, 0.0, 0.0), (0.0, 0.072694, -0.997354), (0.0, -0.997354, -0.072694)),
+    "wing_rear": ((0.0, 1.0, 0.0), (-0.072694, 0.0, -0.997354), (0.997354, 0.0, -0.072694)),
+}
+# Half a turn about the line of sight of each face, as pitch, yaw and roll.
+_WING_TURN = {"wing_top": (-11.6626, 180.0, 0.0), "wing_left": (0.0, -180.0, 171.6626), "wing_right": (0.0, -180.0, -171.6626), "wing_rear": (-8.3374, 0.0, 180.0)}
+# Where the game starts a vinyl on each side of the rear wing, from the middle of the wing (GetVinylBaseTransform and GetBasePostionScale).
+# Its editor goes back to this point, plus what the user moved, whenever the view turns. So the rest has to be in the user position.
+_WING_BASE = {"wing_top": (1.747, 0.0, -17.107), "wing_left": (0.0, -42.875, 3.125), "wing_right": (0.0, 42.875, 3.125), "wing_rear": (0.0, 0.0, 0.0)}
+# From the middle of the part in its file to the middle the garage of the game measures. From one car (Z33); only the editor depends on it.
+_WING_GARAGE = (0.64, 0.0, 11.25)
 SIDE_HEIGHT, SMALLEST = 54.8, 0.1      # cm, and the smallest scale of the game's editor
 VINYL_CM = 50.0                        # width of a 512 pixel picture at scale 1
 
 
+def _wing_moved(face: str, way) -> tuple[float, float, float]:
+    """A way in the car as the game's user position on that face: (into the car, down, to the right)."""
+    right, down, into = _WING_AXES[face]
+    return tuple(sum(a * b for a, b in zip(way, axis)) for axis in (into, down, right))
+
+
 def _vinyl(name: str, layer: int, place: str, along: float, below: float, down: bool = False,
-           scale: float = SMALLEST, pixels=(1024, 1024), color=(1.0, 1.0, 1.0)) -> dict:
-    """A vinyl ``along`` cm to the right of the middle of that place and ``below`` cm under it. ``pixels``: size of its picture."""
+           scale: float = SMALLEST, pixels=(1024, 1024), color=(1.0, 1.0, 1.0), wing=None) -> dict:
+    """A vinyl ``along`` cm to the right of the middle of that place and ``below`` cm under it. ``pixels``: size of its picture.
+    ``wing``: for the rear wing, (where the game starts, where the sticker goes), as points of the car."""
     xyz = lambda kind, x, y, z: _struct(kind, {"x": x, "y": y, "z": z})
     number = lambda v: _plain("FloatProperty", "Float", v)
     flag = lambda v: _plain("BoolProperty", "Bool", v)
-    kind, base, camera, *faces = _PLACES[place]
+    kind, base, camera, *faces = (_PLACES | _WING_PLACES)[place]
+    if wing:
+        base, point = wing
+        upos = _wing_moved(place, tuple(p - b for p, b in zip(point, base)))
+        trans = tuple(b + u for b, u in zip(base, upos))
+        urot = xyz("Rotator", *_WING_TURN[place]) if down else xyz("Rotator", 0.0, 0.0, 0.0)
+    else:
+        trans, upos = (base[0], base[1] + below, base[2] + along), (0.0, below, along)
+        urot = xyz("Rotator", 0.0, -180.0, 172.91359467305102 if place == "left" else -172.91359467305102) if down else xyz("Rotator", 0.0, 0.0, 0.0)
     return {"key": {"Int": layer}, "value": {"Struct": {"Struct": {
         "StickerId_0": _plain("NameProperty", "Name", name),
         "Transform_0": _struct("/Script/CoreUObject.Transform", {
             "Rotation_0": _struct("Quat", dict(zip("xyzw", faces[down]))),
-            "Translation_0": xyz("Vector", base[0], base[1] + below, base[2] + along),
+            "Translation_0": xyz("Vector", *trans),
             "Scale3D_0": xyz("Vector", 1.0, scale * pixels[1] / 512, scale * pixels[0] / 512)}, True),
-        "UserPosition_0": xyz("Vector", 0.0, below, along),
-        "UserRotation_0": xyz("Rotator", 0.0, -180.0, 172.91359467305102 if place == "left" else -172.91359467305102) if down else xyz("Rotator", 0.0, 0.0, 0.0),
+        "UserPosition_0": xyz("Vector", *upos),
+        "UserRotation_0": urot,
         "UserScale_0": xyz("Vector", 1.0, scale, scale), "IsReverse_0": flag(False),
         "PositionType_0": _plain("IntProperty", "Int", kind), "Layer_0": _plain("IntProperty", "Int", layer),
         "Color_0": _struct("LinearColor", {**dict(zip("rgb", color)), "a": 1.0}),
@@ -301,10 +346,11 @@ def profile(code: str) -> dict | None:
     """Where this car takes stickers, measured on the game's models: bare bodywork, clear of windows, wheel openings, handles, door gaps,
     lamps and vents, whatever body parts are fitted. None for the cars of the opponents, whose look the game does not let anyone change.
 
-    "side", with "along" to the rear and heights over the road: "row": (bottom, height, [(from, to)]); "column" and "short" (over the row):
-    (middle, width, [(bottom, top)]); "quarter": (middle, width, height of the middle, height) or None; "stack": one spot;
-    "logos": {"how many/rows": (middle, step, [height of each row]), or every spot, when they have to go around something}. "after": the row for a car with no room over it, behind the column.
-    "hood", for each hood (N, A, B, C), in cm down the picture the game projects: "center" and "sides": (middle, width, [(from, to)]);
+    "side", with "along" to the rear and heights over the road: "door": the grid of stickers of one size on the front door, (rows, columns, middle and height
+    of the first one of the bottom row, width, height, step along, step up, and the line of the row when it is not the bottom one); "stack": one spot; "logos": {"how many/rows": (middle, step, [height of each row]),
+    or every spot, when they have to go around something}.
+    "hood", for each hood (N, A, B, C), in cm down the picture the game projects: "center": (middle, width, [(from, to)]);
+    "sides": (width, (from, to), (outer edge at the start, at the end)). Vents and creases are not avoided on the hood.
     "from" and "line": how far ahead of the middle of the car the hood is, every 10 cm."""
     return _profiles().get(code)
 
@@ -320,21 +366,134 @@ def hood_place(code: str, kind: str = "N") -> dict | None:
     return hoods.get(kind) or hoods.get("N")
 
 
+def wing_place(code: str, kind: str = "N") -> dict | None:
+    """Free areas of this exact spoiler (N, A, B or C). No fallback to N: another spoiler has its own shape and material."""
+    return ((profile(code) or {}).get("wing") or {}).get(kind)
+
+
+def _wing_base(code: str, face: str, kind: str) -> tuple[float, float, float]:
+    x, z = wing_place(code, kind)["middle"]
+    return tuple(a + b + c for a, b, c in zip((x, 0.0, z), _WING_GARAGE, _WING_BASE[face]))
+
+
+def wing_status(code: str, kind: str = "N") -> str:
+    """'ok', 'material' (no decal shader on this spoiler), 'small' (too small for a sticker) or 'none'."""
+    if wing_place(code, kind):
+        return "ok"
+    return ((profile(code) or {}).get("wing_why") or {}).get(kind) or "none"
+
+
 def window_places(code: str) -> dict[int, tuple]:
     """place in the save -> (window, across, up, width, height) in cm. Empty when the game's files have none for this car."""
     return {i: tuple(p) for i, p in enumerate(_shapes().get(code, {}).get("glass", [])) if p}
 
 
 # zone: {design: (how many logos it can have, the usual number)}. On the doors the number is for each side.
-BRAND_DESIGNS = {"doors": {"column": (range(4, 11), 8), "row": (range(3, 7), 4), "both": (range(6, 10), 7)},
-                 "hood": {"center": (range(2, 6), 4), "sides": (range(2, 6), 4)}}
+BRAND_DESIGNS = {"doors": {"both": (range(5, 9), 8), "column": (range(2, 6), 5), "row": (range(2, 5), 4)},
+                 "hood": {"center": (range(2, 6), 4), "sides": (range(2, 6), 4)},
+                 "wing": {"single": (range(1, 2), 1), "row": (range(2, 6), 3), "with_sides": (range(1, 6), 3), "endplates": (range(1, 2), 1)}}
 def brand_designs(code: str, zone: str, hood: str = "N") -> dict:
-    """The designs of BRAND_DESIGNS there is room for."""
-    place = hood_place(code, hood) if zone == "hood" else None
-    return {k: v for k, v in BRAND_DESIGNS[zone].items() if not place or place[k]}
+    """The designs of BRAND_DESIGNS there is room for. For ``zone == "wing"``, ``hood`` is the fitted spoiler (N/A/B/C)."""
+    if zone == "wing":
+        wp = wing_place(code, hood)
+        if not wp:
+            return {}
+        has_blade = bool(wp.get("top") or wp.get("rear"))
+        has_sides = bool(wp.get("left") and wp.get("right"))
+        allow = {*(("single", "row") if has_blade else ()), *(("with_sides",) if has_blade and has_sides else ()), *(("endplates",) if not has_blade and has_sides else ())}
+        return {k: v for k, v in BRAND_DESIGNS["wing"].items() if k in allow}
+    if zone == "doors":                      # small doors take a row or a column less
+        rows, columns = _door_grid(code)[:2]
+        return {"both": (range(max(2, rows + columns - 4), rows + columns), rows + columns - 1),
+                "column": (range(2, rows + 1), rows), "row": (range(2, columns + 1), columns)}
+    return dict(BRAND_DESIGNS[zone])
 
 
-_ZONES = {"doors": (1, 3), "hood": (5, 6, 7, 8)}
+_ZONES = {"doors": (1, 3), "hood": (5, 6, 7, 8), "wing": (9, 10, 11, 12)}
+
+
+def _wing_point(face: str, rect, along: float, down: float) -> tuple[float, float, float]:
+    cx, cy, cz = rect[:3]
+    right, dv, _ = _WING_AXES[face]
+    return (cx + along * right[0] + down * dv[0], cy + along * right[1] + down * dv[1], cz + along * right[2] + down * dv[2])
+
+
+def _wing_blade(wp: dict) -> tuple[str, list] | tuple[None, None]:
+    if wp.get("top"):
+        return "wing_top", wp["top"]
+    if wp.get("rear"):
+        return "wing_rear", wp["rear"]
+    return None, None
+
+
+def _on_wing(code: str, design: str, first, second, kind: str = "N") -> list[tuple]:
+    """[(name, face, x3d, y3d, z3d, scale)] on the rear wing."""
+    wp = wing_place(code, kind)
+    if not wp:
+        return []
+    out = []
+    face, blade = _wing_blade(wp)
+    if design in ("single", "row", "with_sides") and blade:
+        w, h = blade[3], blade[4]
+        n = len(first)
+        gap = min(2.0, w * 0.03) if n > 1 else 0.0
+        sw = (w - gap * (n - 1)) / n
+        for i, name in enumerate(first):
+            u = -w / 2 + i * (sw + gap) + sw / 2
+            a_s, d_s, sc = _fit(name, u, 0.0, sw, h)
+            x, y, z = _wing_point(face, blade, a_s, d_s)
+            out.append((name, face, x, y, z, sc))
+    if design in ("with_sides", "endplates") and wp.get("left") and wp.get("right"):
+        for side_key, wface, nm in (("left", "wing_left", first[0]), ("right", "wing_right", second[0])):
+            rect = wp[side_key]
+            a_s, d_s, sc = _fit(nm, 0.0, 0.0, rect[3], rect[4])
+            x, y, z = _wing_point(wface, rect, a_s, d_s)
+            out.append((nm, wface, x, y, z, sc))
+    return out
+
+
+def wing_logo_max(code: str, kind: str = "N") -> int:
+    """Maximum number of 10 cm logos (0 to 10) that fit in a single row on this spoiler's blade."""
+    wp = wing_place(code, kind)
+    if not wp:
+        return 0
+    _, blade = _wing_blade(wp)
+    if not blade or blade[4] < 9.8:
+        return 0
+    w = blade[3]
+    return min(WING_SLOTS, max(0, int((w + 0.2) // 10.0)))
+
+
+def wing_logo_layout(code: str, logos: list[str], count: int, kind: str = "N") -> list[tuple]:
+    """[(name, face, x3d, y3d, z3d, scale)] for ``count`` 10 cm logos centered in one row on the spoiler blade."""
+    wp = wing_place(code, kind)
+    if not wp or count <= 0:
+        return []
+    face, blade = _wing_blade(wp)
+    if not blade:
+        return []
+    w = blade[3]
+    step = min(14.0, (w - 9.8) / max(1, count - 1)) if count > 1 else 0.0
+    out = []
+    for i in range(count):
+        along = (i - (count - 1) / 2) * step
+        x, y, z = _wing_point(face, blade, along, 0.0)
+        out.append((logos[i % len(logos)], face, x, y, z, SMALLEST))
+    return out
+
+
+def add_wing_logos(car, spots: list[tuple], down: bool = False, replace: bool = False) -> bool:
+    """Put logos on the rear wing (layers 40 to 49). False, and nothing changed, when they do not fit."""
+    vinyls = car.s["RearWingStickers_0"]["Map"]
+    kept = [] if replace else vinyls
+    taken = {e["key"]["Int"] for e in kept} | {_inner(e)["Layer_0"]["Int"] for e in kept}
+    free = [i for i in range(WING_FIRST, WING_FIRST + WING_SLOTS) if i not in taken]
+    if len(spots) > len(free):
+        return False
+    kind = fitted(car)["RearSpoiler"]
+    vinyls[:] = [*kept, *(_vinyl(name, layer, face, 0.0, 0.0, down, scale, (1024, 1024), wing=(_wing_base(car.code, face, kind), (x, y, z)))
+                          for layer, (name, face, x, y, z, scale) in zip(free, spots))]
+    return True
 
 
 def _box(name: str) -> tuple:
@@ -403,55 +562,36 @@ def _spread(names, bands, along: float, width: float, narrow: float = 1.0, talle
     return out
 
 
-def _on_side(places: dict, design: str, names) -> list[tuple]:
-    """(name, along, height, scale) on one side of a car that has been measured."""
-    column, row, quarter = {"row": ([], names, []), "column": (names, [], [])}.get(design) or (names[:-4], names[-4:-1], names[-1:])
-    where = places["short" if row else "column"]
-    if quarter and not places["quarter"]:
-        column, quarter = [*column, *quarter], []
-    out = []
-    if column:
-        middle, width, bands = where
-        out += _spread(column, [(-top, -bottom) for bottom, top in reversed(bands)], middle, width)
-    if row:
-        bottom, tall, free = places["after"] if column and "after" in places else places["row"]
-        slots = []
-        for (a, b), c in zip(free, _share(len(row), free)):
-            slots += [(a + (b - a) / c * (i + .5), (b - a) / c) for i in range(c)]
-        widest = min(38.0, 1.3 * min(w for _, w in slots))
-        out += [(name, *_fit(name, x, -bottom - tall / 2, min(widest, w - (4 if w > 20 else 1)), min(8.0, tall))) for name, (x, w) in zip(row, slots)]
-    if quarter:
-        middle, width, height, tall = places["quarter"]
-        out.append((quarter[0], *_fit(quarter[0], middle, -height, width, tall)))
-    return [(name, along, -down, scale) for name, along, down, scale in out]
+def _door_grid(code: str) -> tuple:
+    """The grid of the front door, as in ``profile``. Cars that were not measured use the one of the car they are made from."""
+    known = profile(code) or profile("XZU402" if code == "OtTRUCK" else re.split(r"(?:Cu|Ep)[A-Z]", code)[0])
+    if known:
+        return tuple(known["side"]["door"])
+    s = shape(code)
+    front, low, high = -s["arch"] + 24, s["sill"] + 4, s["belt"] - 6
+    step = (high - low) / 5
+    return 5, 4, front + 11, low + step * .42, 22.0, step * .83, 25.0, step
+
+
+def row_on_top(code: str) -> bool:
+    """The row of brands goes under the window instead of along the bottom of the door."""
+    return len(_door_grid(code)) > 8
 
 
 def _doors(code: str, design: str, names) -> list[tuple]:
-    """(name, along, height, scale) on one side. Here "along" is counted to the rear."""
-    known = profile(code)
-    if known:
-        return _on_side(known["side"], design, names)
-    s = shape(code)
-    front, rear, low, high = -s["arch"] + 20, s["arch"] - 5, s["sill"] + 4, s["belt"] - 4
-    out, row, column, quarter = [], [], [], []
-    if design == "row":
-        row = names
-    elif design == "column":
-        column = names
-    else:                                    # a column, three along the bottom and one behind the rear door
-        column, row, quarter = names[:-4], names[-4:-1], names[-1:]
-    if column:
-        bottom = low + (12 if row else -2)
-        width = min(32.0, (rear - front) * .3)
-        out += _stack(column, front + width / 2, -high, -bottom, width)
-    if row:
-        start = front if len(row) > 3 else front + (rear - front) * .1
-        each = (rear - start) / len(row)
-        out += [(name, *_fit(name, start + each * (i + .5), -(low + 4), min(38.0, each - 5), 8.0)) for i, name in enumerate(row)]
-    if quarter:
-        start, end = s["axle"] + 14, min(s["axle"] + 60, s["tail"] - 6)
-        out.append((quarter[0], *_fit(quarter[0], (start + end) / 2, -(s["belt"] - 6), end - start, 10.0)))
-    return [(name, along, -down, scale) for name, along, down, scale in out]
+    """(name, along, height, scale) on one side, all in places of the same size: a column by the front line of the door, from the top,
+    and a row along the bottom. Here "along" is counted to the rear."""
+    rows, columns, x, z, width, height, along, up, *line = _door_grid(code)
+    line = line[0] if line else 0            # the truck has its row at the top: the wheel is under the door
+    tall = {"row": 0, "column": len(names)}.get(design, len(names) - columns)         # how many go over the bottom row
+    if design == "column":
+        spots = [(0, rows - 1 - i) for i in range(tall)]
+    elif line:
+        spots = [(0, line - i) for i in range(tall + 1)] + [(i, line) for i in range(1, len(names) - tall)]
+    else:
+        spots = [(0, i) for i in range(tall, 0, -1)] + [(i, 0) for i in range(len(names) - tall)]
+    out = [(name, *_fit(name, x + i * along, -(z + j * up), width, height)) for name, (i, j) in zip(names, spots)]
+    return [(name, x, -down, scale) for name, x, down, scale in out]
 
 
 def _ahead(place: dict, below: float) -> float:
@@ -473,8 +613,17 @@ def _on_hood(code: str, design: str, names, side: int = 0, kind: str = "N") -> l
     """(name, along, cm ahead of the middle of the car, scale). ``side``: -1 or 1 for the edges."""
     place = hood_place(code, kind)
     if place:
-        middle, width, bands = place[design]
-        spots = _spread(names, bands, side * middle, width, *((.62, 1.15) if design == "center" else (.9, 1.1)))
+        if design == "center":
+            middle, width, bands = place[design]
+            spots = _spread(names, bands, middle, width, .62, 1.15)
+        else:                                # along the edge of the hood, each drawing up against it
+            width, (top, bottom), (start, end) = place[design]
+            spots, each = [], (bottom - top) / len(names)
+            for i, name in enumerate(names):
+                left, _, wide, _ = _box(name)
+                _, down, scale = _fit(name, 0.0, top + each * (i + .5), width, min(each * .84, width * .5))
+                edge = start + (end - start) * (i + .5) / len(names)
+                spots.append((name, edge - (left + wide) * scale if side > 0 else -edge - left * scale, down, scale))
         return [(name, along, _ahead(place, below), scale) for name, along, below, scale in spots]
     s = shape(code)
     front, half = s["hood"][1:3]
@@ -487,8 +636,11 @@ def _on_hood(code: str, design: str, names, side: int = 0, kind: str = "N") -> l
 
 def brand_layout(code: str, zone: str, design: str, first, second=None, hood: str = "N") -> list[tuple]:
     """[(name, place, along, up, scale)], in the order of the names. ``first`` goes on the left side of the car and ``second`` on the right one, or the same on both.
-    ``up`` is the height above the road on the doors, and cm ahead of the middle of the car on the hood. ``hood``: which one is fitted."""
+    ``up`` is the height above the road on the doors, and cm ahead of the middle of the car on the hood. ``hood``: which one is fitted (or spoiler for ``zone == "wing"``).
+    When ``zone == "wing"``, returns [(name, face, x3d, y3d, z3d, scale)]."""
     second = first if second is None else second
+    if zone == "wing":
+        return _on_wing(code, design, first, second, hood)
     if zone == "doors":                      # what runs to the rear goes to the right on the left side, and to the left on the right one
         out = [(name, "left", along, up, scale) for name, along, up, scale in _doors(code, design, first)]
         for name, along, up, scale in _doors(code, design, second):
@@ -501,7 +653,8 @@ def brand_layout(code: str, zone: str, design: str, first, second=None, hood: st
 
 
 def _brands_on(car, zone: str) -> list:
-    return [e for e in _map(car, "BodyStickers_0") if _inner(e)["StickerId_0"]["Name"] in body_brands() and _inner(e)["PositionType_0"]["Int"] in _ZONES[zone]]
+    key = "RearWingStickers_0" if zone == "wing" else "BodyStickers_0"
+    return [e for e in _map(car, key) if _inner(e)["StickerId_0"]["Name"] in body_brands() and _inner(e)["PositionType_0"]["Int"] in _ZONES[zone]]
 
 
 def brand_count(car, zone: str) -> int:
@@ -557,16 +710,54 @@ def body_stickers(car, known) -> tuple[list[tuple], int]:
     return out, missing
 
 
+def wing_stickers(car, known) -> tuple[list[tuple], int]:
+    """([(name, face, x3d, y3d, z3d, width, color, turned)] in layer order, how many cannot be told)."""
+    out, missing = [], 0
+    kinds = {kind: face for face, (kind, *_) in _WING_PLACES.items()}
+    areas = wing_place(car.code, fitted(car)["RearSpoiler"]) or {}
+    for e in sorted(_map(car, "RearWingStickers_0"), key=lambda e: _inner(e)["Layer_0"]["Int"]):
+        v = _inner(e)
+        name, face = v["StickerId_0"]["Name"], kinds.get(v["PositionType_0"]["Int"])
+        if not face or not known(name):
+            missing += 1
+            continue
+        angle, turn = v["UserRotationAngle_0"]["Float"] % 360, v["CameraMoveRotation_0"]["Struct"]["Rotator"]
+        if min(angle, abs(angle - 180), 360 - angle) > 1 or any(abs((turn[k] - b + 180) % 360 - 180) > 1 for k, b in zip("xyz", _WING_PLACES[face][2])):
+            missing += 1
+            continue
+        at, moved, size = (v[k] if k else v["Transform_0"]["Struct"]["Struct"]["Translation_0"] for k in ("", "UserPosition_0", "UserScale_0"))
+        at, moved, size = (tuple(p["Struct"]["Vector"][k] for k in "xyz") for p in (at, moved, size))
+        right, below, into = _WING_AXES[face]
+        spot = [at[i] - moved[i] + moved[0] * into[i] + moved[1] * below[i] + moved[2] * right[i] for i in range(3)]
+        area = areas.get(face.removeprefix("wing_")) or (areas.get("top") if face == "wing_rear" else None)
+        if area:                             # the picture falls on the wing along the line of sight, whatever the depth it starts from
+            deep = sum((area[i] - spot[i]) * into[i] for i in range(3))
+            spot = [spot[i] + deep * into[i] for i in range(3)]
+        width = size[2] * (VINYL_CM if name in body_brands() else 2 * VINYL_CM)
+        out.append((name, face, *(round(p, 2) for p in spot), round(width, 3),
+                    _shown_color(v["Color_0"]["Struct"]["LinearColor"]), abs(angle - 180) <= 1))
+    return out, missing
+
+
 def add_brands(car, zone: str, spots, color: str | None = None, replace: bool = True, clear: bool = False) -> bool:
-    """Put brand stickers on. ``replace`` takes off the ones already there, ``clear`` takes off every vinyl of the body.
-    False, and nothing changed, when they do not fit in the layers the game has for the body."""
-    vinyls = car.s["BodyStickers_0"]["Map"]
+    """Put brand stickers on. ``replace`` takes off the ones already there, ``clear`` takes off every vinyl of that map.
+    False, and nothing changed, when they do not fit in the layers the game has for that map."""
+    is_wing = zone == "wing"
+    vinyls = car.s["RearWingStickers_0" if is_wing else "BodyStickers_0"]["Map"]
     old = _brands_on(car, zone) if replace else []
     kept = [] if clear else [e for e in vinyls if not any(e is o for o in old)]
     taken = {e["key"]["Int"] for e in kept} | {_inner(e)["Layer_0"]["Int"] for e in kept}
-    free = [i for i in range(BODY_SLOTS) if i not in taken]
+    first, slots = (WING_FIRST, WING_SLOTS) if is_wing else (0, BODY_SLOTS)
+    free = [i for i in range(first, first + slots) if i not in taken]
     if len(spots) > len(free):
         return False
+    if is_wing:
+        kind = fitted(car)["RearSpoiler"]
+        new = [_vinyl(name, layer, face, 0.0, 0.0, False, scale, (512, 256),
+                      _linear(color) if color and body_brands()[name][2] else (1.0, 1.0, 1.0), (_wing_base(car.code, face, kind), (x, y, z)))
+               for layer, (name, face, x, y, z, scale) in zip(free, spots)]
+        vinyls[:] = [*kept, *new]
+        return True
     new, hood = [], hood_place(car.code, fitted(car)["Bonnet"])
     for layer, (name, place, along, up, scale) in zip(free, spots):
         if place == "hood" and hood:

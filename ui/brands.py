@@ -7,13 +7,13 @@ import tkinter as tk
 from utils import car_looks, car_views, opponents as O
 from utils.i18n import t, tr
 
-from .car_view import Dressed, contrast, spot_on
+from .car_view import Dressed, contrast, spot_on, wing_spot_on
 from .kit import BODY, BOLD, Btn, Check, Overlay, Paint, Scroll, Tabs, Text, col, frame
 from .logos import KINDS
 from .paint_picker import OtherColors, Swatches
 from .stickers import is_logo, known, picture
 
-COLORS = ("#ffffff", "#0b0b0b", "#d3101f", "#ffd400", "#1257d6", "#b9bfc7")
+COLORS = ("#ffffff", "#0b0b0b", "#d3101f", "#ffd400", "#1257d6", "#b9bfc7", "#1f9d3a")
 GLASS = "#1b2127"
 FAINT = 1.9                       # under this contrast a sticker can hardly be told from the car
 
@@ -36,14 +36,14 @@ class CarView(Paint):
     def __init__(self, master, dressed, zone: str, pick, room: float) -> None:
         super().__init__(master, 812, max(150, min(280 if zone == "doors" else 330, room)), "pn")
         self.dressed, self.code, self.zone, self.pick = dressed, dressed.code, zone, pick
-        self.spots, self.kept, self.side, self.near, self.over, self.areas = [], [], "left", False, None, []
+        self.places, self.empty, self.kept, self.side, self.near, self.over, self.areas = [], (), [], "left", False, None, []
         self.bind("<Motion>", lambda e: self._point(self._at(e)))
         self.bind("<Leave>", lambda e: self._point(None))
         self.bind("<Button-1>", self._click)
 
-    def set(self, spots, kept, side="left", near=False) -> None:
-        """``kept``: stickers that are on the car and stay there. ``near``: only the front half of the side, larger."""
-        self.spots, self.kept, self.side, self.near = spots, kept, side, near
+    def set(self, places, kept, side="left", near=False, empty=()) -> None:
+        """``empty``: which of the places have no sticker, and are only outlined. ``kept``: stickers that are on the car and stay there. ``near``: only the part of the side around the stickers, larger."""
+        self.places, self.empty, self.kept, self.side, self.near = places, empty, kept, side, near
         self.redraw()
 
     def _at(self, e):
@@ -61,11 +61,70 @@ class CarView(Paint):
         if i is not None:
             self.pick(i)
 
+    @property
+    def spots(self) -> list:
+        return [s for i, s in enumerate(self.places) if i not in self.empty]
+
+    def _mark(self, i, *area) -> None:
+        """Where a click finds the place ``i``, with a line around it when it is empty or under the mouse."""
+        self.areas.append((i, *area))
+        corners = [self.px(v) for v in area]
+        if i in self.empty:                  # dark and light, to show on any color
+            self.create_rectangle(*corners, outline="#000000", width=self.px(1))
+            self.create_rectangle(*corners, outline="#ffffff", width=self.px(1), dash=(5, 4))
+        if i == self.over:
+            self.create_rectangle(*corners, outline=col("ac"), width=self.px(2))
+
+    def _wing_box(self, view: str) -> tuple[float, float, float, float]:
+        from math import cos, radians, sin
+        wp = car_looks.wing_place(self.code, self.dressed.spoiler) or {}
+        wide, tall = car_views.measure(self.code, view)
+        left, top = car_views.corner(self.code, view)
+        e = radians(26)
+        pts = []
+        for k_face in ("top", "rear", "left", "right"):
+            rect = wp.get(k_face)
+            if not rect:
+                continue
+            cx, cy, cz, rw, rh = rect
+            if view == "rear" and k_face in ("top", "rear"):
+                u, v = cy, cx * sin(e) + cz * cos(e)
+                pts.append((u - rw / 2 - 18, v + rh / 2 + 16, u + rw / 2 + 18, v - rh / 2 - 16))
+            elif view == "left" and k_face == "left":
+                u, v = -cx, cz
+                pts.append((u - rw / 2 - 24, v + rh / 2 + 18, u + rw / 2 + 24, v - rh / 2 - 18))
+            elif view == "right" and k_face == "right":
+                u, v = cx, cz
+                pts.append((u - rw / 2 - 24, v + rh / 2 + 18, u + rw / 2 + 24, v - rh / 2 - 18))
+        if not pts:
+            return left, top, left + wide, top - tall
+        x0 = max(left, min(p[0] for p in pts))
+        y0 = min(top, max(p[1] for p in pts))
+        x1 = min(left + wide, max(p[2] for p in pts))
+        y1 = max(top - tall, min(p[3] for p in pts))
+        return round(x0, 1), round(y0, 1), round(x1, 1), round(y1, 1)
+
     def draw(self) -> None:
         self.box(0, 0, self.w, self.h, 12, "bg")
-        view, self.areas = self.side if self.zone == "doors" else "hood", []
+        view, self.areas = (self.side if self.zone in ("doors", "wing") else "hood"), []
         if not car_views.has(self.code, view):
             self.text(self.w / 2, self.h / 2, tr("There is no picture of this car."), 16, "mu", BODY, "center")
+            return
+        if self.zone == "wing":
+            part = self._wing_box(view)
+            pw, ph = max(10.0, part[2] - part[0]), max(10.0, part[1] - part[3])
+            k = min((self.w - 32) / pw, (self.h - 24) / ph)
+            x0, y0 = (self.w - pw * k) / 2, (self.h - ph * k) / 2
+            left, top = part[0], part[1]
+            self.dressed.put_wing(self, view, x0, y0, k, part=part, wing=[*self.kept, *self.spots])
+            for i, spot in enumerate(self.places):
+                on = wing_spot_on(self.code, spot)
+                if not on or on[0] != view:
+                    continue
+                _, across, up, width, height = on
+                a, b, c, d = car_looks.body_brands()[spot[0]][3:]
+                cx, cy = x0 + (across - left) * k, y0 + (top - up) * k
+                self._mark(i, cx + (a - .5) * width * k - 3, cy + (b - .5) * height * k - 3, cx + (c - .5) * width * k + 3, cy + (d - .5) * height * k + 3)
             return
         wide, tall = car_views.measure(self.code, view)
         left, top = car_views.corner(self.code, view)
@@ -73,18 +132,18 @@ class CarView(Paint):
         x0, y0 = (self.w - wide * k) / 2, self.h - 18 - tall * k if self.zone == "doors" else 0
         if self.near and self.zone == "doors":
             k *= 1.55
-            x0, y0 = 16 if view == "left" else self.w - 16 - wide * k, self.h - 18 - tall * k
+            y0, across = self.h - 18 - tall * k, [on[1] for on in (spot_on(self.code, s, self.dressed.hood) for s in self.places) if on and on[0] == view]
+            x0 = self.w / 2 - ((min(across) + max(across)) / 2 - left) * k if across else 16
+            x0 = min(16, max(self.w - 16 - wide * k, x0))
         self.dressed.put(self, view, x0, y0, k, body=[*self.kept, *self.spots])
-        for i, spot in enumerate(self.spots):
+        for i, spot in enumerate(self.places):
             on = spot_on(self.code, spot, self.dressed.hood)
             if not on or on[0] != view:
                 continue
             _, across, up, width, height = on
             a, b, c, d = car_looks.body_brands()[spot[0]][3:]
             cx, cy = x0 + (across - left) * k, y0 + (top - up) * k
-            self.areas.append((i, cx + (a - .5) * width * k - 3, cy + (b - .5) * height * k - 3, cx + (c - .5) * width * k + 3, cy + (d - .5) * height * k + 3))
-            if i == self.over:
-                self.create_rectangle(*(self.px(v) for v in self.areas[-1][1:]), outline=col("ac"), width=self.px(2))
+            self._mark(i, cx + (a - .5) * width * k - 3, cy + (b - .5) * height * k - 3, cx + (c - .5) * width * k + 3, cy + (d - .5) * height * k + 3)
 
 
 # ---------- choosing ----------
@@ -198,28 +257,37 @@ class BrandPicker(Overlay):
 class BrandDesign(Overlay):
     """Brand stickers on the doors or on the hood. ``done(spots, color, replace, clear)`` when accepted, without spots when it is only for the color."""
 
-    TITLES = {"doors": "Brands on the doors", "hood": "Brands on the hood"}
-    DESIGNS = {"column": "Stacked", "row": "Along the bottom", "both": "Full set", "center": "In the center", "sides": "On both edges"}
+    TITLES = {"doors": "Brands on the doors", "hood": "Brands on the hood", "wing": "Brands on the rear wing"}
+    DESIGNS = {"column": "Stacked", "row": "Along the bottom", "both": "Full set", "center": "In the center", "sides": "On both edges",
+               "single": "One in the center", "wing_row": "In a row", "with_sides": "With the endplates", "endplates": "On the endplates"}
 
     def __init__(self, app, car, zone: str, done) -> None:
         super().__init__(app, tr(self.TITLES[zone]), 860)
         self.done, self.car, self.zone = done, car, zone
+        self.is_wing = zone == "wing"
+        self.slots = car_looks.WING_SLOTS if self.is_wing else car_looks.BODY_SLOTS
+        self.map_key = "RearWingStickers_0" if self.is_wing else "BodyStickers_0"
         self.dressed = Dressed(car)
+        self.empty, self.layout = {"left": set(), "right": None}, None         # places without a sticker, for the design and count of ``layout``
         start = car_looks.brand_pick()
         self.picked = {"left": start[:], "right": start[4:] + start[:4]}
-        self.on_body, self.there = len(car.s["BodyStickers_0"]["Map"]), car_looks.brand_count(car, zone)
-        mine = [s for s in self.dressed.body if self.mine(s)]
+        self.on_body, self.there = len(car.s[self.map_key]["Map"]), car_looks.brand_count(car, zone)
+        mine = [s for s in (self.dressed.wing if self.is_wing else self.dressed.body) if self.mine(s)]
         for side in self.picked:
-            here = list(dict.fromkeys(s[0] for s in mine if s[1] in (side, "hood")))
+            here = list(dict.fromkeys(s[0] for s in mine if self.is_wing or s[1] in (side, "hood")))
             self.picked[side] = here + [n for n in self.picked[side] if n not in here]
         self.tinted = [s for s in mine if car_looks.body_brands()[s[0]][2]]
-        self.color, self.back_color = self.tinted[0][5] if self.tinted else "", self.dressed.paint[0][0]
-        self.paragraph(tr("The companies that exist in the game, with the size and place worked out from this car's measures. Click a sticker to change it."), size=15)
-        designs = car_looks.brand_designs(car.code, zone, self.dressed.hood)
-        self.tabs = Tabs(self.body, [(k, tr(self.DESIGNS[k])) for k in designs], self.choose, True, "pn", 15, 42)
+        self.color, self.back_color = self.tinted[0][6 if self.is_wing else 5] if self.tinted else "", self.dressed.paint[0][0]
+        self.paragraph(tr("The companies that exist in the game, with the size and place worked out from this car's measures. Click a sticker to change it or to leave its place empty."), size=15)
+        self.part_kind = self.dressed.spoiler if self.is_wing else self.dressed.hood
+        designs = self.designs = car_looks.brand_designs(car.code, zone, self.part_kind)
+        label_of = lambda k: tr("Under the window" if k == "row" and zone == "doors" and car_looks.row_on_top(car.code) else self.DESIGNS["wing_row" if self.is_wing and k == "row" else k])
+        self.tabs = Tabs(self.body, [(k, label_of(k)) for k in designs], self.choose, True, "pn", 15, 42)
         self.tabs.pack(fill="x", pady=(0, 10))
         self.view = CarView(self.body, self.dressed, zone, self.swap, app.winfo_height() / self.tabs.k - 480)
         self.view.pack(fill="x", pady=(0, 10))
+        self.wing_views = Tabs(self.body, [("rear", tr("From behind")), ("left", tr("Left side")), ("right", tr("Right side"))],
+                               lambda k: self.set_wing_view(k), True, "pn", 14, 36)
         row = frame(self.body, "pn")
         row.pack(fill="x", pady=(0, 8))
         self.which = {side: Btn(row, "", lambda s=side: self.pick(s), "quiet", 42, None, 15, 16, "pn") for side in ("left", "right")}
@@ -230,7 +298,7 @@ class BrandDesign(Overlay):
         row = frame(self.body, "pn")
         row.pack(fill="x", pady=(0, 4))
         Text(row, tr("Color"), 15, "mu", bg="pn", width=56).pack(side="left", pady=(6, 0))
-        self.swatches = Swatches(row, len(COLORS) + 1, self.paint, None, 32, "pn")
+        self.swatches = Swatches(row, len(COLORS), self.paint, None, 32, "pn")
         self.swatches.size(width=290)
         self.swatches.pack(side="left", padx=(0, 12))
         Btn(row, tr("Other color"), self.other, "quiet", 36, None, 15, 14, "pn").pack(side="left")
@@ -240,7 +308,8 @@ class BrandDesign(Overlay):
         self.replace = Check(self.body, t("Take off the {n} brand stickers already there", n=self.there), True, self.write)
         if self.there:
             self.replace.pack(fill="x", pady=(4, 0))
-        self.clear = Check(self.body, t("Take off all the {n} vinyls already on the body", n=self.on_body), False, self.write)
+        clear_text = t("Take off all the {n} vinyls already on the rear wing", n=self.on_body) if self.is_wing else t("Take off all the {n} vinyls already on the body", n=self.on_body)
+        self.clear = Check(self.body, clear_text, False, self.write)
         if self.on_body > self.there:
             self.clear.pack(fill="x", pady=(4, 0))
         self.warn = self.paragraph("", "wn", 15, (6, 0))
@@ -250,10 +319,19 @@ class BrandDesign(Overlay):
             self.button(tr("Only take them off"), self.strip, side="left")
         if self.tinted:
             self.button(tr("Only change the color"), self.recolor, side="left")
-        self.side = "left"
+        self.side = "rear" if self.is_wing else "left"
         self.choose(next(iter(designs)))
 
+    def set_wing_view(self, view: str) -> None:
+        self.side = view
+        if self.wing_views.value != view:
+            self.wing_views.value = view
+            self.wing_views.redraw()
+        self.write()
+
     def mine(self, spot) -> bool:
+        if self.is_wing:
+            return spot[0] in car_looks.body_brands()
         return spot[0] in car_looks.body_brands() and (spot[1] == "hood") == (self.zone == "hood")
 
     @property
@@ -267,7 +345,10 @@ class BrandDesign(Overlay):
 
     def choose(self, design) -> None:
         self.design = design
-        numbers, usual = car_looks.BRAND_DESIGNS[self.zone][design]
+        if self.tabs.value != design:
+            self.tabs.value = design
+            self.tabs.redraw()
+        numbers, usual = self.designs[design]
         self.count.options = [(str(n), str(n)) for n in numbers]
         self.count.value = str(usual)
         self.count.size(width=6 + 42 * len(numbers))
@@ -276,6 +357,23 @@ class BrandDesign(Overlay):
         self.same.pack_forget()
         if self.two:
             self.same.pack(fill="x", pady=(4, 0), before=next((c for c in (self.replace, self.clear, self.warn) if c.winfo_manager()), self.warn))
+        self.wing_views.pack_forget()
+        if self.is_wing:
+            if design == "endplates":
+                opts = [("left", tr("Left side")), ("right", tr("Right side"))]
+                self.side = self.side if self.side in ("left", "right") else "left"
+            elif design == "with_sides":
+                opts = [("rear", tr("From behind")), ("left", tr("Left side")), ("right", tr("Right side"))]
+                self.side = self.side if self.side in ("rear", "left", "right") else "rear"
+            else:
+                opts = []
+                self.side = "rear"
+            if opts:
+                self.wing_views.options = opts
+                self.wing_views.value = self.side
+                self.wing_views.size(width=6 + 112 * len(opts))
+                self.wing_views.pack(anchor="w", pady=(0, 8), after=self.view)
+                self.wing_views.redraw()
         self.write()
 
     def paint(self, color) -> None:
@@ -291,29 +389,53 @@ class BrandDesign(Overlay):
 
     def pick(self, side) -> None:
         def done(names) -> None:
-            self.picked[side], self.side = names, side
+            self.picked[side] = names
+            if not self.is_wing:
+                self.side = side
             self.write()
         limit = int(self.count.value)
         BrandPicker(self.app, tr("Which brands"), self.groups(), list(dict.fromkeys(self.names(side))), limit, self.back_color, self.color, done)
 
+    def key(self, i) -> tuple:
+        """(side, number) of a place, the same for both sides of the car when they carry the same brands."""
+        n = int(self.count.value)
+        if self.is_wing:
+            return "left", i
+        return "right" if i >= n and not self.same.value else "left", i % n
+
     def swap(self, i) -> None:
         """Another brand in the place of one sticker."""
         n = int(self.count.value)
-        side = "right" if i >= n and not self.same.value else "left"
-        names, place = self.names(side), i % n
+        side, key = self.key(i)
+        names, place, empty = self.names(side), (0 if self.is_wing and i >= n else i % n), key in self.empty[side]
 
         def done(chosen) -> None:
-            names[place] = chosen[0]
-            self.picked[side] = names
+            if chosen:
+                names[place] = chosen[0]
+                self.picked[side] = names
+                self.empty[side].discard(key)
+            else:
+                self.empty[side].add(key)
             self.write()
-        BrandPicker(self.app, tr("Change the brand"), self.groups(), [names[place]], 1, self.back_color, self.color, done)
+        BrandPicker(self.app, tr("Change the brand"), self.groups(), [] if empty else [names[place]], 1, self.back_color, self.color, done,
+                    "" if empty else tr("Leave it empty"))
 
     def write(self) -> None:
         both = self.two and not self.same.value
         first, second = self.names("left"), self.names("right") if both else None
-        self.spots = car_looks.brand_layout(self.car.code, self.zone, self.design, first, second, self.dressed.hood)
-        drawn = lambda color: [(name, place, along, up, scale * car_looks.VINYL_CM, color, False) for name, place, along, up, scale in self.spots]
-        ground = self.dressed.ground(drawn(""))
+        if self.layout != (self.design, self.count.value):
+            self.layout, self.empty = (self.design, self.count.value), {"left": set(), "right": None}
+        if both and self.empty["right"] is None:                 # the right side starts like the left one
+            self.empty["right"] = set(self.empty["left"])
+        places = car_looks.brand_layout(self.car.code, self.zone, self.design, first, second, self.part_kind)
+        empty = {i for i in range(len(places)) if (lambda side, number: number in self.empty[side])(*self.key(i))}
+        self.spots = [s for i, s in enumerate(places) if i not in empty]
+        if self.is_wing:
+            drawn = lambda color: [(name, face, x, y, z, scale * car_looks.VINYL_CM, color, False) for name, face, x, y, z, scale in places]
+            ground = self.dressed.ground(drawn(""), wing=True)
+        else:
+            drawn = lambda color: [(name, place, along, up, scale * car_looks.VINYL_CM, color, False) for name, place, along, up, scale in places]
+            ground = self.dressed.ground(drawn(""))
         self.color = self.color or clearest(ground)
         if ground:
             self.back_color = "#{:02x}{:02x}{:02x}".format(*(round(sum(g[i] for g in ground) / len(ground)) for i in range(3)))
@@ -324,20 +446,25 @@ class BrandDesign(Overlay):
         if both:
             self.which["right"].set(tr("Brands on the right side"))
             self.which["right"].pack(side="left", padx=(10, 0))
-        else:
+        elif not self.is_wing:
             self.side = "left"
         choices = [(c, c, None) for c in COLORS]
         if self.color not in COLORS:
             choices.append((self.color, self.color, None))
+        self.swatches.columns = len(choices)                     # a color of the user's own gets a place after the others
+        self.swatches.size(width=42 * len(choices) - 4)
         self.swatches.set(choices, self.color)
-        stay = [] if self.clear.value else [s for s in self.dressed.body if not (self.replace.value and self.mine(s))]
-        self.view.set(drawn(self.color), stay, self.side, self.design == "column")
+        base_list = self.dressed.wing if self.is_wing else self.dressed.body
+        stay = [] if self.clear.value else [s for s in base_list if not (self.replace.value and self.mine(s))]
+        self.view.set(drawn(self.color), stay, self.side, self.zone == "doors", empty)
         kept = 0 if self.clear.value else self.on_body - (self.there if self.replace.value else 0)
         total = kept + len(self.spots)
         faint = contrast(self.color, ground) < FAINT and any(car_looks.body_brands()[s[0]][2] for s in self.spots)
-        self.warn.set(t("The game takes {n} vinyls on the body, and this would make {m}.", n=car_looks.BODY_SLOTS, m=total) if total > car_looks.BODY_SLOTS else
+        limit_msg = (t("The game takes {n} vinyls on the rear wing, and this would make {m}.", n=self.slots, m=total) if self.is_wing else
+                     t("The game takes {n} vinyls on the body, and this would make {m}.", n=self.slots, m=total))
+        self.warn.set(limit_msg if total > self.slots else
                       tr("This color can hardly be seen on this car. Choose another one.") if faint else "")
-        self.go.set(enabled=total <= car_looks.BODY_SLOTS)
+        self.go.set(enabled=bool(self.spots) and total <= self.slots)
 
     def use(self) -> None:
         args = self.spots, self.color, bool(self.there and self.replace.value), self.clear.value

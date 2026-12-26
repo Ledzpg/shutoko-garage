@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from utils import car_colors, car_setup, plates, tire_limits
+from utils import auras, car_colors, car_setup, plates, tire_limits
 from utils.i18n import T, t, tr
 
 from .kit import num
@@ -123,6 +123,8 @@ def show(name: str, value) -> str:
         return t("level {n}", n=value)
     if kind == "compound":
         return tr(value)
+    if name == "aura":
+        return auras.name(value)
     if name == "mileage":
         return num(value, 1, group=True) + " km"
     if name.endswith("Inchi_0"):

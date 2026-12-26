@@ -15,13 +15,13 @@ O Shutoko Garage abre o seu save, mostra os carros como o jogo mostra e calcula 
 
 **Cuida do visual.** Cores de fábrica e personalizadas, com metálico e fosco, placas conferidas com as regras do próprio jogo, e neon. Quando um carro fica do seu jeito, copie a cor, as rodas, o neon e os adesivos dele para os outros, dentro dos limites de cada um.
 
-![Cor personalizada com amostra metálica e o editor de placa](docs/img/paint.pt.png)
+![Aba Visual de um Skyline GT-R, com o carro visto de lado, a pintura e as rodas](docs/img/paint.pt.png)
 
-![Neon com tipo e cor, e o botão que copia o visual para outros carros](docs/img/neon.pt.png)
+![Neon com tipo e cor, e os botões de logos e de adesivos de marcas](docs/img/neon.pt.png)
 
 **Troca as rodas.** São 62 modelos de 11 marcas, em 296 cores, escolhidos pela imagem. Dá para usar uma roda na frente e outra atrás, mudar o aro e a largura do pneu dentro do que o carro aceita, e voltar às rodas originais quando quiser.
 
-![Rodas dianteiras e traseiras de um Skyline GT-R, com a escolha de modelo e de cor](docs/img/wheels.pt.png)
+![Rodas dianteiras e traseiras de um Skyline GT-R, com a escolha de modelo, cor e aro, ao lado do editor de placa](docs/img/wheels.pt.png)
 
 **Mostra todos os carros do jogo.** São 150 carros com foto, ficha técnica e curvas de potência e torque originais. Escolha a cor e adicione um deles à garagem.
 
@@ -35,7 +35,7 @@ Um deles exige 20 vinis no carro. O programa alinha logos das equipes e dos opon
 
 ![Vinte logos de equipes vencidas em fileira nas laterais do carro](docs/img/logos.pt.png)
 
-Ele também coloca adesivos de patrocinadores nas portas, no capô e nos vidros, no tamanho certo para cada carro, edita dinheiro, pontos e quilometragem, desbloqueia carros, vinis, adesivos e auras, exporta e importa presets de carros e tem tema claro. Em português do Brasil e inglês.
+Ele também coloca adesivos de patrocinadores nas portas, no capô, no aerofólio (quando o jogo aceita, com até 10 vinis) e nos vidros, no tamanho certo para cada carro, edita dinheiro, pontos e quilometragem, desbloqueia carros, vinis, adesivos e auras, exporta e importa presets de carros e tem tema claro. Em português do Brasil e inglês.
 
 ## Instalação
 

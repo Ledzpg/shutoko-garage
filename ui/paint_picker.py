@@ -292,11 +292,20 @@ class PaintPicker:
             left, right = frame(f), frame(f)
             left.grid(row=0, column=0, sticky="new", padx=(0, 20))
             right.grid(row=0, column=1, sticky="new", padx=(20, 0))
-        self.sample = Sample(left, 176 if wide else 140)
-        self.sample.pack(fill="x")
-        self.name = Text(left, "", 20, family=TITLE)
-        self.name.pack(fill="x", pady=(10, 0))
-        self.detail = Text(left, "", 15, "mu")
+        if wide:
+            self.sample = Sample(left, 176)
+            self.words, self._place = frame(left), {"fill": "x"}
+            self.words.pack(fill="x", pady=(10, 0))
+        else:                                   # the car itself is on the screen: a small piece of the finish is enough
+            head = frame(left)
+            head.pack(fill="x")
+            self.sample = Sample(head, 60)
+            self.sample.size(width=132)
+            self.words, self._place = frame(head), {"side": "left", "padx": (0, 14)}
+            self.words.pack(side="left", fill="x", expand=True)
+        self.name = Text(self.words, "", 20, family=TITLE)
+        self.name.pack(fill="x")
+        self.detail = Text(self.words, "", 15, "mu")
         self.detail.pack(fill="x", pady=(2, 0))
         self.none = Text(right, tr("This car has a single look in the game, so there is no color to choose."), 16, "mu")
         self.kinds = frame(right)
@@ -313,7 +322,7 @@ class PaintPicker:
         self.metal.pack(fill="x")
         self.matte = Slider(self.own, tr("Matte"), lambda v: self._level(2, v))
         self.matte.pack(fill="x")
-        self._top = 0 if wide else 18
+        self._top = 0 if wide else 12
 
     # -- state --
     def set(self, code, choice) -> None:
@@ -397,7 +406,7 @@ class PaintPicker:
         main, sub = car_colors.look(code, self.choice)
         if main:
             self.sample.set(main, sub)
-            self.sample.pack(fill="x", before=self.name)
+            self.sample.pack(before=self.words, **self._place)
         else:
             self.sample.pack_forget()
         self._title()

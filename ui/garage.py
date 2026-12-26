@@ -13,7 +13,7 @@ from utils.save_file import PART_MAX, SaveError, TUNE_KINDS
 from . import fields as F
 from .dialogs import Message
 from .kit import (BODY, BOLD, C, NUM, TITLE, Btn, Check, Levels, Overlay, Paint, Scroll, Stepper, Tabs, Text, Tip, Toggle, col,
-                  entry, frame, line, maker_logo, num, panel, popup)
+                  entry, frame, line, maker_logo, num, on_width, panel, popup)
 from .brands import BrandDesign, WindowDesign
 from .car_view import CarPreview
 from .logos import choose_logos
@@ -562,7 +562,6 @@ class Assistant:
         self.page, self.job, self.gears = page, None, {}      # gears: found for each car and parts
         W = 262
         start = panel(master)
-        start.pack(fill="x")
         box = start.inside
         Text(box, tr("Starting point"), 21, family=TITLE, bg="pn", width=W).pack(fill="x", pady=(0, 6))
         self.about = Text(box, tr(self.ABOUT), 15, "mu", bg="pn", width=W)
@@ -594,7 +593,7 @@ class Assistant:
         self.with_gears.pack(fill="x", pady=(6, 0))
 
         what = panel(master)
-        what.pack(fill="x", pady=(16, 0))
+        self.cards = start, what                  # the page puts them in place
         box = what.inside
         Text(box, tr("What is the car doing?"), 21, family=TITLE, bg="pn", width=W).pack(fill="x", pady=(0, 8))
         self.group = Tabs(box, [(k, tr(n)) for k, n, _ in self.GROUPS], lambda k: self.choose(None), True, "pn", 14, 46)
@@ -790,9 +789,21 @@ class WithAssistant(Page):
         self.frame.grid_columnconfigure(0, weight=1)
         self.left = frame(self.frame)
         self.left.grid(row=0, column=0, sticky="nsew")
-        side = frame(self.frame)
-        side.grid(row=0, column=1, sticky="n", padx=(24, 0))
-        self.assistant = Assistant(self, side)
+        self.side = frame(self.frame)
+        self.assistant = Assistant(self, self.side)
+        self.beside = None
+        self._fit(900)
+        on_width(self.frame, self._fit)
+
+    def _fit(self, width) -> None:
+        """The cards go beside the settings, or under them, next to each other, when the names of the settings would have no room."""
+        beside = width >= (790 if self.beside else 820)
+        if beside == self.beside:
+            return
+        self.beside = beside
+        self.side.grid(row=0 if beside else 1, column=1 if beside else 0, sticky="n" if beside else "nw", padx=(24 if beside else 0, 0))
+        for i, card in enumerate(self.assistant.cards):
+            card.grid(row=i if beside else 0, column=0 if beside else i, sticky="new", padx=(0 if beside or not i else 16, 0), pady=(16 if beside and i else 0, 0))
 
     def refresh(self) -> None:
         super().refresh()
@@ -827,6 +838,28 @@ class Drivetrain(WithAssistant):
 
 
 # ---------- tires, parts, look ----------
+def resized(car, saved, side, key, value) -> dict:
+    """A new tire width or rim (``key``) on one axle, with the profile and the brake disc that go with it."""
+    values = {f"tire:{side}:{key}": value}
+    lim = tire_limits.get(car.code, side)
+    if lim:
+        w = value if key == "Width_0" else car.get(f"tire:{side}:Width_0")
+        inch = value if key == "Inchi_0" else car.get(f"tire:{side}:Inchi_0")
+        if saved and (w, inch) == (saved.get(f"tire:{side}:Width_0"), saved.get(f"tire:{side}:Inchi_0")):
+            aspect = saved.get(f"tire:{side}:AspectRatio_0")
+        else:
+            aspect = tire_limits.aspect_for(lim, w, inch)
+        values[f"tire:{side}:AspectRatio_0"] = aspect
+        now, disc = car.get(f"tire:{side}:Inchi_0"), car.get(f"disc:{side}:RotorScale_0")
+        if disc is not None and now is not None and key == "Inchi_0":
+            low, high = tire_limits.rotor_range(lim, inch)
+            before = saved.get(f"disc:{side}:RotorScale_0") if saved else None
+            wanted = before if before is not None and before > disc == tire_limits.rotor_range(lim, now)[1] else disc    # a smaller rim had cut it
+            if not low <= disc <= high or wanted != disc:
+                values[f"disc:{side}:RotorScale_0"] = min(max(wanted, low), high)
+    return values
+
+
 class Tires(Page):
     def __init__(self, garage, master) -> None:
         super().__init__(garage, master)
@@ -886,21 +919,7 @@ class Tires(Page):
         if parts[0] == "compound":                       # the game has one compound for the four wheels
             values = {"compound:front": value, "compound:rear": value}
         if parts[0] == "tire" and parts[2] in ("Width_0", "Inchi_0"):
-            side, car = parts[1], self.car
-            lim = tire_limits.get(car.code, side)
-            if lim:
-                w = value if parts[2] == "Width_0" else car.get(f"tire:{side}:Width_0")
-                inch = value if parts[2] == "Inchi_0" else car.get(f"tire:{side}:Inchi_0")
-                saved = self.saved
-                if saved and (w, inch) == (saved.get(f"tire:{side}:Width_0"), saved.get(f"tire:{side}:Inchi_0")):
-                    aspect = saved.get(f"tire:{side}:AspectRatio_0")
-                else:
-                    aspect = tire_limits.aspect_for(lim, w, inch)
-                values[f"tire:{side}:AspectRatio_0"] = aspect
-                low, high = tire_limits.rotor_range(lim, inch)
-                disc = car.get(f"disc:{side}:RotorScale_0")
-                if disc is not None and parts[2] == "Inchi_0" and not low <= disc <= high:
-                    values[f"disc:{side}:RotorScale_0"] = min(max(disc, low), high)
+            values = resized(self.car, self.saved, parts[1], parts[2], value)
         self.garage.change(values)
 
 
@@ -1005,19 +1024,16 @@ class Look(Page):
         f = self.frame
         f.grid_columnconfigure((0, 1), weight=1, uniform="v")
         self.car_view = CarPreview(f)
-        self.car_view.frame.grid(row=0, column=0, columnspan=2, sticky="ew", pady=(0, 30))
+        self.car_view.frame.grid(row=0, column=0, columnspan=2, sticky="ew", pady=(0, 20))
         left, right = frame(f), frame(f)
-        left.grid(row=1, column=0, sticky="nsew", padx=(0, 20))
-        right.grid(row=1, column=1, sticky="nsew", padx=(20, 0))
         self.heading(left, "Paint")
         self.paint = PaintPicker(self.app, left, lambda choice: self.garage.change(car_colors.fields(choice)))
-        self.paint.frame.pack(fill="x", pady=(16, 0))
+        self.paint.frame.pack(fill="x", pady=(12, 0))
+        self.heading(right, "Wheels")
+        self.wheels = WheelPicker(right, self.put_wheels, self.resize_wheels)
+        self.wheels.frame.pack(fill="x", pady=(12, 0))
 
         below = frame(f)
-        below.grid(row=2, column=0, columnspan=2, sticky="ew", pady=(34, 0))
-        self.heading(below, "Wheels")
-        self.wheels = WheelPicker(below, self.put_wheels)
-        self.wheels.frame.pack(fill="x", pady=(16, 34))
         self.heading(below, "Neon")
         self.neon = NeonPicker(below, self.light_up)
         self.neon.frame.pack(fill="x", pady=(16, 0))
@@ -1031,8 +1047,12 @@ class Look(Page):
         row = frame(below)
         row.pack(fill="x", pady=(14, 10))
         Text(row, tr("Sponsor stickers in the tuning style of the early 2000s, with the brands that exist in the game."),
-             16, "mu", width=300).pack(side="left", fill="x", expand=True, padx=(0, 24))
-        for label, action in (("Windows", self.stick_windows), ("Hood", lambda: self.stick_brands("hood")), ("Doors", lambda: self.stick_brands("doors"))):
+             16, "mu", width=220).pack(side="left", fill="x", expand=True, padx=(0, 24))
+        Btn(row, tr("Windows"), self.stick_windows, "raised", 44, None, 16, 20).pack(side="right", padx=(10, 0))
+        self.wing_btn = Btn(row, tr("Rear wing"), lambda: self.stick_brands("wing"), "raised", 44, None, 16, 20)
+        self.wing_btn.pack(side="right", padx=(10, 0))
+        Tip(self.wing_btn, self._wing_tip)
+        for label, action in (("Hood", lambda: self.stick_brands("hood")), ("Doors", lambda: self.stick_brands("doors"))):
             Btn(row, tr(label), action, "raised", 44, None, 16, 20).pack(side="right", padx=(10, 0))
         self.heading(below, "The same look on other cars", pady=(34, 0))
         row = frame(below)
@@ -1041,41 +1061,83 @@ class Look(Page):
              16, "mu", width=300).pack(side="left", fill="x", expand=True, padx=(0, 24))
         Btn(row, tr("Copy to other cars"), self.garage.copy_look, "raised", 44, None, 16, 20).pack(side="right")
 
-        self.heading(right, "License plate")
-        self.plate = Plate(right)
-        self.plate.pack(anchor="w", pady=(16, 0))
-        self.warning = frame(right)
+        self.heading(left, "License plate", pady=(30, 0))
+        # the plate with its type and region on one side, and what is written on it on the other
+        box = self.plate_box = frame(left)
+        box.pack(fill="x", pady=(14, 0))
+        self.sign, self.signs = frame(box), frame(box)
+        self.light = self._pair(self.sign, "Type", (("normal", tr("Normal")), ("backlit", tr("Backlit"))), "backlit")
+        place = self._field(self.sign, "Region")
+        place.pack(fill="x", pady=(12, 14))
+        self.region = Btn(place, "", self.pick_region, "quiet", 42, 100, 15, 12, align="left", family=BODY, arrow=True)
+        self.region.pack(fill="x")
+        self.plate = Plate(self.sign)
+        self.plate.pack(anchor="w")
+        self.use = self._pair(self.signs, "Vehicle use", (("private", tr("Private")), ("business", tr("Business"))), "business")
+        self.characters = frame(self.signs)
+        self.characters.pack(fill="x", pady=(12, 0))
+        self.places = [self._field(self.characters, *about) for about in (("Class", "The first digit depends on the kind of car"),
+                                                                         ("Letter", "Depends on the use of the car"), ("Number", "Click and type, or use the arrows"))]
+        self.top = Reels(self.places[0], lambda i, v: self.write(plates.CLASS[i], v))
+        self.letter = Btn(self.places[1], "", self.pick_letter, "raised", Reels.H, 56, 24, family=Plate.JAPANESE)
+        self.number = Reels(self.places[2], lambda i, v: self.write(plates.NUMBER[i], v))
+        for w in (self.top, self.letter, self.number):
+            w.pack(anchor="w")
+        self.warning = frame(left)
         self.wrong = Text(self.warning, "", 15, "wn", width=180)
         self.wrong.pack(side="left", fill="x", expand=True, padx=(0, 12))
         Btn(self.warning, tr("Fix the plate"), self.repair, "raised", 38, size=15).pack(side="right")
-        self.after_plate = frame(right)
-        self.after_plate.pack(fill="x", pady=(10, 0))
-        box = self.after_plate
-        self.region = Btn(self._row(box, "Region"), "", self.pick_region, "quiet", 40, 250, 15, 12, align="left", family=BODY, arrow=True)
-        self.region.pack(side="right")
-        self.use = self._pair(box, "Vehicle use", (("private", tr("Private")), ("business", tr("Business"))), "business")
-        self.light = self._pair(box, "Type", (("normal", tr("Normal")), ("backlit", tr("Backlit"))), "backlit")
-        self.top = Reels(self._row(box, "Class number", "The first digit depends on the kind of car"), lambda i, v: self.write(plates.CLASS[i], v))
-        self.letter = Btn(self._row(box, "Letter", "Depends on the use of the car"), "", self.pick_letter, "raised", 44, 92, 22, family=Plate.JAPANESE)
-        self.number = Reels(self._row(box, "Number", "Click and type, or use the arrows"), lambda i, v: self.write(plates.NUMBER[i], v))
-        for w in (self.top, self.letter, self.number):
-            w.pack(side="right")
+        self.halves, self.below = (left, right), below
+        self.beside = self.paired = None
+        self._fit_plate(500)
+        self._fit(900)
+        on_width(f, self._fit)
+        on_width(box, self._fit_plate)
 
-    def _row(self, master, title, hint=""):
-        row = frame(master)
-        row.pack(fill="x", pady=7)
-        head = frame(row)
-        head.pack(side="left", fill="x", expand=True, padx=(0, 12))
-        Text(head, tr(title), 16, family=BOLD).pack(fill="x")
+    def _fit(self, width) -> None:
+        """Paint and plate beside the wheels, or over them in a very narrow window."""
+        paired = width >= (600 if self.paired else 630)
+        if paired == self.paired:
+            return
+        self.paired, (left, right) = paired, self.halves
+        self.frame.grid_columnconfigure((0, 1), weight=1, uniform="v")
+        left.grid(row=1, column=0, columnspan=1 if paired else 2, sticky="nsew", padx=(0, 20 if paired else 0))
+        right.grid(row=1 if paired else 2, column=1 if paired else 0, columnspan=1 if paired else 2, sticky="nsew",
+                   padx=(20 if paired else 0, 0), pady=(0 if paired else 34, 0))
+        self.below.grid(row=3, column=0, columnspan=2, sticky="ew", pady=(34, 0))
+
+    def _fit_plate(self, width) -> None:
+        beside = width >= (460 if self.beside else 480)
+        self.plate.fit(min(360, width - 24 - 244 if beside else width))
+        for reels in (self.top, self.number):                # in a row with the letter: 7 cells, 56 for the letter and two gaps of 14
+            reels.cells(38 if beside else max(24, min(38, int((width - 84 + 8) / 7) - 4)))
+        if beside == self.beside:
+            return
+        self.beside = beside
+        self.plate_box.grid_columnconfigure(0, weight=0 if beside else 1)
+        self.plate_box.grid_columnconfigure(1, weight=1 if beside else 0)
+        self.sign.grid(row=0, column=0, sticky="new")
+        self.signs.grid(row=0 if beside else 1, column=1 if beside else 0, sticky="new", padx=(24 if beside else 0, 0), pady=(0 if beside else 14, 0))
+        for i, place in enumerate(self.places):              # the letter and the number under the class, or the three in a row
+            row, column = ((0, 0), (1, 0), (1, 1))[i] if beside else (0, i)
+            place.grid(row=row, column=column, columnspan=2 if beside and i == 0 else 1, sticky="w", padx=(0 if column == 0 else 24 if beside else 14, 0),
+                       pady=(12 if row else 0, 0))
+
+    def _field(self, master, title, hint=""):
+        """A small name with the control under it. The caller puts both in place."""
+        box = frame(master)
+        name = Text(box, tr(title), 14, "mu")
+        name.size(width=name.measure(tr(title), 14) + 4)         # not wider than the control needs
+        name.pack(fill="x", pady=(0, 4))
         if hint:
-            Text(head, tr(hint), 14, "mu").pack(fill="x")
-        line(master).pack(fill="x")
-        return row
+            Tip(name, tr(hint))
+        return box
 
     def _pair(self, master, title, options, second):
-        tabs = Tabs(self._row(master, title), options, lambda k: self.set_type(title, k == second), True, size=15, height=40)
-        tabs.size(width=250)
-        tabs.pack(side="right")
+        box = self._field(master, title)
+        box.pack(fill="x")
+        tabs = Tabs(box, options, lambda k: self.set_type(title, k == second), True, size=15, height=40)
+        tabs.pack(fill="x")
         return tabs
 
     # -- neon --
@@ -1090,18 +1152,34 @@ class Look(Page):
         car_looks.set_wheels(self.car, sides, model, color, self.saved)
         self.garage.edited()
 
+    def resize_wheels(self, sizes) -> None:
+        self.garage.change({k: v for side, inch in sizes.items() for k, v in resized(self.car, self.saved, side, "Inchi_0", inch).items()})
+
     # -- vinyls --
     def pick_logos(self) -> None:
         def ready(spots, down, replace) -> None:
             self.app.remember(self.car.id, ("vinyls",))
             car_looks.add_logos(self.car, spots, down, replace)
             self.garage.edited()
-        choose_logos(self.app, self.car, ready)
+        def ready_wing(spots, down, replace) -> None:
+            self.app.remember(self.car.id, ("vinyls",))
+            car_looks.add_wing_logos(self.car, spots, down, replace)
+            self.garage.edited()
+        choose_logos(self.app, self.car, ready, on_wing=ready_wing)
 
     # -- brand stickers --
+    def _wing_tip(self) -> str:
+        st = car_looks.wing_status(self.car.code, car_looks.fitted(self.car)["RearSpoiler"])
+        return {"material": tr("The rear wing fitted on this car does not accept vinyls in the game."),
+                "small": tr("The rear wing fitted on this car is too small for a sticker."),
+                "none": tr("This car has no rear wing that accepts vinyls.")}.get(st, "")
+
     def stick_brands(self, zone) -> None:
         if zone == "hood" and not car_looks.shape(self.car.code)["hood"]:
             self.app.error(tr("Not on this car"), tr("The game has no hood of its own for this car, so there is no measure to place the stickers by."))
+            return
+        if zone == "wing" and car_looks.wing_status(self.car.code, car_looks.fitted(self.car)["RearSpoiler"]) != "ok":
+            self.app.error(tr("Not on this car"), self._wing_tip())
             return
         def ready(spots, color, replace, clear) -> None:
             self.app.remember(self.car.id, ("vinyls",))
@@ -1156,10 +1234,15 @@ class Look(Page):
         super().refresh()
         self.car_view.set(self.car)
         self.paint.set(self.car.code, car_colors.read(self.car))
-        self.wheels.set(self.car)
+        self.wheels.set(self.car, self.saved)
         self.neon.set(self.car.id, car_looks.neon(self.car))
-        self.vinyls.set(t("Lines up logos of the teams and opponents you have beaten. This car has {n} of the {m} vinyls the body takes.",
-                          n=len(self.car.s["BodyStickers_0"]["Map"]), m=car_looks.BODY_SLOTS))
+        nw = len(self.car.s["RearWingStickers_0"]["Map"])
+        vtxt = t("Lines up logos of the teams and opponents you have beaten. This car has {n} of the {m} vinyls the body takes.",
+                 n=len(self.car.s["BodyStickers_0"]["Map"]), m=car_looks.BODY_SLOTS)
+        if nw:
+            vtxt += " " + t("On the rear wing: {n} of {m}.", n=nw, m=car_looks.WING_SLOTS)
+        self.vinyls.set(vtxt)
+        self.wing_btn.set(enabled=car_looks.wing_status(self.car.code, car_looks.fitted(self.car)["RearSpoiler"]) == "ok")
         p, kind = plates.read(self.car), self.kind
         if None in p.values():
             return
@@ -1176,7 +1259,7 @@ class Look(Page):
         wrong = plates.problems(kind, p)
         if wrong:
             self.wrong.set(t("The game does not allow {what} on this car.", what=", ".join(wrong)))
-            self.warning.pack(fill="x", pady=(12, 0), before=self.after_plate)
+            self.warning.pack(fill="x", pady=(12, 0), after=self.plate_box)
         else:
             self.warning.pack_forget()
 
@@ -1226,7 +1309,10 @@ class Garage:
         self.sub = Text(names, "", 16, "mu")
         self.sub.pack(fill="x", pady=(2, 0))
         self.tiles = Tiles(head)
-        self.tiles.grid(row=0, column=2, sticky="se", padx=(24, 0))
+        self.head, self.beside = head, None
+        self._fit_head(900)
+        on_width(head, self._fit_head)
+        on_width(self.tiles, lambda w: self._fit_head())
 
         bar = frame(main)
         bar.grid(row=1, column=0, sticky="ew", padx=(30, 30), pady=(8, 0))
@@ -1236,12 +1322,26 @@ class Garage:
         self.menu = Btn(bar, tr("Car options"), self.options, "ghost", 40, size=15, pad=8)
         self.menu.grid(row=0, column=1, sticky="e")
         line(bar).grid(row=1, column=0, columnspan=2, sticky="ew")
-        self.lock = Text(bar, "", 15, "wn")
-        self.lock.grid(row=2, column=0, columnspan=2, sticky="ew", pady=(12, 0))
+        self.lock_row = frame(bar)
+        self.lock_row.grid(row=2, column=0, columnspan=2, sticky="ew", pady=(12, 0))
+        self.lock = Text(self.lock_row, "", 15, "wn", width=200)
+        self.lock.pack(side="left", fill="x", expand=True, padx=(0, 16))
+        self.original_btn = Btn(self.lock_row, tr("Restore original settings"), self.restore_original, "raised", 38, size=15)
+        self.original_btn.pack(side="right")
+        Tip(self.original_btn, self._original_tip)
         self.scroll = Scroll(main)
         self.scroll.grid(row=2, column=0, sticky="nsew", padx=(30, 8))
         self.scroll.grid_columnconfigure(0, weight=1)
         self.tab = "gears"
+
+    def _fit_head(self, width=None) -> None:
+        """The numbers go beside the name of the car, or under it when there is no room for the two."""
+        width = width or self.head.winfo_width() / self.tiles.k
+        beside = width - self.tiles.lw - 104 >= (280 if self.beside else 300)
+        if beside != self.beside:
+            self.beside = beside
+            self.tiles.grid(row=0 if beside else 1, column=2 if beside else 0, columnspan=1 if beside else 3, sticky="se" if beside else "w",
+                            padx=(24 if beside else 0, 0))
 
     # -- list --
     def _row(self, car) -> dict:
@@ -1333,8 +1433,12 @@ class Garage:
                 p.frame.grid_remove()
         page = self.pages[key]
         text = self._locked_text() if key in (("gears", "chassis", "drive", "tires", "parts") if parts_locked(self.car.code) else ("gears", "chassis", "drive")) else ""
-        self.lock.set(text)
-        self.lock.grid() if text else self.lock.grid_remove()
+        if key == "look" and parts_locked(self.car.code):
+            text = tr("You can bring back the look this car came with.")
+        self.lock.set(text, "mu" if key == "look" else "wn")
+        self.original_btn.set(tr("Restore original look") if key == "look" else tr("Restore original settings"))
+        self.lock_row.grid() if text else self.lock_row.grid_remove()
+        self._show_original()
         page.refresh()
         page.numbers()
         page.frame.grid(row=0, column=0, sticky="new", padx=(0, 14), pady=(18, 30))
@@ -1346,6 +1450,35 @@ class Garage:
         if parts_locked(self.car.code):
             return tr("The game does not let anyone change the parts or the settings of this car.")
         return tr("The game does not let anyone change the settings of this car, only the parts.") if settings_locked(self.car.code) else ""
+
+    def _show_original(self) -> None:
+        if parts_locked(self.car.code) if self.tab == "look" else settings_locked(self.car.code):
+            self.original_btn.set(enabled=self._original(self.tab == "look") is not None)
+
+    def _original(self, look: bool):
+        return (self.app.save.with_original_look if look else self.app.save.with_original)(self.car.id)
+
+    def _original_tip(self) -> str:
+        if self.tab == "look":
+            if not self.original_btn.enabled:
+                return tr("This car already has its original look.")
+            return tr("Paint, plate, wheels, tire sizes, brakes, ride height, camber, neon, vinyls and stickers go back to how the car came. "
+                      "The gears, the engine and the parts stay.")
+        if not self.original_btn.enabled:
+            return tr("This car already has its original settings.")
+        what = tr("Gears, suspension, differential and brakes go back to what the game gives this car.")
+        return what + (" " + tr("So do the engine, the parts and the tires. The paint, the wheels and the stickers stay.") if parts_locked(self.car.code) else "")
+
+    def restore_original(self, look: bool | None = None) -> None:
+        """Only for the cars the game keeps locked: there is no way to put them back inside the game."""
+        look = self.tab == "look" if look is None else look
+        if self._original(look) is None:
+            return
+        self.app.remember(self.car.id, "original look" if look else "original")
+        self.app.save.restore_original(self.car.id, look)
+        self.open(self.car.id)
+        self.app.pending()
+        self.app.say(tr("The original look is back. Save to take it to the game.") if look else tr("The original settings are back. Save to take them to the game."))
 
     def _touches_lock(self, names) -> bool:
         kinds = ("part:", "compound:", "tire:", "disc:") if parts_locked(self.car.code) else ()
@@ -1404,6 +1537,7 @@ class Garage:
         car = self.car
         if car is None:
             return
+        self._show_original()
         self.result = r = self.perf.of(car)
         self.saved_result = s = self.perf.of(self.saved) if self.saved else None
         self.fresh = True
@@ -1436,6 +1570,8 @@ class Garage:
                  (tr("Change chassis, engine or aura"), self.swap)]
         if self.app.save.car_changed(self.car.id) and self.saved:
             items.append((tr("Undo this car's changes"), self.reset))
+        items += [(label, lambda look=look: self.restore_original(look)) for look, label in
+                  ((False, tr("Restore original settings")), (True, tr("Restore original look"))) if self._original(look)]
         items += [None, (tr("Remove from the garage"), self.remove)]
         popup(self.menu, items, 300)
 

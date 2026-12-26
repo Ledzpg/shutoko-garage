@@ -10,7 +10,7 @@ from utils.i18n import t, tr
 from utils.save_file import SaveError
 
 from .garage import Logo
-from .kit import BODY, BOLD, TITLE, Btn, Paint, Scroll, Tabs, Text, Tip, col, entry, frame, line, maker_logo, num
+from .kit import BODY, BOLD, TITLE, Btn, Paint, Scroll, Tabs, Text, Tip, col, entry, frame, line, maker_logo, num, on_width
 from .paint_picker import PaintPicker
 from .widgets import CarList, EngineChart, about_engine
 
@@ -192,9 +192,10 @@ class Catalog:
         bar = frame(info)
         bar.pack(fill="x", pady=(14, 0))
         self.add = Btn(bar, tr("Add to the garage"), self.to_garage, "primary", 46, radius=10)
-        self.add.pack(side="left")
         self.shop = Btn(bar, "", self.to_shop, "quiet", 46, radius=10)
-        self.shop.pack(side="left", padx=(10, 0))
+        self.bar, self.beside = bar, None
+        on_width(bar, self._fit_buttons)
+        self._fit_buttons(900)
         self.own = Text(info, "", 15, "mu")
         self.own.pack(fill="x", pady=(10, 0))
         paint = frame(page)
@@ -217,6 +218,16 @@ class Catalog:
         Text(page, tr("Original car, without parts. Data from the game's files. Pictures © Genki, obtained from txr25info, by ddm999."), 14, "mu").grid(
             row=6, column=0, columnspan=2, sticky="ew", pady=(18, 0))
         self.fill()
+
+    def _fit_buttons(self, width) -> None:
+        """Side by side, or one over the other when the longest text does not fit."""
+        beside = width >= self.add.lw + 10 + self.shop.measure(tr("Unlock in the dealership"), self.shop.fs, BOLD) + 32
+        if beside != self.beside:
+            self.beside = beside
+            self.add.pack_forget()
+            self.shop.pack_forget()
+            self.add.pack(side="left" if beside else "top", anchor="w")
+            self.shop.pack(side="left" if beside else "top", anchor="w", padx=(10 if beside else 0, 0), pady=(0 if beside else 8, 0))
 
     def filter(self, maker) -> None:
         self.maker = None if maker == self.maker else maker

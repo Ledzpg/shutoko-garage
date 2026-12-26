@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import functools
 import json
 import os
 import re
@@ -26,6 +27,37 @@ def get(code: str) -> dict | None:
         except (OSError, ValueError):
             _data = {}
     return _data.get(code)
+
+
+@functools.lru_cache(maxsize=1)
+def _locked() -> dict:
+    with open(os.path.join(os.path.dirname(__file__), "locked_cars.json"), encoding="utf-8") as f:
+        return json.load(f)
+
+
+# the settings of a car in the order of the game (ECarSetting), with the values every car starts from
+_START = {"LSDFrontInitialTorque": 5, "LSDFrontRatio": 5, "LSDRearInitialTorque": 5, "LSDRearRatio": 5, "LSDCenterInitialTorque": 5, "LSDCenterRatio": 5,
+          "CamberFront": 0, "CamberRear": 0, "ToeFront": 0, "ToeRear": 0, "SpringFront": 0, "SpringRear": 0, "DumperFront": 0, "DumperRear": 0,
+          "DumperBalanceFront": 50, "DumperBalanceRear": 50, "StabilizerFront": 0, "StabilizerRear": 0, "RideHeightFront": 0, "RideHeightRear": 0,
+          "Downforce": 0, "TorqueBalane": 50, "BrakeBalaneFront": 0, "BrakeBalaneRear": 0, "TractionControl": 0, "ABS": 1, "OffsetFront": 0, "OffsetRear": 0,
+          "LSDTypeFront": 0, "LSDTypeRear": 0, "TCS": 1, "Num": 0}
+
+
+def original_settings(code: str) -> dict | None:
+    """Settings a car the game keeps locked comes with, and the tire stretch as "stretch". None for the other cars.
+    Follows the game's "Create Default Setting Info": the drive decides which differentials there are."""
+    own, spec = _locked().get(code), get(code)
+    if not own or not spec:
+        return None
+    out = dict(_START)
+    for key, field in (("height", "RideHeight"), ("camber", "Camber"), ("offset", "Offset")):
+        out[field + "Front"], out[field + "Rear"] = own[key]
+    out["TorqueBalane"] = own["rear_torque"]
+    if spec["drive"] != 4:
+        missing = "Rear" if spec["drive"] == 0 else "Front"
+        for key in ("TorqueBalane", "LSDCenterInitialTorque", "LSDCenterRatio", f"LSD{missing}InitialTorque", f"LSD{missing}Ratio", f"LSDType{missing}"):
+            del out[key]
+    return out | {"stretch": own["stretch"]}
 
 
 def tire(code: str, side: str) -> tuple[int, int, int] | None:

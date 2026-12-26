@@ -21,8 +21,15 @@ def about() -> dict:
         return json.load(f)
 
 
+def view_key(code: str, view: str) -> str:
+    """Which picture in the file holds ``view`` (some cars carry their own right side instead of mirroring ``side``)."""
+    if view == "right" and "right" in about()["cars"].get(code, {}).get("views", ()):
+        return "right"
+    return FILE.get(view, view)
+
+
 def has(code: str, view: str = "left") -> bool:
-    return FILE.get(view, view) in about()["cars"].get(code, {}).get("views", ())
+    return view_key(code, view) in about()["cars"].get(code, {}).get("views", ())
 
 
 def glass(code: str) -> dict[int, tuple]:
@@ -32,13 +39,14 @@ def glass(code: str) -> dict[int, tuple]:
 
 def corner(code: str, view: str) -> tuple[float, float]:
     """cm at the left and at the top of the picture of a view."""
-    _, wide, _, left, top = about()["cars"][code]["views"][FILE.get(view, view)]
-    return (-(left + wide / SCALE) if view == "right" else left), top
+    seen = view_key(code, view)
+    _, wide, _, left, top = about()["cars"][code]["views"][seen]
+    return (-(left + wide / SCALE) if view == "right" and seen != "right" else left), top
 
 
 def measure(code: str, view: str) -> tuple[float, float]:
     """Width and height of the picture of a view, in cm."""
-    return tuple(v / SCALE for v in about()["cars"][code]["views"][FILE.get(view, view)][1:3])
+    return tuple(v / SCALE for v in about()["cars"][code]["views"][view_key(code, view)][1:3])
 
 
 def hood_line(code: str, ahead: float, kind: str = "N") -> tuple[float, float]:
