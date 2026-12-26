@@ -2,7 +2,7 @@
 
 Uso:  python ferramentas/gerar_exe.py        (precisa de: pip install pyinstaller customtkinter pillow reportlab fonttools)
 
-O bin/uesave.exe não fica no repositório; baixe a versão 0.6.2 em https://github.com/trumank/uesave/releases/tag/v0.6.2
+O bin/uesave.exe vem no repositório: é a versão 0.6.2 de https://github.com/trumank/uesave/releases/tag/v0.6.2
 """
 
 import os

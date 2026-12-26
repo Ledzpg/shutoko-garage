@@ -75,7 +75,8 @@ Se o jogo gravar o save com o programa aberto, ele pergunta o que fazer antes de
 Você precisa do Windows e do [Python 3](https://www.python.org/downloads/).
 
 1. Baixe o código e descompacte.
-2. Pegue o `uesave.exe` **0.6.2** nas [versões do uesave](https://github.com/trumank/uesave/releases/tag/v0.6.2) (arquivo `uesave_cli-x86_64-pc-windows-msvc.zip`) e coloque em uma pasta chamada `bin`, dentro do projeto. As versões mais novas gravam em outro formato e não funcionam.
-3. Abra o `Abrir Shutoko Garage.bat`. Na primeira vez, ele instala as bibliotecas necessárias: `customtkinter`, `pillow`, `reportlab` e `fonttools`.
+2. Abra o `Abrir Shutoko Garage.bat`. Na primeira vez, ele instala as bibliotecas necessárias: `customtkinter`, `pillow`, `reportlab` e `fonttools`.
+
+O conversor de saves já vem na pasta `bin`: é o [uesave](https://github.com/trumank/uesave/releases/tag/v0.6.2) 0.6.2, de Truman Kilen, sob a licença MIT. Não troque por uma versão mais nova, que grava em outro formato e não funciona.
 
 Para gerar o programa em um arquivo só: `pip install pyinstaller` e depois `python ferramentas/gerar_exe.py`.

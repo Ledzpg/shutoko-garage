@@ -73,7 +73,8 @@ If the game writes the save while the program is open, you are asked what to do 
 You need Windows and [Python 3](https://www.python.org/downloads/).
 
 1. Download the code and unpack it.
-2. Get `uesave.exe` **0.6.2** from the [uesave releases](https://github.com/trumank/uesave/releases/tag/v0.6.2) (file `uesave_cli-x86_64-pc-windows-msvc.zip`) and put it in a folder called `bin`, inside the project. Newer versions write a different format and do not work.
-3. Open `Abrir Shutoko Garage.bat`. The first time, it installs the libraries it needs: `customtkinter`, `pillow`, `reportlab` and `fonttools`.
+2. Open `Abrir Shutoko Garage.bat`. The first time, it installs the libraries it needs: `customtkinter`, `pillow`, `reportlab` and `fonttools`.
+
+The save converter already comes in the `bin` folder: it is [uesave](https://github.com/trumank/uesave/releases/tag/v0.6.2) 0.6.2, by Truman Kilen, under the MIT license. Do not replace it with a newer version, which writes a different format and does not work.
 
 To build the single-file program: `pip install pyinstaller`, then `python ferramentas/gerar_exe.py`.

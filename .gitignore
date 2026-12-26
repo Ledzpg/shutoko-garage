@@ -2,7 +2,8 @@
 
 dist/
 build/
-bin/
+bin/*
+!bin/uesave.exe
 gui/**
 txr_use/**
 notes/**
