@@ -322,7 +322,9 @@ What was checked, with the car `VMGCuKH` (GOLDEN HANNYA):
 - All 669 textures went from PNG back to texture files with no edit and came out identical, byte for byte.
 - An archive made from the original, unedited livery holds exactly the same data and identifiers as the game's own archive.
 - An edited livery was packed, extracted again and matched the edited files.
-- **Loading the archive in the running game was not tested yet.** Try one car first.
+- **The edited livery was loaded in the running game** (Steam version, December 2026) from the `Paks\~mods` folder. It showed on the car in the garage, with the rest of the livery unchanged.
+
+Only this one livery was tried in the game. Using a livery on another car, and editing other kinds of texture, were not tried there.
 
 ### Step 1: edit the PNG
 
