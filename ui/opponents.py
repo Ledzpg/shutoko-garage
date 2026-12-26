@@ -19,6 +19,7 @@ from .kit import BODY, BOLD, TITLE, Btn, Check, Overlay, Paint, Scroll, Tabs, Te
 from .logos import choose_logos
 from .look_copy import PARTS, CopyFrom, note_text
 from .paint_picker import ColorDialog, Sample
+from .report import ExportPDF
 from .widgets import CarList
 
 SHOWN = 8                        # cars of the garage on the page before "show all"
@@ -189,7 +190,7 @@ class Opponents:
         f.grid_rowconfigure(0, weight=1)
         side = frame(f)
         side.grid(row=0, column=0, sticky="nsew", padx=12, pady=(14, 12))
-        side.grid_rowconfigure(4, weight=1)
+        side.grid_rowconfigure(5, weight=1)
         side.grid_columnconfigure(0, weight=1)
         self.count = Text(side, "", 15, "mu", width=300)
         self.count.grid(row=0, column=0, sticky="ew", padx=8, pady=(0, 8))
@@ -201,9 +202,10 @@ class Opponents:
         self.kind.grid(row=2, column=0, sticky="ew", pady=8)
         self.left_only = Check(side, tr("Only the ones I have not beaten"), False, self.fill, bg="bg")
         self.left_only.grid(row=3, column=0, sticky="ew", padx=8, pady=(0, 8))
+        Btn(side, tr("Export PDF"), self.export, "quiet", 40, size=15).grid(row=4, column=0, sticky="ew", pady=(0, 10))
         self.list = CarList(side, self.open, width=300)
         self.list.empty = tr("No opponent matches the search.")
-        self.list.grid(row=4, column=0, sticky="nsew")
+        self.list.grid(row=5, column=0, sticky="nsew")
         line(f).grid(row=0, column=1, sticky="ns")
 
         self.scroll = Scroll(f)
@@ -260,6 +262,9 @@ class Opponents:
             row=3, column=0, columnspan=2, sticky="ew", pady=(20, 0))
 
     # ---------- list ----------
+    def export(self) -> None:
+        ExportPDF(self.app, self.kind.value, self.app.VERSION)
+
     def fill(self) -> None:
         kind = self.kind.value
         rows = []

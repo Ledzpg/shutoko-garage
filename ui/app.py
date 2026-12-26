@@ -6,11 +6,12 @@ import copy
 import os
 import threading
 import time
+import webbrowser
 from tkinter import filedialog
 
 import customtkinter as ctk
 
-from utils import i18n, paths
+from utils import i18n, paths, updates
 from utils.i18n import t, tr
 from utils.save_file import SaveChangedError, SaveError, SaveFile, find_saves, game_running
 
@@ -22,7 +23,7 @@ from .kit import BODY, BOLD, C, TITLE, Btn, Paint, Text, frame, line, popup
 from .opponents import Opponents
 from .player import Player, Unlocks
 
-NAME, VERSION = "Shutoko Garage", "1.0.11"
+NAME, VERSION = "Shutoko Garage", "1.0.12"
 AREAS = (("garage", "Garage", Garage), ("catalog", "Cars of the game", Catalog), ("opponents", "Opponents", Opponents),
          ("player", "Player", Player), ("unlocks", "Unlocks", Unlocks))
 
@@ -75,6 +76,8 @@ def when(stamp) -> str:
 
 
 class App(ctk.CTk):
+    VERSION = VERSION
+
     def __init__(self, path: str | None = None, auto: bool = True) -> None:
         i18n.set_language(i18n.load_preference())
         ctk.set_appearance_mode(i18n.get_pref("theme", "dark"))
@@ -82,6 +85,7 @@ class App(ctk.CTk):
         self.save: SaveFile | None = None
         self.perf, self.overlays, self.history = Perf(), [], []
         self.saves = find_saves() if auto else []
+        self.newer: str | None = None                # version of a newer release, when there is one
         self.area, self.areas, self._count, self._note, self._closing = "garage", {}, None, None, False
         self.title(NAME)
         try:
@@ -119,8 +123,13 @@ class App(ctk.CTk):
         top = frame(self)
         top.grid(row=0, column=0, sticky="ew", padx=(20, 20), pady=10)
         top.grid_columnconfigure(6, weight=1)
-        name = Text(top, NAME, 21, family=TITLE, width=138)
+        name = frame(top)
         name.grid(row=0, column=0, padx=(0, 16))
+        Text(name, NAME, 21, family=TITLE, width=138).pack()
+        self.version = Text(name, "", 13, "mu", width=138)
+        self.version.pack()
+        self.version.bind("<Button-1>", lambda e: self.newer and webbrowser.open(updates.PAGE))
+        self._version_text()
         self.nav = {}
         for i, (key, title, _) in enumerate(AREAS):
             b = self.nav[key] = Btn(top, tr(title), lambda k=key: self.go(k), "ghost", 44)
@@ -162,6 +171,38 @@ class App(ctk.CTk):
         for w, shown in ((self.theme, theme), (self.file, file)):
             if shown != bool(w.winfo_manager()):
                 w.grid() if shown else w.grid_remove()
+
+    # ---------- new versions ----------
+    def _version_text(self) -> None:
+        """Under the name: the version, or the newer one, which opens the download page."""
+        self.version.color = "ac" if self.newer else "mu"
+        Paint.configure(self.version, cursor="hand2" if self.newer else "")
+        self.version.set(t("{version} is available", version=self.newer) if self.newer else t("Version {version}", version=VERSION))
+        self.version.redraw()
+
+    def look_for_update(self) -> None:
+        """Ask once, in the background, and tell when the window is free."""
+        out = []
+        threading.Thread(target=lambda: out.append(updates.newer(VERSION)), daemon=True).start()
+
+        def wait() -> None:
+            if not out:
+                self.after(300, wait)
+            elif out[0]:
+                self.newer = out[0]
+                self._version_text()
+                if i18n.get_pref("skip_version", "") != self.newer:
+                    tell()
+
+        def tell() -> None:
+            if self.overlays:                  # a save being opened, or something the user is in the middle of
+                self.after(400, tell)
+                return
+            Message(self, tr("There is a new version"),
+                    t("Version {new} of Shutoko Garage is out, and you have {now}. Download the new file on GitHub and use it in place of this one.", new=self.newer, now=VERSION),
+                    [(tr("Open GitHub"), lambda: webbrowser.open(updates.PAGE), "primary"), (tr("Not now"), None, "quiet"),
+                     (tr("Skip this version"), lambda: i18n.set_pref("skip_version", self.newer), "quiet")])
+        self.after(300, wait)
 
     def _theme_name(self) -> str:
         return tr("Light theme") if kit.dark() else tr("Dark theme")
@@ -460,4 +501,6 @@ class App(ctk.CTk):
 def main() -> None:
     import sys
     path = next((a for a in sys.argv[1:] if a.lower().endswith(".sav") and os.path.exists(a)), None)
-    App(path).mainloop()
+    app = App(path)
+    app.look_for_update()
+    app.mainloop()

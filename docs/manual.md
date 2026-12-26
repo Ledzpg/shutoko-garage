@@ -45,6 +45,8 @@ All 150 cars, with search. From the sheet you can add the car to your garage, wi
 - **Add the right car** (or **Add car**, when there is no requirement): opens the list of cars that can battle this opponent, for you to choose which one to create. When only one model is accepted, it goes straight to it. The car goes in with the best parts that the opponent accepts **and that you have already unlocked in the perks**, and only with the settings those parts open.
   - **Choose the color:** the same factory and custom colors as in the spec sheets. **Copy the look of a car** takes the body color, wheels, neon, aura and stickers from a car you already have; you choose which car and which of them. What the opponent asks for is put on afterwards.
 
+**Export PDF**, below the list options, makes a table of the opponents you have not beaten yet: what each one asks for, including what you still have to do for them to show up, the Speed Metric, where they show up and, when it is the case, on which days. You choose which ones go (demanding, wanderers or everyone), the order (by place, by name or from the lowest Speed Metric) and a light page, to print, or a dark one, for the screen.
+
 Opponents also have a Speed Metric limit, but the game only enforces it in **MASTER-TUNE【HARD】**, the regulation chosen when a NEW GAME+ starts. The program reads in the save whether you are in it. If you are, cars over the limit show in red and a warning opens when you pick one; adjusting lowers the engine level and changes the final gear. In any other save the limit does not apply, and **Count the limit** lets you consider it anyway.
 
 For neon and for the INFINITY and DESIRE stickers, the English text in the game says the opposite of what it checks. The program follows the check, which matches the Japanese text.
@@ -54,6 +56,8 @@ For neon and for the INFINITY and DESIRE stickers, the English text in the game 
 CP, BP, garage slots, mileage, wins, losses, draws, winning streak and day. Unlocks only add things; nothing you have is taken away.
 
 ## Saving
+
+**New versions.** The version is under the program's name. When it opens, the program asks GitHub whether there is a newer one and, if so, shows a notice with a button to the download page. **Skip this version** silences the notice until the next one; the text under the name still opens the page. Nothing about you or your save is sent, and without internet the program works the same.
 
 **Review and save** lists the changes and writes them. The game must be closed. Before each save a copy goes to `%LOCALAPPDATA%\TokyoXtremeRacer\Saved\SaveGamesBackup`, and **More > Restore a copy** brings one back.
 
@@ -65,6 +69,6 @@ You need Windows and [Python 3](https://www.python.org/downloads/).
 
 1. Download the code and unpack it.
 2. Get `uesave.exe` **0.6.2** from the [uesave releases](https://github.com/trumank/uesave/releases/tag/v0.6.2) (file `uesave_cli-x86_64-pc-windows-msvc.zip`) and put it in a folder called `bin`, inside the project. Newer versions write a different format and do not work.
-3. Open `Abrir Shutoko Garage.bat`. The first time, it installs the two libraries it needs, `customtkinter` and `pillow`.
+3. Open `Abrir Shutoko Garage.bat`. The first time, it installs the libraries it needs: `customtkinter`, `pillow`, `reportlab` and `fonttools`.
 
 To build the single-file program: `pip install pyinstaller`, then `python ferramentas/gerar_exe.py`.

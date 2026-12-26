@@ -23,8 +23,9 @@ MARGIN = 1.0                        # the estimate can miss by a few tenths, so 
 TRIP_M, TRIP_FROM = 3000.0, 60.0    # a battle under a limit: the first 3 km, from 60 km/h
 NO_TURBO_LEVEL = 4                  # from engine level 5 on the game counts any car as turbo
 TEAM_STICKERS = {"Team025": "INFINITY", "Team006": "DESIRE"}
+# As the game writes them. It has no Portuguese, so these names stay in English in every language.
 PLACES = {1: "C1 Outer Loop", 2: "C1 Inner Loop", 3: "New Circular Route Left Turn", 4: "New Circular Route Right Turn",
-          5: "Bayshore (Wangan) Eastbound", 6: "Bayshore (Wangan) Westbound", 7: "Yokohane Upbound", 8: "Yokohane Downbound"}
+          5: "Bayshore Eastbound", 6: "Bayshore Westbound", 7: "Yokohane Upbound", 8: "Yokohane Downbound"}
 PARKING = ("Hakozaki Parking Area", "Shibaura Parking Area", "Daikoku Parking Area", "Heiwajima Parking Area (Up)",
            "Heiwajima Parking Area (Down)", "Tatsumi Parking Area", "Yoyogi Parking Area")
 DAYS = ("Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday")
@@ -417,9 +418,9 @@ def best_setup(rule, code: str, top: dict, limit: float | None = None, area: int
 # ---------- where and when ----------
 def where(rival: str) -> str:
     r = get(rival)
-    road = tr(PLACES[r["area"]]) if r["area"] in PLACES else ""
+    road = PLACES[r["area"]] if r["area"] in PLACES else ""
     if "pa" in r:
-        return t("Parked at {place}", place=tr(PARKING[r["pa"]])) + (f" ({road})" if road else "")
+        return t("Parked at {place}", place=PARKING[r["pa"]]) + (f" ({road})" if road else "")
     return road or tr("Not in the game's table")
 
 
@@ -492,7 +493,7 @@ def _condition(c: list, save, wins: dict) -> tuple[str, bool | None]:
     if what == "beat_n":
         return counted(t("Beat {name} {n} times", name=name(v[0]), n=v[1]), beat(v[0]), v[1])
     if what == "visits":
-        return counted(t("Visit {place} {n} times or more", place=tr(PARKING[v[1]]), n=v[0]), _visits(user, v[1]), v[0])
+        return counted(t("Visit {place} {n} times or more", place=PARKING[v[1]], n=v[0]), _visits(user, v[1]), v[0])
     if what == "segment":
         text, best = t("Do the {name} segment in {n} s or less", name=v[1], n=v[0]), _segment_best(user, v[2])
         if not save or best is None or best <= v[0]:

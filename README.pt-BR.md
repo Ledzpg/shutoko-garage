@@ -27,7 +27,7 @@ O Shutoko Garage abre o seu save, mostra os carros como o jogo mostra e calcula 
 
 ![Ficha do RX-7 Type RZ com as curvas de potência e torque](docs/img/catalog.pt.png)
 
-**Prepara você para cada oponente.** São 448 oponentes, com onde e quando aparecem. Desses, 43 só aceitam certos carros: o programa mostra quais dos seus servem, ajusta um deles com um clique ou adiciona o carro certo já configurado, abaixo do limite de Speed Metric se você quiser, na cor que você escolher ou com o visual de um carro que você já tem. O Speed Metric do carro do oponente também aparece, para comparar com o seu.
+**Prepara você para cada oponente.** São 448 oponentes, com onde e quando aparecem. Desses, 43 só aceitam certos carros: o programa mostra quais dos seus servem, ajusta um deles com um clique ou adiciona o carro certo já configurado, abaixo do limite de Speed Metric se você quiser, na cor que você escolher ou com o visual de um carro que você já tem. O Speed Metric do carro do oponente também aparece, para comparar com o seu. Os que você ainda não venceu podem sair em uma tabela em PDF, para imprimir ou ver no celular.
 
 ![Página do wanderer Kumamoto License Plate, que só batalha contra carros com placa de Kumamoto](docs/img/opponents.pt.png)
 
