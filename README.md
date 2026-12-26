@@ -35,7 +35,7 @@ One of them wants 20 vinyls on the car. The program lines up logos of the teams 
 
 ![Twenty logos of beaten teams in a row on the sides of the car](docs/img/logos.en.png)
 
-It also puts sponsor stickers on the doors, hood, rear wing (where the game allows it, with up to 10 vinyls) and windows, sized for each car, edits money, points and mileage, unlocks cars, vinyls, stickers and auras, exports and imports car presets, and has a light theme. In English and Brazilian Portuguese.
+It also puts sponsor stickers on the doors, hood, rear wing (where the game allows it, with up to 10 vinyls) and windows, sized for each car, edits money, points and mileage, unlocks cars, vinyls, stickers and auras, exports and imports car presets, shares the whole look of a car as a design file that adapts to other models, and has a light theme. In English and Brazilian Portuguese.
 
 ## Install
 

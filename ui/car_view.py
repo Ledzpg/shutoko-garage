@@ -130,11 +130,11 @@ def hood_of(parts) -> str:
     return next((name[-1] for name in parts if name.startswith("BN_")), "N")
 
 
-def render(code: str, view: str, k: float, paint, rims=None, body=(), windows=None, parts=(), wing=()):
+def render(code: str, view: str, k: float, paint, rims=None, body=(), windows=None, parts=(), wing=(), vinyls=None):
     """The car as a picture, ``k`` pixels for each cm.
 
     ``rims``: axle -> (model, color, inches). ``body``: [(name, place, along, up, width, color, turned)]. ``windows``: place -> name.
-    ``wing``: [(name, face, x3d, y3d, z3d, width, color, turned)]."""
+    ``wing``: [(name, face, x3d, y3d, z3d, width, color, turned)]. ``vinyls``: in place of ``body``, (a layer already drawn, where it shows)."""
     color, alpha, first, second, clear, shine, wing_mask = _pieces(code, view, k, parts)
     main, sub = (("#ffffff", 0.0, 0.0), None) if car_views.about()["cars"].get(code, {}).get("skin") else paint
     left, top = car_views.corner(code, view)
@@ -155,6 +155,8 @@ def render(code: str, view: str, k: float, paint, rims=None, body=(), windows=No
             over = layer, ImageChops.multiply(shape, ImageChops.subtract(alpha, clear))        # a hood of bare carbon
         else:
             coat.paste(layer.convert("RGB"), (0, 0), ImageChops.multiply(shape, painted))
+    if vinyls:
+        coat.paste(vinyls[0].convert("RGB"), (0, 0), ImageChops.multiply(vinyls[0].getchannel("A"), vinyls[1]))
     w_over = None
     if wing:
         wdecals = [(s, wing_spot_on(code, s)) for s in wing]

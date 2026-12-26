@@ -35,7 +35,7 @@ Um deles exige 20 vinis no carro. O programa alinha logos das equipes e dos opon
 
 ![Vinte logos de equipes vencidas em fileira nas laterais do carro](docs/img/logos.pt.png)
 
-Ele também coloca adesivos de patrocinadores nas portas, no capô, no aerofólio (quando o jogo aceita, com até 10 vinis) e nos vidros, no tamanho certo para cada carro, edita dinheiro, pontos e quilometragem, desbloqueia carros, vinis, adesivos e auras, exporta e importa presets de carros e tem tema claro. Em português do Brasil e inglês.
+Ele também coloca adesivos de patrocinadores nas portas, no capô, no aerofólio (quando o jogo aceita, com até 10 vinis) e nos vidros, no tamanho certo para cada carro, edita dinheiro, pontos e quilometragem, desbloqueia carros, vinis, adesivos e auras, exporta e importa presets de carros, compartilha o visual completo de um carro em um arquivo de design que se adapta a outros modelos e tem tema claro. Em português do Brasil e inglês.
 
 ## Instalação
 

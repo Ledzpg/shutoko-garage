@@ -915,6 +915,13 @@ def _copy_paint(source, car) -> list[str]:
     return []
 
 
+def _fits(car, side: str, limits: dict) -> bool:
+    """Whether its rim and tire can go as they are to a car of the same model: sizes the game or an older version left, not just any."""
+    inch, width, aspect = (car.get(f"tire:{side}:{field}") for field in ("Inchi_0", "Width_0", "AspectRatio_0"))
+    return (inch in tire_limits.inch_options(limits) and .85 * limits["width"] <= width <= tire_limits.width_options(limits)[-1]
+            and abs(aspect - tire_limits.aspect_for(limits, width, inch)) <= 10)
+
+
 def _copy_wheels(source, car) -> list[str]:
     """Model and color as they are; rim and tire as close as the other car takes, keeping its wheel diameter."""
     owned = car.s["HaveWheels_0"]["Array"]["Base"]["Name"]
@@ -931,6 +938,12 @@ def _copy_wheels(source, car) -> list[str]:
         limits = tire_limits.get(car.code, side)
         if not limits:
             continue
+        if source.code == car.code and _fits(source, side, limits):
+            for field in ("Inchi_0", "Width_0", "AspectRatio_0", "Pulling_0"):
+                car.set(f"tire:{side}:{field}", source.get(f"tire:{side}:{field}"))
+            low, high = tire_limits.rotor_range(limits, source.get(f"tire:{side}:Inchi_0"))
+            car.set(f"disc:{side}:RotorScale_0", max(low, min(high, car.get(f"disc:{side}:RotorScale_0"))))
+            continue
         inch = _nearest([i for i in tire_limits.inch_options(limits) if i in WHEEL_INCHES or name == "Normal"], source.get(f"tire:{side}:Inchi_0"))
         width = _nearest(tire_limits.width_options(limits), source.get(f"tire:{side}:Width_0"))
         if inch is None:
@@ -941,16 +954,22 @@ def _copy_wheels(source, car) -> list[str]:
 
 
 def _copy_stickers(source, car) -> list[str]:
-    left_out = 0
-    for key, window in (("BodyStickers_0", False), ("WindowStickers_0", True)):
-        found = _map(source, key)
+    """On another model the vinyls are fitted to its bodywork, see ``look_fit``."""
+    from . import look_fit
+    kinds, notes, left_out = fitted(car), [], 0
+    body, wing = look_fit.carry(source, car.code, kinds), look_fit.carry_wing(source, car.code, kinds["RearSpoiler"])
+    places = window_places(car.code)
+    glass = [e for e in _map(source, "WindowStickers_0")]
+    there = [e for e in glass if source.code == car.code or not places or _inner(e)["StickerId_0"]["Name"] == "None" or int(e["key"]["Enum"].rsplit("Index", 1)[-1]) in places]
+    for key, found, window in (("BodyStickers_0", body.entries, False), ("RearWingStickers_0", wing.entries, False), ("WindowStickers_0", there, True)):
         kept = [e for e in found if accepts(car.code, _inner(e)["StickerId_0"]["Name"], window)]
         car.s[key] = copy.deepcopy(source.s[key])
         car.s[key]["Map"] = copy.deepcopy(kept)
         left_out += len(found) - len(kept)
-    if source.code == car.code:
-        car.s["RearWingStickers_0"] = copy.deepcopy(source.s["RearWingStickers_0"])
-    return ([f"stickers:{left_out}"] if left_out else []) + (["wing"] if source.code != car.code and _map(source, "RearWingStickers_0") else [])
+    for word, n in (("stickers", left_out), ("place", body.left_out + len(glass) - len(there)), ("wing", wing.left_out)):
+        if n:
+            notes.append(f"{word}:{n}")
+    return notes
 
 
 def _copy_neon(source, car) -> list[str]:
@@ -966,9 +985,25 @@ def _copy_aura(source, car) -> list[str]:
     return []
 
 
-COPIES = {"paint": _copy_paint, "wheels": _copy_wheels, "neon": _copy_neon, "aura": _copy_aura, "stickers": _copy_stickers}
+def _copy_parts(source, car) -> list[str]:
+    """Bumpers, skirts, hood, wing and muffler: each model has its own."""
+    if source.code != car.code:
+        return ["parts"] if any(kind != "N" for kind in fitted(source).values()) else []
+    theirs = {e["key"]["Enum"]: _inner(e) for e in _map(source, "DressUpInfo_0")}
+    for e in _map(car, "DressUpInfo_0"):
+        info, new = _inner(e), theirs.get(e["key"]["Enum"])
+        if new:
+            kind, owned = new["EquipType_0"]["Enum"], info["HaveTypes_0"]["Array"]["Base"]["Enum"]
+            info["EquipType_0"]["Enum"] = kind
+            if kind not in owned and not kind.endswith("::Normal"):
+                owned.append(kind)
+    return []
+
+
+COPIES = {"parts": _copy_parts, "paint": _copy_paint, "wheels": _copy_wheels, "neon": _copy_neon, "aura": _copy_aura, "stickers": _copy_stickers}
 
 
 def copy_look(source, car, parts) -> list[str]:
-    """Give a car the look of another one. Returns what could not go along: "paint", "wheels", "stickers:3", "wing"."""
+    """Give a car the look of another one. Returns what could not go along: "paint", "wheels", "parts", or, with how many,
+    "stickers:3" (not taken by the game on this maker), "place:2" (no good place for them) and "wing:1"."""
     return [note for part in COPIES if part in parts for note in COPIES[part](source, car)]

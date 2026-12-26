@@ -16,14 +16,18 @@ def note_text(note: str) -> str:
     what, _, n = note.partition(":")
     if what == "stickers":
         return t("stickers left out: {n}, the game does not accept them on this maker", n=n)
+    if what == "place":
+        return t("stickers left out: {n}, there is no good place for them on this car", n=n)
+    if what == "wing":
+        return t("rear wing vinyls left out: {n}, this wing has no place for them", n=n)
     return tr({"paint": "body color not copied, the game does not let this car have a custom color", "wheels": "wheels not copied",
-               "wing": "rear wing vinyls left out, each car has its own wing"}[what])
+               "parts": "body parts not copied, each model has its own"}[what])
 
 
 def part_rows(car, code=None) -> list[tuple]:
     """(part, text, whether it can be copied, whether to start with it on). ``code``: the model it goes to, when it is a single one."""
     lights = any(kind for kind, _ in car_looks.neon(car).values())
-    stickers = any(car.s[k]["Map"] for k in ("BodyStickers_0", "WindowStickers_0"))
+    stickers = any(car.s[k]["Map"] for k in car_looks.STICKERS)
     aura = car.get("aura") not in (None, "None")
     rows = []
     for key, label in PARTS:
@@ -105,8 +109,8 @@ class CopyLook(Overlay):
         super().__init__(app, t("The look of {name} on other cars", name=car_names.name(car.code)), 700, 760)
         self.car, self.changed = car, changed
         self.parts = part_checks(self.body, part_rows(car), self.write)
-        self.paragraph(tr("Rim and tire sizes get as close to this car's as each one allows, so they may differ a little. Vinyls keep the same position in centimeters: "
-                          "on a car of another size, check them in the game."), size=14, pady=(8, 10))
+        self.paragraph(tr("Rim and tire sizes get as close to this car's as each one allows, so they may differ a little. On another model, vinyls are moved and "
+                          "resized to follow its shape. Those with no good place there stay out."), size=14, pady=(8, 10))
         row = frame(self.body, "pn")
         row.pack(fill="x", pady=(0, 6))
         self.count = Text(row, "", 16, "ink", bg="pn", width=300)

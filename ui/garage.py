@@ -10,7 +10,7 @@ from utils.car_catalog import parts_locked, settings_locked
 from utils.i18n import t, tr
 from utils.save_file import PART_MAX, SaveError, TUNE_KINDS
 
-from . import fields as F
+from . import designs, fields as F
 from .dialogs import Message
 from .kit import (BODY, BOLD, C, NUM, TITLE, Btn, Check, Levels, Overlay, Paint, Scroll, Stepper, Tabs, Text, Tip, Toggle, col,
                   entry, frame, line, maker_logo, num, on_width, panel, popup)
@@ -1264,10 +1264,20 @@ class Look(Page):
             self.warning.pack_forget()
 
 
+class Designs(designs.DesignTab, Page):
+    """Its own tab, apart from the look, to export and import designs."""
+
+    locked = staticmethod(parts_locked)
+
+    def __init__(self, garage, master) -> None:
+        Page.__init__(self, garage, master)
+        self.build()
+
+
 # ---------- the garage screen ----------
 class Garage:
     TABS = (("gears", "Gears", Gears), ("chassis", "Suspension", Chassis), ("drive", "Differential and brakes", Drivetrain),
-            ("tires", "Tires", Tires), ("parts", "Parts", Parts), ("look", "Look", Look))
+            ("tires", "Tires", Tires), ("parts", "Parts", Parts), ("look", "Look", Look), ("designs", "Designs", Designs))
 
     def __init__(self, app, master) -> None:
         self.app, self.perf = app, app.perf
