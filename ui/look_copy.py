@@ -1,4 +1,4 @@
-"""Copy the look of a car to others of the garage."""
+"""Copy the look of a car: to others of the garage, or to one about to be added."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from .dialogs import Message
 from .kit import Btn, Check, Overlay, Text, frame
 from .widgets import CarList
 
-PARTS = (("paint", "Body color"), ("wheels", "Wheels: model, color and size"), ("neon", "Neon"), ("stickers", "Vinyls and stickers"))
+PARTS = (("paint", "Body color"), ("wheels", "Wheels: model, color and size"), ("neon", "Neon"), ("aura", "Aura"), ("stickers", "Vinyls and stickers"))
 
 
 def note_text(note: str) -> str:
@@ -20,29 +20,91 @@ def note_text(note: str) -> str:
                "wing": "rear wing vinyls left out, each car has its own wing"}[what])
 
 
+def part_rows(car, code=None) -> list[tuple]:
+    """(part, text, whether it can be copied, whether to start with it on). ``code``: the model it goes to, when it is a single one."""
+    lights = any(kind for kind, _ in car_looks.neon(car).values())
+    stickers = any(car.s[k]["Map"] for k in ("BodyStickers_0", "WindowStickers_0"))
+    aura = car.get("aura") not in (None, "None")
+    rows = []
+    for key, label in PARTS:
+        text, usable, on = tr(label), True, True
+        if key == "wheels" and car_looks.own_wheels(car) and car.code != code:
+            text, usable = tr("Wheels: this car is on its original ones, which only exist for it"), False
+        elif key == "paint" and car.code != code and car_colors.look(car.code, car_colors.read(car))[0] is None:
+            text, usable = tr("Body color: this car has a look of its own, which cannot go to another one"), False
+        elif key == "paint" and code and car_looks.paint_for(car, code) is None:
+            text, usable = t("Body color: the {name} only takes its factory colors", name=car_names.name(code)), False
+        elif key == "neon" and not lights:
+            text, on = tr("Neon: this car has none, so it goes off on the others"), False
+        elif key == "aura" and not aura:
+            text, on = tr("Aura: this car has none, so it goes off on the others"), False
+        elif key == "stickers" and not stickers:
+            text, on = tr("Vinyls and stickers: this car has none, so they come off the others"), False
+        if code and not on:                          # a new car has none either: nothing to copy
+            text, usable = t("{part}: this car has none", part=tr(label)), False
+        rows.append((key, text, usable, on))
+    return rows
+
+
+def part_checks(master, rows, changed) -> dict:
+    """A box for each part that can be copied, and a line of text for the others."""
+    boxes = {}
+    for key, text, usable, on in rows:
+        if usable:
+            boxes[key] = Check(master, text, on, changed, size=16)
+            boxes[key].pack(fill="x", pady=2)
+        else:
+            Text(master, text, 15, "mu", bg="pn").pack(fill="x", pady=5)
+    return boxes
+
+
+class CopyFrom(Overlay):
+    """Which car of the garage a new one takes its look from, and what of it. ``done(id, parts)``."""
+
+    def __init__(self, app, code, now, done) -> None:
+        super().__init__(app, t("The look for the {name}", name=car_names.name(code)), 700,
+                         min(760, max(520, round(app.winfo_height() / app._get_window_scaling()) - 40)))
+        self.code, self.done, self.boxes = code, done, {}
+        self.paragraph(tr("Choose a car of the garage and what to copy from it."), size=15)
+        self.list = CarList(self.body, self.pick, False, "pn", 650)
+        self.list.pack(fill="both", expand=True)
+        cars = app.save.cars()
+        self.list.fill([{"key": c.id, "name": car_names.name(c.code), "detail": c.code, "maker": car_names.maker(c.code)} for c in cars])
+        self.list.empty = tr("There is no other car in the garage.")
+        self.area = frame(self.body, "pn")
+        self.area.pack(fill="x", pady=(12, 0))
+        self.go = self.button(tr("Use this look"), self.use, "primary")
+        self.button(tr("Cancel"), self.close)
+        source, parts = now or (None, None)
+        self.pick(source if any(c.id == source for c in cars) else cars[0].id if cars else None, parts)
+
+    def pick(self, car_id, parts=None) -> None:
+        for w in self.area.winfo_children():
+            w.destroy()
+        self.boxes, car = {}, self.app.save.car(car_id) if car_id is not None else None
+        if car:
+            self.list.select(car_id)
+            self.boxes = part_checks(self.area, [(k, text, usable, on if parts is None else k in parts) for k, text, usable, on in part_rows(car, self.code)], self.write)
+        self.write()
+
+    @property
+    def parts(self) -> list:
+        return [k for k, b in self.boxes.items() if b.value]
+
+    def write(self) -> None:
+        self.go.set(enabled=bool(self.parts))
+
+    def use(self) -> None:
+        car_id, parts = self.list.current, self.parts
+        self.close()
+        self.done(car_id, parts)
+
+
 class CopyLook(Overlay):
     def __init__(self, app, car, changed) -> None:
         super().__init__(app, t("The look of {name} on other cars", name=car_names.name(car.code)), 700, 760)
         self.car, self.changed = car, changed
-        lights = any(kind for kind, _ in car_looks.neon(car).values())
-        stickers = any(car.s[k]["Map"] for k in ("BodyStickers_0", "WindowStickers_0"))
-        self.parts = {}
-        for key, label in PARTS:
-            text, usable = tr(label), True
-            if key == "wheels" and car_looks.own_wheels(car):
-                text, usable = tr("Wheels: this car is on its original ones, which only exist for it"), False
-            elif key == "paint" and car_colors.look(car.code, car_colors.read(car))[0] is None:
-                text, usable = tr("Body color: this car has a look of its own, which cannot go to another one"), False
-            elif key == "neon" and not lights:
-                text = tr("Neon: this car has none, so it goes off on the others")
-            elif key == "stickers" and not stickers:
-                text = tr("Vinyls and stickers: this car has none, so they come off the others")
-            box = Check(self.body, text, usable and not (key == "neon" and not lights or key == "stickers" and not stickers), self.write, size=16)
-            if usable:
-                box.pack(fill="x", pady=2)
-                self.parts[key] = box
-            else:
-                Text(self.body, text, 15, "mu", bg="pn").pack(fill="x", pady=5)
+        self.parts = part_checks(self.body, part_rows(car), self.write)
         self.paragraph(tr("Rim and tire sizes get as close to this car's as each one allows, so they may differ a little. Vinyls keep the same position in centimeters: "
                           "on a car of another size, check them in the game."), size=14, pady=(8, 10))
         row = frame(self.body, "pn")

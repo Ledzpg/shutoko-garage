@@ -5,7 +5,7 @@ from __future__ import annotations
 import queue
 import threading
 
-from utils import car_looks, car_names, opponents as O
+from utils import car_colors, car_looks, car_names, opponents as O
 from utils import speed_metric as sm
 from utils.car_catalog import CAR_CODES
 from utils.i18n import t, tr
@@ -17,6 +17,8 @@ from .catalog import Photo, Specs
 from .dialogs import Busy, Message
 from .kit import BODY, BOLD, TITLE, Btn, Check, Overlay, Paint, Scroll, Tabs, Text, col, entry, frame, line, maker_logo, num, panel
 from .logos import choose_logos
+from .look_copy import PARTS, CopyFrom, note_text
+from .paint_picker import ColorDialog, Sample
 from .widgets import CarList
 
 SHOWN = 8                        # cars of the garage on the page before "show all"
@@ -80,6 +82,21 @@ class AddCar(Overlay):
         if others:                                   # otherwise the sentence above already says which car it is
             Btn(self.body, t("{name}, change model", name=f"{car_names.name(code)} ({code})"), self.change, "quiet", 50, 552, 17, 14, "pn", "left",
                 family=BOLD).pack(fill="x", pady=(2, 10))
+        self.paint = area.paints.get(code) or car_colors.first_choice(code)
+        look = frame(self.body, "pn")
+        look.pack(fill="x", pady=(2, 12))
+        look.grid_columnconfigure(1, weight=1)
+        self.sample = Sample(look, 92, "pn")
+        self.sample.size(width=132)
+        self.sample.grid(row=0, column=0, rowspan=2, padx=(0, 14))
+        self.color = Text(look, "", 16, family=BOLD, bg="pn")
+        self.color.grid(row=0, column=1, sticky="ew")
+        Btn(look, tr("Choose the color"), self.pick_color, "quiet", 42, 200, 15, 12, "pn").grid(row=0, column=2, pady=2)
+        self.copied = Text(look, "", 15, "mu", bg="pn")
+        self.copied.grid(row=1, column=1, sticky="ew")
+        self.copy = Btn(look, tr("Copy the look of a car"), self.pick_look, "quiet", 42, 200, 15, 12, "pn")
+        self.copy.grid(row=1, column=2, pady=2)
+        self.show_look()
         self.cap = None
         if area.strict and "limit" in r:             # the game would refuse the car: nothing to choose
             self.paragraph(t("This save is in {mode}: the car goes in with Speed Metric {n} at most, the limit of this opponent.", mode=HARD, n=r["limit"]), "ink", 15)
@@ -98,6 +115,51 @@ class AddCar(Overlay):
         self.go = self.button(tr("Add to the garage"), self.start, "primary")
         self.button(tr("Cancel"), self.close)
 
+    @property
+    def source(self):
+        """The car the look comes from, if one was chosen and is still in the garage."""
+        return self.area.app.save.car(self.area.look[0]) if self.area.look else None
+
+    def show_look(self) -> None:
+        source, parts = self.source, self.area.look[1] if self.area.look else ()
+        copied = car_looks.paint_for(source, self.code) if source and "paint" in parts else None
+        paint = copied or self.paint
+        main, sub = car_colors.look(self.code, paint)
+        if main:
+            self.sample.set(main, sub)
+        found = car_colors.find(self.code, paint["factory"]) if paint["factory"] is not None else None
+        self.color.set(t("Color of the {car}", car=car_names.name(source.code)) if copied else found.name if found else
+                       tr("Factory color") if paint["factory"] is not None else tr("Custom color") + " #" + paint["main"][0][1:].upper())
+        names = {k: tr(name).split(":")[0].lower() for k, name in PARTS}
+        self.copied.set(t("From the {car}: {what}", car=car_names.name(source.code), what=", ".join(names[k] for k in names if k in parts)) if source else
+                        tr("Wheels and the rest as they come from the dealership"))
+
+    def pick_color(self) -> None:
+        def done(paint) -> None:
+            self.paint = self.area.paints[self.code] = paint
+            if self.area.look:                       # the color chosen here wins over the copied one
+                source, parts = self.area.look
+                parts = [p for p in parts if p != "paint"]
+                self.area.look = (source, parts) if parts else None
+            self.show_look()
+        ColorDialog(self.app, self.code, self.paint, done)
+
+    def pick_look(self) -> None:
+        if self.area.look:                           # the same button takes the copy back
+            def drop() -> None:
+                self.area.look = None
+                self.show_look()
+            Message(self.app, tr("Copy the look of a car"), self.copied.value, [(tr("Choose again"), self.ask_look, "primary"), (tr("Copy nothing"), drop, "quiet"),
+                                                                              (tr("Cancel"), None, "quiet")])
+            return
+        self.ask_look()
+
+    def ask_look(self) -> None:
+        def done(car_id, parts) -> None:
+            self.area.look = car_id, parts
+            self.show_look()
+        CopyFrom(self.app, self.code, self.area.look, done)
+
     def change(self) -> None:
         self.close()
         self.area.new_car(self.code)
@@ -105,13 +167,15 @@ class AddCar(Overlay):
     def start(self) -> None:
         r = O.get(self.rival)
         limit = r.get("limit") if self.area.strict or self.cap and self.cap.value else None
+        look = self.area.look if self.source else None
         self.close()
-        self.area.build_car(self.rival, self.code, limit)
+        self.area.build_car(self.rival, self.code, limit, self.paint, look)
 
 
 class Opponents:
     def __init__(self, app, master) -> None:
         self.app, self.rival, self.all_cars, self.wins, self.made_for = app, None, False, {}, None
+        self.paints, self.look = {}, None            # for the car being added: color of each model, and (car, parts) to copy the look from
         self.rated = None, {}                        # Speed Metric of each model, for the part levels in use
         self.rows = []
         for key, r in O.everyone().items():
@@ -234,7 +298,9 @@ class Opponents:
         self.note.pack(fill="x", pady=(6, 0)) if note else self.note.pack_forget()
         won, lost, drawn = self.wins.get(rival, (0, 0, 0))
         car = car_names.name(r["car"]) if r["car"] in CAR_CODES else r["car"]
+        metric, hard = O.metric(rival, self.app.save)
         self.facts.set([(tr("Car"), car), (tr("Where"), O.where(rival)),
+                        (tr("Speed Metric of this car"), num(metric, 2) if hard is None else t("{a} ({b} in {mode})", a=num(metric, 2), b=num(hard, 2), mode=HARD)),
                         (tr("Speed Metric limit"), (str(r["limit"]) if self.strict else t("{n}, only in {mode}", n=r["limit"], mode=HARD)) if "limit" in r else tr("none")),
                         (tr("Your record"), t("{a} won, {b} lost, {c} drawn", a=won, b=lost, c=drawn) if won or lost or drawn else tr("not raced yet"))])
         for w in self.when.winfo_children():
@@ -372,6 +438,8 @@ class Opponents:
     def new_car(self, current=None) -> None:
         """Ask which car to create, unless the opponent only takes one model, and show what goes in."""
         save, rival = self.app.save, self.rival
+        if current is None:                          # not a change of model: starts over
+            self.paints, self.look = {}, None
         if len(save.cars()) >= save.slots:
             self.app.error(tr("The car was not added"), tr("The garage is full. Increase the garage slots in Player first."))
             return
@@ -410,7 +478,7 @@ class Opponents:
 
         choose(None) if all(c in known for c in models) else self.work(rate, choose, tr("Working out the Speed Metric of each car…"))
 
-    def build_car(self, rival, code, limit) -> None:
+    def build_car(self, rival, code, limit, paint=None, look=None) -> None:
         r, top = O.get(rival), self.app.save.open_levels()
         rule = r.get("rule")
 
@@ -421,7 +489,7 @@ class Opponents:
                 Message(self.app, tr("The car was not added"), text, again + [(tr("Close"), None, "quiet" if again else "primary")])
                 return
             try:
-                car_id = self.app.save.add_cars([code])[0]
+                car_id = self.app.save.add_cars([code], paint)[0]
             except SaveError as err:
                 self.app.error(tr("The car was not added"), str(err))
                 return
@@ -429,12 +497,18 @@ class Opponents:
             for name, value in values.items():
                 if car.has(name):
                     car.set(name, value)
-            if O.check(rule, car, self.app.save)[0] == O.FIX and rule[0] != "VinylNum":
-                O.adjust(rule, car, top)             # plate, neon, sticker...: the logos are chosen by the player afterwards
+            source, notes = self.app.save.car(look[0]) if look else None, []
+            if source:
+                notes = [note_text(n) for n in car_looks.copy_look(source, car, look[1])]
+            if O.check(rule, car, self.app.save)[0] == O.FIX and rule[0] != "VinylNum" and not O.adjust(rule, car, top):
+                notes.append(tr("no room for the sticker this opponent asks for: take a vinyl off and use Adjust this car"))
+            # plate, neon, sticker...: the logos are chosen by the player afterwards
             result = self.app.perf.of(car)
             self._changed(car_id, t("{car} added, with Speed Metric {n}.", car=car_names.name(code), n=num(result["speed_metric"], 2) if result else "–"))
             if self.limit is not None and result and result["speed_metric"] > self.limit:
                 self.warn_mine(car_id, result["speed_metric"])
+            if notes:
+                Message(self.app, tr("Added, with some exceptions"), "\n".join(n[0].upper() + n[1:] + "." for n in notes), [(tr("OK"), None, "primary")])
 
         self.work(lambda stop: O.best_setup(rule, code, top, limit, r["area"], stop), ready)
 

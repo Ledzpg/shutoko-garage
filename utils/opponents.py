@@ -428,6 +428,18 @@ def limit_counts(save) -> bool:
     return bool(save) and save.user.get("StoryKind_0", {}).get("Enum", "").endswith("::PlusPlus")
 
 
+def metric(rival: str, save) -> tuple[float, float | None]:
+    """(Speed Metric of the opponent's car in this save, the one it has in MASTER-TUNE【HARD】 when the save is not in it).
+
+    The game keeps no such number: it was worked out from the parts, engine, final gear and torque handicap in its table of
+    opponents, with the same formula as your cars. In HARD the opponents have other parts, and there are two sets of them.
+    """
+    normal, hard, stoic = get(rival)["metric"]
+    if not limit_counts(save):
+        return normal, hard
+    return stoic if save.user.get("UseStoicBattleRule_0", {}).get("Bool") else hard, None
+
+
 def record(save) -> dict:
     """Rival -> (wins, losses, draws)."""
     out = {}

@@ -7,8 +7,8 @@ import tkinter as tk
 
 from PIL import Image, ImageDraw, ImageTk
 
-from utils import car_colors
-from utils.i18n import tr
+from utils import car_colors, car_names
+from utils.i18n import t, tr
 
 from . import paint_sample
 from .kit import BOLD, TITLE, Btn, Overlay, Paint, Tabs, Text, col, entry, frame, num
@@ -283,44 +283,44 @@ class OtherColors(Overlay):
 class PaintPicker:
     """Sample, tabs and swatches. ``command(choice)`` gets the choices described in utils.car_colors."""
 
-    def __init__(self, app, master, command, wide=False) -> None:
+    def __init__(self, app, master, command, wide=False, bg="bg") -> None:
         self.app, self.command, self.code, self.choice, self.slot, self.base = app, command, None, None, "main", None
-        f = self.frame = frame(master)
+        f = self.frame = frame(master, bg)
         left = right = f
         if wide:
             f.grid_columnconfigure((0, 1), weight=1, uniform="p")
-            left, right = frame(f), frame(f)
+            left, right = frame(f, bg), frame(f, bg)
             left.grid(row=0, column=0, sticky="new", padx=(0, 20))
             right.grid(row=0, column=1, sticky="new", padx=(20, 0))
         if wide:
-            self.sample = Sample(left, 176)
-            self.words, self._place = frame(left), {"fill": "x"}
+            self.sample = Sample(left, 176, bg)
+            self.words, self._place = frame(left, bg), {"fill": "x"}
             self.words.pack(fill="x", pady=(10, 0))
         else:                                   # the car itself is on the screen: a small piece of the finish is enough
-            head = frame(left)
+            head = frame(left, bg)
             head.pack(fill="x")
-            self.sample = Sample(head, 60)
+            self.sample = Sample(head, 60, bg)
             self.sample.size(width=132)
-            self.words, self._place = frame(head), {"side": "left", "padx": (0, 14)}
+            self.words, self._place = frame(head, bg), {"side": "left", "padx": (0, 14)}
             self.words.pack(side="left", fill="x", expand=True)
-        self.name = Text(self.words, "", 20, family=TITLE)
+        self.name = Text(self.words, "", 20, family=TITLE, bg=bg)
         self.name.pack(fill="x")
-        self.detail = Text(self.words, "", 15, "mu")
+        self.detail = Text(self.words, "", 15, "mu", bg=bg)
         self.detail.pack(fill="x", pady=(2, 0))
-        self.none = Text(right, tr("This car has a single look in the game, so there is no color to choose."), 16, "mu")
-        self.kinds = frame(right)
-        self.kind = Tabs(self.kinds, (("factory", tr("Factory")), ("own", tr("Custom"))), lambda k: self.refresh(), True, size=15, height=42)
+        self.none = Text(right, tr("This car has a single look in the game, so there is no color to choose."), 16, "mu", bg=bg)
+        self.kinds = frame(right, bg)
+        self.kind = Tabs(self.kinds, (("factory", tr("Factory")), ("own", tr("Custom"))), lambda k: self.refresh(), True, bg, 15, 42)
         self.kind.pack(fill="x")
-        self.stock = Swatches(right, 8, self._factory, self._point, 40)
-        self.own = frame(right)
-        self.part = Tabs(self.own, (("main", tr("Main color")), ("sub", tr("Second color"))), self._part, True, size=15, height=38)
-        self.palette = Swatches(self.own, COLUMNS, self._own, None, 24)
+        self.stock = Swatches(right, 8, self._factory, self._point, 40, bg)
+        self.own = frame(right, bg)
+        self.part = Tabs(self.own, (("main", tr("Main color")), ("sub", tr("Second color"))), self._part, True, bg, 15, 38)
+        self.palette = Swatches(self.own, COLUMNS, self._own, None, 24, bg)
         self.palette.pack(fill="x")
-        self.other = Btn(self.own, tr("Other colors"), self._other, "quiet", 40, size=15)
+        self.other = Btn(self.own, tr("Other colors"), self._other, "quiet", 40, size=15, bg=bg)
         self.other.pack(anchor="w", pady=(10, 4))
-        self.metal = Slider(self.own, tr("Metallic"), lambda v: self._level(1, v))
+        self.metal = Slider(self.own, tr("Metallic"), lambda v: self._level(1, v), bg)
         self.metal.pack(fill="x")
-        self.matte = Slider(self.own, tr("Matte"), lambda v: self._level(2, v))
+        self.matte = Slider(self.own, tr("Matte"), lambda v: self._level(2, v), bg)
         self.matte.pack(fill="x")
         self._top = 0 if wide else 12
 
@@ -432,4 +432,21 @@ class PaintPicker:
         self.own.pack(fill="x")
 
 
-__all__ = ["PaintPicker", "OtherColors", "Sample"]
+class ColorDialog(Overlay):
+    """The paint of a car that is not in the garage yet. ``done(choice)`` with what was chosen."""
+
+    def __init__(self, app, code, choice, done) -> None:
+        super().__init__(app, t("Color of the {car}", car=car_names.name(code)), 860)
+        self.choice, self.done = choice, done
+        picker = PaintPicker(app, self.body, lambda c: setattr(self, "choice", c), True, "pn")
+        picker.frame.pack(fill="x")
+        picker.set(code, choice)
+        self.button(tr("Use this color"), self.use, "primary")
+        self.button(tr("Cancel"), self.close)
+
+    def use(self) -> None:
+        self.close()
+        self.done(self.choice)
+
+
+__all__ = ["PaintPicker", "OtherColors", "Sample", "ColorDialog"]

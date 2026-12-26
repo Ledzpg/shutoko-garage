@@ -27,11 +27,11 @@ Shutoko Garage opens your save, shows your cars the way the game does, and works
 
 ![Spec sheet of the RX-7 Type RZ with its power and torque curves](docs/img/catalog.en.png)
 
-**Gets you ready for each opponent.** 448 opponents, with where and when they show up. 43 of them only battle certain cars: the program shows which of yours qualify, adjusts one with a click, or adds the right car already set up, under the Speed Metric limit if you want.
+**Gets you ready for each opponent.** 448 opponents, with where and when they show up. 43 of them only battle certain cars: the program shows which of yours qualify, adjusts one with a click, or adds the right car already set up, under the Speed Metric limit if you want, in the color you choose or with the look of a car you already have. The Speed Metric of the opponent's own car is there too, to compare with yours.
 
 ![Page of the wanderer Kumamoto License Plate, who only battles cars with a plate from Kumamoto](docs/img/opponents.en.png)
 
-One of them wants 20 vinyls on the car. The program lines up logos of the teams and opponents you have beaten, and you pick which ones.
+One of them wants 20 vinyls on the car. The program lines up logos of the teams and opponents you have beaten, and you pick which ones and which places stay empty.
 
 ![Twenty logos of beaten teams in a row on the sides of the car](docs/img/logos.en.png)
 

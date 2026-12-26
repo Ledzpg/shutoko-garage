@@ -895,15 +895,21 @@ def _set_rim(car, side: str, limits: dict, inch: int, width: int) -> None:
         car.set(field, value)
 
 
-def _copy_paint(source, car) -> list[str]:
+def paint_for(source, code: str) -> dict | None:
+    """The paint of a car as another model can have it. None when it cannot."""
     choice = car_colors.read(source)
-    if source.code != car.code:
-        if not car_colors.allows_custom(car.code):
-            return ["paint"]
-        main, sub = car_colors.look(source.code, choice)
-        if main is None:
-            return ["paint"]
-        choice = car_colors.own(car.code, main, (sub or main) if car_colors.two_tone(car.code) else None)
+    if source.code == code:
+        return choice
+    main, sub = car_colors.look(source.code, choice)
+    if main is None or not car_colors.allows_custom(code):
+        return None
+    return car_colors.own(code, main, (sub or main) if car_colors.two_tone(code) else None)
+
+
+def _copy_paint(source, car) -> list[str]:
+    choice = paint_for(source, car.code)
+    if choice is None:
+        return ["paint"]
     for field, value in car_colors.fields(choice).items():
         car.set(field, value)
     return []
@@ -954,7 +960,13 @@ def _copy_neon(source, car) -> list[str]:
     return []
 
 
-COPIES = {"paint": _copy_paint, "wheels": _copy_wheels, "neon": _copy_neon, "stickers": _copy_stickers}
+def _copy_aura(source, car) -> list[str]:
+    if car.has("aura") and source.has("aura"):
+        car.set("aura", source.get("aura"))
+    return []
+
+
+COPIES = {"paint": _copy_paint, "wheels": _copy_wheels, "neon": _copy_neon, "aura": _copy_aura, "stickers": _copy_stickers}
 
 
 def copy_look(source, car, parts) -> list[str]:

@@ -27,11 +27,11 @@ O Shutoko Garage abre o seu save, mostra os carros como o jogo mostra e calcula 
 
 ![Ficha do RX-7 Type RZ com as curvas de potência e torque](docs/img/catalog.pt.png)
 
-**Prepara você para cada oponente.** São 448 oponentes, com onde e quando aparecem. Desses, 43 só aceitam certos carros: o programa mostra quais dos seus servem, ajusta um deles com um clique ou adiciona o carro certo já configurado, abaixo do limite de Speed Metric se você quiser.
+**Prepara você para cada oponente.** São 448 oponentes, com onde e quando aparecem. Desses, 43 só aceitam certos carros: o programa mostra quais dos seus servem, ajusta um deles com um clique ou adiciona o carro certo já configurado, abaixo do limite de Speed Metric se você quiser, na cor que você escolher ou com o visual de um carro que você já tem. O Speed Metric do carro do oponente também aparece, para comparar com o seu.
 
 ![Página do wanderer Kumamoto License Plate, que só batalha contra carros com placa de Kumamoto](docs/img/opponents.pt.png)
 
-Um deles exige 20 vinis no carro. O programa alinha logos das equipes e dos oponentes que você já venceu, e você escolhe quais entram.
+Um deles exige 20 vinis no carro. O programa alinha logos das equipes e dos oponentes que você já venceu, e você escolhe quais entram e quais lugares ficam vazios.
 
 ![Vinte logos de equipes vencidas em fileira nas laterais do carro](docs/img/logos.pt.png)
 

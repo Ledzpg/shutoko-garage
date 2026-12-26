@@ -20,15 +20,49 @@ class Sides(Paint):
 
     SPAN = 300                    # cm shown
 
-    def __init__(self, master, dressed) -> None:
+    def __init__(self, master, dressed, pick) -> None:
         super().__init__(master, 752, 190, "pn")
-        self.dressed, self.body = dressed, []
+        self.dressed, self.pick, self.body, self.places, self.empty, self.over, self.areas = dressed, pick, [], [], (), None, []
+        self.bind("<Motion>", lambda e: self._point(self._at(e)))
+        self.bind("<Leave>", lambda e: self._point(None))
+        self.bind("<Button-1>", lambda e: self._click(self._at(e)))
 
-    def set(self, body) -> None:
-        self.body = body
+    def set(self, body, places=(), empty=()) -> None:
+        """``places``: (side, along, height) of each one a click can empty or fill. ``empty``: which of them have no logo."""
+        self.body, self.places, self.empty = body, places, empty
         self.redraw()
 
+    def _at(self, e):
+        x, y = e.x / self.k, e.y / self.k
+        return next((i for i, a, b, c, d in self.areas if a <= x <= c and b <= y <= d), None)
+
+    def _point(self, i) -> None:
+        if i != self.over:
+            self.over = i
+            tk.Canvas.configure(self, cursor="hand2" if i is not None else "")
+            self.redraw()
+
+    def _click(self, i) -> None:
+        if i is not None:
+            self.pick(i)
+
+    def _marks(self, side, x0, y0, k, top) -> None:
+        """Where a click finds each place, with a line around the empty ones and the one under the mouse."""
+        for i, (where, along, up) in enumerate(self.places):
+            if where != side:
+                continue
+            x, y, half = x0 + (along + self.SPAN / 2) * k, y0 + (top - up) * k, LOGO_CM / 2 * k + 1
+            area = x - half, y - half, x + half, y + half
+            self.areas.append((i, *area))
+            corners = [self.px(v) for v in area]
+            if i in self.empty:              # dark and light, to show on any color
+                self.create_rectangle(*corners, outline="#000000", width=self.px(1))
+                self.create_rectangle(*corners, outline="#ffffff", width=self.px(1), dash=(4, 3))
+            if i == self.over:
+                self.create_rectangle(*corners, outline=col("ac"), width=self.px(2))
+
     def draw(self) -> None:
+        self.areas = []
         w = (self.w - 16) / 2
         for i, (side, label) in enumerate((("left", tr("Left side")), ("right", tr("Right side")))):
             x0, k = i * (w + 16), w / self.SPAN
@@ -37,6 +71,7 @@ class Sides(Paint):
                 top = car_views.corner(self.dressed.code, side)[1]
                 top = max(top + 2, 150 / k + min(-2, top - car_views.measure(self.dressed.code, side)[1]))
                 self.dressed.put(self, side, x0, 34, k, body=self.body, part=tuple(round(v, 1) for v in (-self.SPAN / 2, top, self.SPAN / 2, top - 150 / k)))
+                self._marks(side, x0, 34, k, top)
             self.text(x0 + 14, 16, label, 14, "mu", BOLD)
 
 
@@ -198,13 +233,14 @@ class LogoDesign(Overlay):
         self.logos = [n for n in won if car_looks.accepts(car.code, n)]
         self.on_body = len(car.s["BodyStickers_0"]["Map"])
         self.on_wing = len(car.s["RearWingStickers_0"]["Map"])
-        self.design, self.picked, self.where_mode = "ten", None, "sides"
+        self.design, self.picked, self.where_mode, self.empty, self.arranged = "ten", None, "sides", set(), None
         self.dressed = Dressed(car)
         self.wing_max = car_looks.wing_logo_max(car.code, self.dressed.spoiler) if (need is None and on_wing is not None) else 0
         self.need = need
         about = tr("Logos of teams and opponents you have beaten, at the smallest size the game has (10%).")
         self.about_prefix = about
-        self.about = self.paragraph(about + " " + (t("This opponent asks for {n} vinyls.", n=need) if need else t("The game takes up to {n} vinyls on the body.", n=car_looks.BODY_SLOTS)), size=15)
+        self.tip = " " + tr("Click a logo on the car to leave its place empty, and click the place again to fill it.")
+        self.about = self.paragraph(about + " " + (t("This opponent asks for {n} vinyls.", n=need) if need else t("The game takes up to {n} vinyls on the body.", n=car_looks.BODY_SLOTS)) + self.tip, size=15)
         if len(self.logos) < len(won):
             self.paragraph(t("Logos left out because the game does not accept them on a {maker}: {n}.", maker=car_names.maker(car.code), n=len(won) - len(self.logos)), size=15)
         self.where = Tabs(self.body, [("sides", tr("Sides")), ("wing", tr("Rear wing"))], self.set_where, True, "pn", 15, 40)
@@ -214,7 +250,7 @@ class LogoDesign(Overlay):
         names = {"ten": "10 a side", "twenty": "20 a side", "one": "20 on the left", "forty": "40 on the left", "stack": "All on one spot"}
         self.tabs = Tabs(self.body, [(k, tr(v)) for k, v in names.items() if k in car_looks.designs_for(car.code)], self.choose, True, "pn", 15, 42)
         self.tabs.pack(fill="x", pady=(0, 12))
-        self.view = Sides(self.body, self.dressed)
+        self.view = Sides(self.body, self.dressed, self.flip)
         self.view.pack(fill="x", pady=(0, 12))
         self.wing_view = WingLogos(self.body, self.dressed)
         row = frame(self.body, "pn")
@@ -229,6 +265,7 @@ class LogoDesign(Overlay):
         self.wing_count_label = Text(row, tr("Logos"), 15, "mu", bg="pn", width=60, justify="center")
         self.count = Text(row, "", 15, "mu", bg="pn", width=200)
         self.count.pack(side="left", fill="x", expand=True, padx=(16, 0))
+        self.repeat = Check(self.body, tr("Repeat the logos until every place is filled"), True, self.write)
         self.same = Check(self.body, tr("The same logos on both sides"), False, self.write)
         self.same.pack(fill="x", pady=(4, 0))
         self.down = Check(self.body, tr("Upside down (turned 180°)"), False, self.write)
@@ -269,7 +306,7 @@ class LogoDesign(Overlay):
         else:
             title_widget.set(tr("Logos on the sides of the car"))
             suffix = t("This opponent asks for {n} vinyls.", n=self.need) if self.need else t("The game takes up to {n} vinyls on the body.", n=car_looks.BODY_SLOTS)
-            self.about.set(self.about_prefix + " " + suffix)
+            self.about.set(self.about_prefix + " " + suffix + self.tip)
             self.wing_view.pack_forget()
             self.wing_count.pack_forget()
             self.wing_count_label.pack_forget()
@@ -287,8 +324,34 @@ class LogoDesign(Overlay):
             return int(self.wing_count.value)
         return car_looks.places(self.design, self.same.value)
 
+    @property
+    def free(self) -> int:
+        """Places that can have a logo of their own: the ones left empty do not count."""
+        if self.where_mode == "wing" or self.same.value:
+            return self.places
+        return max(1, self.places - len(self.empty))
+
     def chosen(self) -> list[str]:
-        return (self.picked or self.logos)[:self.places]
+        return (self.picked or self.logos)[:self.free]
+
+    def flip(self, i) -> None:
+        """Empty a place, or fill it again."""
+        self.empty ^= {i}
+        self.write()
+
+    def show_repeat(self) -> None:
+        """The box only makes sense with fewer logos than places."""
+        short = self.design != "stack" or self.where_mode == "wing"
+        if short and len(self.chosen()) < self.free:
+            self.repeat.pack(fill="x", pady=(4, 0), before=self.down)
+        else:
+            self.repeat.pack_forget()
+
+    def used(self, filled, places) -> str:
+        """The line about how many logos go on, and how many places stay empty."""
+        n = len(self.chosen())
+        text = t("{n} logos, repeated to fill the {m} places", n=n, m=filled) if self.repeat.value and n < min(filled, self.free) else t("Logos used: {n} of {m} available", n=n, m=len(self.logos))
+        return text + (". " + t("Empty places: {n}", n=places - filled) if filled < places else "")
 
     def choose(self, design) -> None:
         self.design = design
@@ -311,33 +374,58 @@ class LogoDesign(Overlay):
     def pick(self) -> None:
         def done(logos):
             self.picked = logos
+            if not self.need and self.repeat.value and len(logos) < self.free:
+                self.repeat.value = False            # who chooses fewer wants the others empty; an opponent's count still has to be met
+                self.repeat.redraw()
             self.write()
-        LogoPicker(self.app, self.logos, self.chosen(), self.places, done)
+        LogoPicker(self.app, self.logos, self.chosen(), self.free, done)
 
     def write(self) -> None:
+        self.show_repeat()
         if self.where_mode == "wing":
             cnt = int(self.wing_count.value)
             self.spots = car_looks.wing_logo_layout(self.dressed.code, self.chosen(), cnt, self.dressed.spoiler)
+            if not self.repeat.value:
+                self.spots = self.spots[:len(self.chosen())]
             stay = [] if (self.wing_replace.value and self.on_wing) else self.dressed.wing
             self.wing_view.set([*stay, *((name, face, x, y, z, LOGO_CM, "", bool(self.down.value)) for name, face, x, y, z, _ in self.spots)])
-            n, places = len(self.chosen()), cnt
-            self.count.set(t("{n} logos, repeated to fill the {m} places", n=n, m=places) if n < places else
-                           t("Logos used: {n} of {m} available", n=n, m=len(self.logos)))
+            self.count.set(self.used(len(self.spots), cnt))
             kept = 0 if self.wing_replace.value else self.on_wing
             fits = kept + len(self.spots) <= car_looks.WING_SLOTS
             self.warn.set("" if fits else t("The game takes {n} vinyls on the rear wing, and this would make {m}.", n=car_looks.WING_SLOTS, m=kept + len(self.spots)))
             self.go.set(enabled=fits)
             return
-        self.spots = car_looks.layout(self.design, self.chosen(), int(self.rows.value), self.same.value, self.dressed.code)
+        arranged = self.design, self.rows.value, self.same.value
+        if arranged != self.arranged:                # other places: the empty ones were of the previous arrangement
+            self.arranged, self.empty = arranged, set()
+        places = car_looks.layout(self.design, self.chosen(), int(self.rows.value), self.same.value, self.dressed.code)
+        self.spots, empty = self.fill(places)
         self.view.set([*([] if self.replace.value and self.on_body else self.dressed.body),
-                       *((name, side, along, up, LOGO_CM, "", bool(self.down.value)) for name, side, along, up in self.spots)])
-        n, places = len(self.chosen()), self.places
-        self.count.set(t("{n} logos, repeated to fill the {m} places", n=n, m=places) if n < places else
-                       t("Logos used: {n} of {m} available", n=n, m=len(self.logos)))
+                       *((name, side, along, up, LOGO_CM, "", bool(self.down.value)) for name, side, along, up in self.spots)],
+                      [] if self.design == "stack" else [p[1:] for p in places], empty)
+        self.count.set(self.used(len(self.spots), len(places)) if self.design != "stack" else t("Logos used: {n} of {m} available", n=1, m=len(self.logos)))
         kept = 0 if self.replace.value else self.on_body
         fits = kept + len(self.spots) <= car_looks.BODY_SLOTS
-        self.warn.set("" if fits else t("The game takes {n} vinyls on the body, and this would make {m}.", n=car_looks.BODY_SLOTS, m=kept + len(self.spots)))
-        self.go.set(enabled=fits)
+        short = self.need and kept + len(self.spots) < self.need
+        self.warn.set(t("The game takes {n} vinyls on the body, and this would make {m}.", n=car_looks.BODY_SLOTS, m=kept + len(self.spots)) if not fits else
+                      t("This opponent asks for {n} vinyls, and this makes {m}.", n=self.need, m=kept + len(self.spots)) if short else "")
+        self.go.set(enabled=fits and bool(self.spots))
+
+    def fill(self, places) -> tuple[list, set]:
+        """The logos in the places that take one, in order, and which places stay empty."""
+        if self.design == "stack":
+            return places, set()
+        logos, each, spots, empty, given = self.chosen(), car_looks.DESIGNS[self.design][1], [], set(self.empty), 0
+        for i, place in enumerate(places):
+            order = i % each if self.same.value else given        # the same on both sides: each place keeps its logo
+            if i in self.empty:
+                continue
+            if order >= len(logos) and not self.repeat.value:
+                empty.add(i)
+                continue
+            spots.append((logos[order % len(logos)], *place[1:]))
+            given += 1
+        return spots, empty
 
     def use(self) -> None:
         if self.where_mode == "wing":
