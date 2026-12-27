@@ -8,7 +8,7 @@ Everything we found about the map of Tokyo Xtreme Racer 2025, read from the game
 
 ## The road in 3D
 
-- **[See it in your browser](roads-preview.stl)**: turn it with the mouse. The roads are drawn 4 times wider here, so that they show from far away.
+- **[See it in your browser](roads-preview.stl)**: turn it with the mouse. Here every road is 90 m wide and the height is 10 times larger, so that they show from far away.
 - **[`roads.obj`](roads.obj)**: the real road, in metres, for Blender and other 3D programs. It is a simple surface, without walls or shoulders. Import it with Forward = Y and Up = Z.
 
 <p align="center"><a href="images/map-top-view.png"><img src="images/map-top-view.png" width="420" alt="The map from above, with each road in its own color"></a></p>
