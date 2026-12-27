@@ -34,13 +34,15 @@ Nas árvores, a cor é multiplicada por (1,2; 1,061; 0,678), o que deixa as folh
 
 ## Árvores planas: `Masb_ImpTree`
 
-16 materiais, 640 usos. São imagens de árvores em folhas planas, já no lugar dentro dos modelos de cada área, por isso não estão em [`placements.csv`](../map/data/placements.csv). Elas preenchem os parques e a beira da pista. A forma está no alfa. Os modelos terminados em `gr` têm as que ficam junto da pista; *kakiwari* quer dizer cenário pintado.
+16 materiais, 643 usos. São imagens de árvores em folhas planas, já no lugar dentro dos modelos de cada área, por isso não estão em [`placements.csv`](../map/data/placements.csv). Elas preenchem os parques e a beira da pista. A forma está no alfa. Os modelos terminados em `gr` têm as que ficam junto da pista; *kakiwari* quer dizer cenário pintado.
 
 ## Veículos parados
 
 `SM_COM_car_A` (9 peças, escala 0,9) e oito caminhões, `SM_COM_Ytruck_A` a `_H` (34 peças, escala de 1,0 a 1,2). São muito simples, menos de 5.000 triângulos somando os nove, com os detalhes desenhados na textura.
 
-Os carros dos estacionamentos usam `MaPA_car_col`:
+No estacionamento de Daikoku há também 212 peças de carros detalhados: sete carros do próprio jogo, com as rodas em peças separadas. A pintura deles usa os shaders dos carros do jogador, que não convertemos, então saem em cinza.
+
+Os carros simples usam `MaPA_car_col`:
 
 | Material | `body_color` | Metálico | Aspereza |
 |---|---|---|---|

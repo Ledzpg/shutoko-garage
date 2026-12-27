@@ -4,9 +4,9 @@
 
 | Item | Amount |
 |---|---|
-| Models | 4,530 (8.5 million triangles, 12.1 million vertices) |
-| Materials | 2,050, built on 40 master materials |
-| Textures | 2,160 |
+| Models | 4,667 (9.1 million triangles, 12.7 million vertices) |
+| Materials | 2,308, built on 61 master materials (about 20 of them only in the parking areas, nearly all for the cars parked at Daikoku) |
+| Textures | 2,425 |
 
 A **master material** holds the shader. Each material (material instance) only fills in its values: which textures, which colors, which numbers. To rebuild the look, make one shader per master and feed it from [`materials.csv`](data/materials.csv).
 
@@ -31,7 +31,7 @@ A **master material** holds the shader. Each material (material instance) only f
 | `_m` | Surface properties (`tex_other`) | DXT1 |
 | `_e` | Light the surface gives off (`tex_emi`) | DXT1 or BC7 |
 
-Formats: 1,462 DXT1, 480 BC7, 130 BC5, 46 DXT5 and 42 in other formats. Most sizes are 128, 256, 512 and 1024 pixels. The trees go up to 4096.
+Formats: 1,495 DXT1, 482 BC7, 144 BC5, 69 DXT5 and 235 in other formats. Most sizes are 128, 256, 512 and 1024 pixels. The trees go up to 4096.
 
 Normal maps are in the DirectX style (Unreal's): only red and green are stored, and blue is calculated. The `.png` files from [`extract_models.py`](scripts/extract_models.py) are already converted to the OpenGL style.
 
@@ -48,19 +48,40 @@ Averages per channel, from 0 to 255:
 | `Tsr_com_aspA_m` (asphalt) | 0 | 224 | 202 |
 | `Tsr_wal_tnl_01_m` (tunnel wall) | 0 | 75 | 211 |
 
-**Likely: R = metallic, G = roughness, B = ambient occlusion.** Metals have R close to 255, concrete and asphalt have 0, and shiny things have a low G. There are exceptions, such as `Tsr_wal_08_m`, a wall with R at 255, and the `_m` textures of the asphalt masters, where R is always 255 and may mean something else.
+**R = metallic, G = roughness, B = ambient occlusion.** The compiled shaders confirm it. R only counts when `mul_metal` is above 0, and the default is 0. That is why `Tsr_wal_08_m`, a concrete wall with R at 255, does not look like metal. The asphalt uses its `_m` textures in another way: see [Roads](roads.md).
+
+## The common formula
+
+Most masters (`Masr_ImpBase`, `MaPA_ImpBase`, `MaPA_joint`, `Masr_Imptnl` and their variants) do this:
+
+```
+uv        = uv * (Uscale, Vscale) + (Ushift, Vshift)
+color     = min(tex_color * mul_color, 1)
+metallic  = tex_other.R * mul_metal
+roughness = tex_other.G * mul_rough                            when mul_rough is below 1
+            G + (mul_rough - 1) * (1 - G)                      when it is 1 or more
+occlusion = tex_other.B
+emission  = tex_emi * mul_emi
+specular  = 0.5
+```
+
+So a `mul_rough` above 1 pushes the surface towards fully rough instead of passing the limit. In `Masr_ImpMask` the roughness is always the simple product, and `spe` is the specular.
 
 ## Common parameters
 
 | Parameter | What it does |
 |---|---|
 | `tex_color`, `tex_normal`, `tex_other`, `tex_emi` | The four textures |
-| `mul_rough` | Multiplies roughness (0.15 to 1.32) |
+| `mul_rough` | Changes roughness (0.15 to 1.32), as in the formula above |
 | `mul_metal` | Multiplies metallic (0 to 1.5) |
 | `normal_intensity` | Normal map strength (0.05 to 10) |
 | `mul_color` | Multiplies the color |
 | `mul_emi` | Multiplies the emitted light (0.04 on dim signs, up to 500 on panels) |
 | `RefractionDepthBias` | Unreal's own setting, no visible use here. Left out of the table |
+
+## Default values
+
+A material only stores what is different from its master. [`masters.csv`](data/masters.csv) has what applies to the rest: 556 starting values of 41 masters (the car ones are not in it). The most common ones are `mul_rough` 0.7, `mul_metal` 0, `normal_intensity` 1, `mul_color` white and `mul_emi` 1. When `tex_other` is missing, the master uses plain white. The two collision masters and the mirror have no parameters.
 
 ## Main master materials
 
@@ -68,20 +89,20 @@ Averages per channel, from 0 to 255:
 
 | Master | Materials | Uses | For |
 |---|---|---|---|
-| `Masr_ImpBase` | 311 | 8,143 | Road structures: walls, pillars, undersides |
-| `Masb_ImpBase` | 134 | 4,410 | Plain building walls |
-| `Masb_ImpWin` | 177 | 3,027 | Buildings with windows drawn on the texture |
-| `Masr_ImpMask` | 124 | 1,901 | Fences and other cut-out parts |
-| `MaPA_ImpBase` | 23 | 1,745 | Shoulders, curbs, parking area ground |
-| `M_NightBuildingA` | 463 | 1,461 | Buildings with fake rooms |
-| `Masr_Imptnl` | 59 | 1,082 | Tunnel walls and lamps |
-| `MaPA_line` | 4 | 1,066 | Lane lines |
+| `Masr_ImpBase` | 328 | 8,284 | Road structures: walls, pillars, undersides |
+| `Masb_ImpBase` | 134 | 4,421 | Plain building walls |
+| `Masb_ImpWin` | 177 | 3,028 | Buildings with windows drawn on the texture |
+| `Masr_ImpMask` | 125 | 1,926 | Fences and other cut-out parts |
+| `MaPA_ImpBase` | 26 | 1,776 | Shoulders, curbs, parking area ground |
+| `M_NightBuildingA` | 470 | 1,473 | Buildings with fake rooms |
+| `Masr_Imptnl` | 60 | 1,092 | Tunnel walls and lamps |
+| `MaPA_line` | 5 | 1,072 | Lane lines |
 | `Masr_ImpKanban` | 392 | 868 | Signs |
-| `Masb_ImpMask` | 31 | 850 | Cut-out parts of buildings |
-| `MaPA_mj` | 81 | 828 | Letters and arrows on the road |
-| `Masr_MSRoad_Wet` | 2 | 724 | Main asphalt |
-| `Masb_ImpTree` | 16 | 640 | Flat trees |
-| `MaPA_joint` | 3 | 598 | Expansion joints and hatched areas |
+| `Masb_ImpMask` | 32 | 853 | Cut-out parts of buildings |
+| `MaPA_mj` | 87 | 848 | Letters and arrows on the road |
+| `Masr_MSRoad_Wet` | 2 | 734 | Main asphalt |
+| `Masb_ImpTree` | 16 | 643 | Flat trees |
+| `MaPA_joint` | 3 | 610 | Expansion joints and hatched areas |
 
 ## Transparency
 
@@ -91,4 +112,13 @@ In `M_NightBuildingA` the alpha is not transparency: see [Buildings](buildings.m
 
 ## Vertex colors
 
-Nearly all road and building models have vertex colors, but on most of them they are plain black (0, 0, 0). We do not know what the shader does with them. Do not multiply the texture by them, or everything turns black.
+**The game ignores the vertex colors on roads and ordinary buildings.** Of the 4,530 expressway models we checked, 4,338 have them: 3,516 are plain black and 822 have other values. But the compiled shaders of 38 of the 42 masters used on the expressway, including the road, wall, tunnel, sign and window ones, do not use them to draw the surface. We checked all their pixel shaders, in the DirectX 11 (SM5) and DirectX 12 (SM6) versions. The colors are probably left over from an earlier version of the material. **In a rebuild, ignore them too:** if you multiply the texture by them, everything turns black.
+
+Four masters do use them:
+
+| Master | Where | What it does with the color |
+|---|---|---|
+| `Masb_zzImpBase` | Distant skyline (`zz_...`) | Baked light: `surface color × (vertex color² × vcl_intensity + ambient)`, added as emitted light. `vcl_intensity` is 0.1 |
+| `MaPA_car_col` | Parked vehicles | The same idea, `vertex color² + (0.04, 0.053, 0.08)`. The colors are black on these models, so only the fixed bluish light is left |
+| `M_Glass_CleanMaster` | Three buildings | Red changes the glass by `1 + (red − 1) × 0.5` (`VertexPaint_Influence`) |
+| `MM_Foliage_Master_01a` | 3D bushes | Red is the ambient occlusion: it darkens the inside of the plant |

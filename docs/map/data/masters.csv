@@ -1,0 +1,557 @@
+master,kind,parameter,default
+MA_Grass,number,Roughness,10
+MA_Grass,number,Brightness,0.3
+MA_Grass,number,Subsurface Saturation,1.2
+MA_Grass,number,Subsurface Strengh,1
+MA_Grass,number,Specular,0.2
+MA_Grass,number,ColorVariation,0.02
+MA_Grass,number,Subsurface ColorVariation,0.02
+MA_Grass,number,Saturation,1
+MA_Grass,number,Normal,0
+MA_Grass,number,Motion Dampening,1
+MA_Grass,number,Trail Strength,0.9
+MA_Grass,number,Bending Radius 1,110
+MA_Grass,number,Bending Strength 1,0.25
+MA_Grass,number,Bending Radius 2,100
+MA_Grass,number,Bending Strength 2,0.25
+MA_Grass,number,Bending Radius 3,80
+MA_Grass,number,Bending Strength 3,0.2
+MA_Grass,number,Wobble Radius,100
+MA_Grass,number,Player Wobble Frequenz,3.4
+MA_Grass,number,Player Wobble Strength,1
+MA_Grass,number,Bending Height,100
+MA_Grass,number,Wobble Frequenz 1,3
+MA_Grass,number,Wobble Strength 1,0.3
+MA_Grass,number,Wobble Frequenz 2,5
+MA_Grass,number,Wobble Strength 2,0.3
+MA_Grass,number,Wobble Frequenz 3,8
+MA_Grass,number,Wobble Strength 3,0.5
+MA_Grass,color,Tint,"(1, 1, 1, 0)"
+MA_Grass,texture,WindTurbulenceVectorAndGustMagnitude,WindTurblenceVectorAndGustMagnitude
+MA_Grass,texture,X-Vector And X-Extent Texture,PP2_rgb_XVect_a_XExtent
+MA_Grass,texture,Position and Index Texture,SimpExPivPos
+MM_Foliage_Master_01a,number,Roughness,0.1
+MM_Foliage_Master_01a,number,Roughness Multi,1
+MM_Foliage_Master_01a,number,Roughness Power,1
+MM_Foliage_Master_01a,number,Texture Coord,1
+MM_Foliage_Master_01a,number,Normal Intensity,1
+MM_Foliage_Master_01a,number,Texture Coord Detail,3
+MM_Foliage_Master_01a,number,Detail Normal Intensity,0.5
+MM_Foliage_Master_01a,number,Subsurface Desat,0
+MM_Foliage_Master_01a,number,Subsurface Thickness Multi,1
+MM_Foliage_Master_01a,number,Subsurface Thickness Power,1
+MM_Foliage_Master_01a,number,Dither Multi,1
+MM_Foliage_Master_01a,number,Dither Power,1
+MM_Foliage_Master_01a,number,Alpha Power,1
+MM_Foliage_Master_01a,number,Alpha Multi,1
+MM_Foliage_Master_01a,number,Distance Transition Range,3
+MM_Foliage_Master_01a,number,Distance Scale,512
+MM_Foliage_Master_01a,number,Alpha Mult Distance,1
+MM_Foliage_Master_01a,number,Wind Strenght,0.15044
+MM_Foliage_Master_01a,number,Wind Weight,0.33628
+MM_Foliage_Master_01a,number,Wind Speed,0.33628
+MM_Foliage_Master_01a,number,Wind Large Int,0
+MM_Foliage_Master_01a,number,Ambient Occlusion Multi,0
+MM_Foliage_Master_01a,number,Wind Speed Sway,1.1
+MM_Foliage_Master_01a,number,Sway Amount Bounds,0.005
+MM_Foliage_Master_01a,number,Wave Offset,0.458
+MM_Foliage_Master_01a,number,Wave Multi,0.256
+MM_Foliage_Master_01a,number,Noise TIling Size,1024
+MM_Foliage_Master_01a,number,Wind Speed Sway B,1.1
+MM_Foliage_Master_01a,number,Wind Sway Noise Multi,1
+MM_Foliage_Master_01a,number,Wind Sway Noise Contrast,1
+MM_Foliage_Master_01a,number,Specular,0.75
+MM_Foliage_Master_01a,number,Roughness Bottom Multi,1.25
+MM_Foliage_Master_01a,number,Ambient Occlusion Contrast,0
+MM_Foliage_Master_01a,number,Transition Blend Amount Add,0.5
+MM_Foliage_Master_01a,number,Transition Blend Amount Multi,1
+MM_Foliage_Master_01a,number,Transition Blend Amount Power,1
+MM_Foliage_Master_01a,number,Wind Size,0.33628
+MM_Foliage_Master_01a,number,Wind Size 2,1024
+MM_Foliage_Master_01a,number,Detail Albedo Blend Amount,0
+MM_Foliage_Master_01a,number,Wind Gust Strength,2
+MM_Foliage_Master_01a,number,Wind Gust Scale,4000
+MM_Foliage_Master_01a,number,Wind Gust Speed,10
+MM_Foliage_Master_01a,number,Albedo Desat,0
+MM_Foliage_Master_01a,color,Albedo Color Tint (Base),"(1, 1, 1, 1)"
+MM_Foliage_Master_01a,color,Subsurface Color Tint (Base),"(1, 0.8461, 0.19861, 1)"
+MM_Foliage_Master_01a,color,Albedo Color Tint (Detail),"(1, 1, 1, 1)"
+MM_Foliage_Master_01a,texture,RMA,TX_Fill_01_RMA
+MM_Foliage_Master_01a,texture,Normal,TX_Fill_01_NRM
+MM_Foliage_Master_01a,texture,Albedo ,TX_Fill_01_ALB
+MM_Foliage_Master_01a,texture,Detail Normal,TX_Fill_01_NRM
+MM_Foliage_Master_01a,texture,Subsurface ,TX_Fill_01_ALB
+MM_Foliage_Master_01a,texture,Movement Masks,None
+MM_Foliage_Master_01a,texture,Albedo (Detail),None
+MM_MasterMaterial_01a,number,Roughness,0.1
+MM_MasterMaterial_01a,number,Roughness Multi,1
+MM_MasterMaterial_01a,number,Roughness Power,1
+MM_MasterMaterial_01a,number,Texture Coord,1
+MM_MasterMaterial_01a,number,Height Ratio Offset,0.05
+MM_MasterMaterial_01a,number,Cloth Power,6
+MM_MasterMaterial_01a,number,Cloth Edge Brightness,0.8
+MM_MasterMaterial_01a,number,Cloth Core Darkness,0.8
+MM_MasterMaterial_01a,number,Normal Intensity,1
+MM_MasterMaterial_01a,number,Texture Coord Detail,3
+MM_MasterMaterial_01a,number,Detail Normal Intensity,0.5
+MM_MasterMaterial_01a,number,Texture Coord Dust,2
+MM_MasterMaterial_01a,number,Dust Contrast,1
+MM_MasterMaterial_01a,number,Dust Amount,1
+MM_MasterMaterial_01a,number,Dust AO Influence,0
+MM_MasterMaterial_01a,number,Dust Mask Influence,0
+MM_MasterMaterial_01a,number,Opacity,1
+MM_MasterMaterial_01a,number,SS Power,1
+MM_MasterMaterial_01a,number,Tint Mask Contrast,1
+MM_MasterMaterial_01a,number,Tint Mask Multi,1
+MM_MasterMaterial_01a,number,Dither Multi,1
+MM_MasterMaterial_01a,number,Metalness Value,1
+MM_MasterMaterial_01a,number,Reflection Blur,1
+MM_MasterMaterial_01a,number,Fake Reflection Brightness,0.2
+MM_MasterMaterial_01a,number,Fake Reflection Desaturation,0.5
+MM_MasterMaterial_01a,number,Opacity Add from Reflection,1
+MM_MasterMaterial_01a,number,Alpha Contrast,0
+MM_MasterMaterial_01a,number,Alpha Add,0
+MM_MasterMaterial_01a,number,Alpha Multi,1
+MM_MasterMaterial_01a,number,Max Expensive Steps Debug Color,32
+MM_MasterMaterial_01a,number,Min Steps POM,16
+MM_MasterMaterial_01a,number,Max Steps POM,32
+MM_MasterMaterial_01a,number,POM Midpoint,0.5
+MM_MasterMaterial_01a,number,Texture Coord X,1
+MM_MasterMaterial_01a,number,Texture Coord Y,1
+MM_MasterMaterial_01a,color,Albedo Color Tint (Base),"(1, 1, 1, 1)"
+MM_MasterMaterial_01a,color,Base Color Tint (Mask),"(1, 1, 1, 1)"
+MM_MasterMaterial_01a,color,Base Color Tint (Green),"(0, 1, 0.087874, 1)"
+MM_MasterMaterial_01a,color,Base Color Tint (Red),"(1, 0, 0, 1)"
+MM_MasterMaterial_01a,color,Base Color Tint (Blue),"(0, 0.29587, 1, 1)"
+MM_MasterMaterial_01a,color,Dust Tint,"(0.69792, 0.60854, 0.58523, 1)"
+MM_MasterMaterial_01a,color,SS Color Multi,"(0, 0, 0, 1)"
+MM_MasterMaterial_01a,color,Fake Reflection TInt,"(1, 1, 1, 0)"
+MM_MasterMaterial_01a,color,Base Color Tint (Alpha),"(0, 1, 0.087874, 1)"
+MM_MasterMaterial_01a,color,Heightmap Channel POM,"(1, 0, 0, 0)"
+MM_MasterMaterial_01a,texture,RMA,TX_Fill_01_RMA
+MM_MasterMaterial_01a,texture,Normal,TX_Fill_01_NRM
+MM_MasterMaterial_01a,texture,Albedo ,TX_Fill_01_ALB
+MM_MasterMaterial_01a,texture,Opacity Map,TX_Fill_01_RMA
+MM_MasterMaterial_01a,texture,Height,TX_Fill_01_RMA
+MM_MasterMaterial_01a,texture,Detail Normal,TX_Fill_01_NRM
+MM_MasterMaterial_01a,texture,Albedo Multi Tint Mask ,TX_Fill_01_RMA
+MM_MasterMaterial_01a,texture,Fuzzy Shading Mask ,TX_Fill_01_RMA
+MM_MasterMaterial_01a,texture,SS,TX_Fill_01_ALB
+MM_MasterMaterial_01a,texture,Reflection Cubemap,Desert_Outer_HDR
+M_Glass_CleanMaster,number,Metallic,0.75
+M_Glass_CleanMaster,number,Opacity,0.1
+M_Glass_CleanMaster,number,Fresnel_Falloff,10
+M_Glass_CleanMaster,number,Refraction,1.1
+M_Glass_CleanMaster,number,Roughness,0
+M_Glass_CleanMaster,number,OpacityOverride (0-1),0
+M_Glass_CleanMaster,number,VertexPaint_Influence (0-1),1
+M_Glass_CleanMaster,number,DetailNormal_Intensity,0
+M_Glass_CleanMaster,number,RefractionOverwrite (0-1),0
+M_Glass_CleanMaster,number,DetailNormal_Offset_X,1
+M_Glass_CleanMaster,number,DetailNormal_Offset_Y,1
+M_Glass_CleanMaster,number,DetailNormal_Tile,1
+M_Glass_CleanMaster,number,ObjNormal_Intensity,0
+M_Glass_CleanMaster,number,ReflectionBoost (0-1),0
+M_Glass_CleanMaster,number,DetailNormal_Rotation (0-360),0
+M_Glass_CleanMaster,number,RoughnessOverride (0-1),0
+M_Glass_CleanMaster,color,Color,"(0.88607, 0.915, 0.90611, 1)"
+M_Glass_CleanMaster,color,Color2,"(0.1296, 0.32, 0.21309, 1)"
+M_Glass_CleanMaster,texture,ObjMask,T_Default_MacroVariation
+M_Glass_CleanMaster,texture,DetailNormal,Grid_N
+M_Glass_CleanMaster,texture,ObjNormal,DefaultNormal
+M_Glass_CleanMaster,texture,ReflectionBoost_Texture,T_HDR_Test
+M_Glass_CleanMaster,texture,Building_tex,T_181_2_3_Tex
+M_Glass_CleanMaster,texture,Window_mask,Black
+M_NightBuildingA,number,Number of V,4
+M_NightBuildingA,number,Number of U,4
+M_NightBuildingA,number,Lighting Mask Repeat_V,64
+M_NightBuildingA,number,Interior Scale_Y,1.1
+M_NightBuildingA,number,Interior Scale_X,1
+M_NightBuildingA,number,Interior Offset_Y,0
+M_NightBuildingA,number,Interior Offset_X,0
+M_NightBuildingA,number,Interior Scale_Z,2
+M_NightBuildingA,number,Window Size_Y,2
+M_NightBuildingA,number,Window Size_X,4
+M_NightBuildingA,number,Storey Height,300
+M_NightBuildingA,number,Storey Mask Offset,0
+M_NightBuildingA,number,Lighting Mask POW,0.7
+M_NightBuildingA,number,Lighting Mask Multiply,1
+M_NightBuildingA,number,Light Emissive,1
+M_NightBuildingA,number,Interior Repeat_U,0.52
+M_NightBuildingA,number,Lighting Mask Repeat_U,4
+M_NightBuildingA,number,Lighting Mask Alpha Offest,0
+M_NightBuildingA,number,Curtain of V,4
+M_NightBuildingA,number,Curtain of U,4
+M_NightBuildingA,number,Curtain Interior Scale_X,2
+M_NightBuildingA,number,Curtain Offset_Y,0
+M_NightBuildingA,number,Curtain Offset_X,0
+M_NightBuildingA,number,Curtain Interior Scale_Y,1
+M_NightBuildingA,number,Curtain Opacity,0.03
+M_NightBuildingA,number,Glass Color Lerp,0.8
+M_NightBuildingA,number,Interior POW,1.5
+M_NightBuildingA,number,Interior Brightness,3
+M_NightBuildingA,number,Glass Roughness,0
+M_NightBuildingA,number,Glass Metallic,0.7
+M_NightBuildingA,number,Glass Sprcular,1
+M_NightBuildingA,number,Lighting Mask Saturation,1.1
+M_NightBuildingA,number,Curtain brightness,1.2
+M_NightBuildingA,number,Lighting Mask Random Offest,0
+M_NightBuildingA,number,Interior  Mix,0.3
+M_NightBuildingA,number,Fix UV Index,7
+M_NightBuildingA,number,emi_keikoutou,40
+M_NightBuildingA,color,Lights Overlay Color,"(0.5, 0.5, 0.5, 1)"
+M_NightBuildingA,color,Glass Color,"(0.064803, 0.099899, 0.099899, 1)"
+M_NightBuildingA,color,wall_tint,"(1, 1, 1, 1)"
+M_NightBuildingA,texture,Interior Texture,T_Offices_01a
+M_NightBuildingA,texture,Lighting Mask,T_LightingMask_08
+M_NightBuildingA,texture,Curtain Texture,T_Curtain_02
+M_NightBuildingA,texture,Window Mask,Black
+M_NightBuildingA,texture,Building Tex,Black
+M_NightBuildingA,texture,nml,Tsr_wal_08_n
+MaPA_ImpBase,number,mul_metal,0
+MaPA_ImpBase,number,mul_rough,0.7
+MaPA_ImpBase,number,normal_intensity,1
+MaPA_ImpBase,number,Uscale,1
+MaPA_ImpBase,number,Vscale,1
+MaPA_ImpBase,number,Ushift,0
+MaPA_ImpBase,number,Vshift,0
+MaPA_ImpBase,color,mul_emi,"(1, 1, 1, 1)"
+MaPA_ImpBase,color,mul_color,"(1, 1, 1, 1)"
+MaPA_ImpBase,texture,tex_color,Tdf_sRGB_alfa
+MaPA_ImpBase,texture,tex_normal,Tdf_normal
+MaPA_ImpBase,texture,tex_other,Tdf_liner_100
+MaPA_ImpBase,texture,tex_emi,Tdf_sRGB_black
+MaPA_ImpGrass,number,Uscale,1
+MaPA_ImpGrass,number,Vscale,1
+MaPA_ImpGrass,number,Ushift,0
+MaPA_ImpGrass,number,Vshift,0
+MaPA_ImpGrass,number,normal_intensity,1
+MaPA_ImpGrass,number,spe,0
+MaPA_ImpGrass,color,Tint,"(0.3, 0.24335, 0.19219, 1)"
+MaPA_ImpGrass,texture,tex_normal,gl1_ground_V_normal
+MaPA_ImpGrass,texture,tex,gl1_ground_V_albedo
+MaPA_car_col,number,mul_metal,1
+MaPA_car_col,number,mul_rough,0.7
+MaPA_car_col,number,normal_intensity,1
+MaPA_car_col,number,Uscale,1
+MaPA_car_col,number,Vscale,1
+MaPA_car_col,number,Ushift,0
+MaPA_car_col,number,Vshift,0
+MaPA_car_col,number,Param_light,1
+MaPA_car_col,number,Param_shadow,0
+MaPA_car_col,color,mul_emi,"(1, 1, 1, 1)"
+MaPA_car_col,color,body_color,"(0, 0, 1, 1)"
+MaPA_car_col,texture,tex_normal,Tdf_normal
+MaPA_car_col,texture,tex_other,Tdf_liner_100
+MaPA_car_col,texture,tex_emi,Tdf_sRGB_black
+MaPA_joint,number,mul_metal,0
+MaPA_joint,number,mul_rough,0.7
+MaPA_joint,number,normal_intensity,1
+MaPA_joint,number,Uscale,1
+MaPA_joint,number,Vscale,1
+MaPA_joint,number,Ushift,0
+MaPA_joint,number,Vshift,0
+MaPA_joint,color,mul_emi,"(1, 1, 1, 1)"
+MaPA_joint,color,mul_color,"(1, 1, 1, 1)"
+MaPA_joint,texture,tex_color,Tdf_sRGB_alfa
+MaPA_joint,texture,tex_normal,Tdf_normal
+MaPA_joint,texture,tex_other,Tdf_liner_100
+MaPA_joint,texture,tex_emi,Tdf_sRGB_black
+MaPA_line,number,mul_rough,0.5
+MaPA_line,number,spe,0.5
+MaPA_line,color,mul_color,"(0.45, 0.45, 0.45, 1)"
+MaPA_line,texture,tex_normal,Tdf_normal
+MaPA_line,texture,tex_other,Tdf_liner_100
+MaPA_line,texture,tex_color,Tdf_sRGB_alfa
+MaPA_mj,number,mul_rough,0.4
+MaPA_mj,number,spe,0.5
+MaPA_mj,number,mul_metal,0
+MaPA_mj,color,mul_color,"(0.6, 0.6, 0.6, 1)"
+MaPA_mj,texture,tex_normal,Tdf_normal
+MaPA_mj,texture,tex_other,Tdf_liner_100
+MaPA_mj,texture,tex_color,Tdf_sRGB_alfa
+Ma_MK_,number,emi,10
+Maef_MSprite_TownLight,number,spr_scale,1
+Maef_MSprite_TownLight,number,spr_zoffset,0.3
+Maef_MSprite_TownLight,number,near,1
+Maef_MSprite_TownLight,number,far,300
+Maef_MSprite_TownLight,number,offset_scale,0.1
+Maef_MSprite_TownLight,number,intensity_near,100
+Maef_MSprite_TownLight,number,intensity_far,0.2
+Maef_MSprite_TownLight,number,center_intensity,100
+Maef_MSprite_TownLight,number,center_near_scale,0.1
+Maef_MSprite_TownLight,number,center_far_scale,0.1
+Maef_MSprite_TownLight,color,emi_color,"(10, 2, 2, 1)"
+Maef_MSprite_Xfade,number,spr_scale,0
+Maef_MSprite_Xfade,number,spr_rot1,0.125
+Maef_MSprite_Xfade,number,X_scale,1
+Maef_MSprite_Xfade,number,Z_scale,1
+Maef_MSprite_Xfade,number,spr_zoffset,0
+Maef_MSprite_Xfade,number,spr_rot2,0.125
+Maef_MSprite_Xfade,number,Fade,100
+Maef_MSprite_Xfade,color,mul_color1,"(1, 1, 1, 1)"
+Maef_MSprite_Xfade,color,mul_color2,"(1, 1, 1, 1)"
+Maef_MSprite_Xfade,texture,tex_color,Tdf_Halo01
+Maef_MSprite_Xfade,texture,tex_color2,Tdf_Halo02
+Maef_MSprite_Xrot,number,spr_scale,0
+Maef_MSprite_Xrot,number,spr_rot1,0.125
+Maef_MSprite_Xrot,number,X_scale,1
+Maef_MSprite_Xrot,number,Z_scale,1
+Maef_MSprite_Xrot,number,spr_zoffset,0
+Maef_MSprite_Xrot,number,spr_rot2,0.125
+Maef_MSprite_Xrot,color,mul_color1,"(1, 1, 1, 1)"
+Maef_MSprite_Xrot,color,mul_color2,"(1, 1, 1, 1)"
+Maef_MSprite_Xrot,texture,tex_color,Tdf_Halo01
+Maef_MSprite_Xrot,texture,tex_color2,Tdf_Halo02
+Maef_stparrow,number,shift_U,0.1
+Maef_stparrow,number,shift_V,0.1
+Maef_stparrow,color,mul_color,"(1, 1, 1, 1)"
+Maef_stparrow,texture,tex_color,Tdf_sRGB_alfa
+Maef_stpback,number,cycle,1
+Maef_stpback,color,mul_color,"(1, 1, 1, 1)"
+Maef_stpback,texture,tex_color,Tdf_sRGB_alfa
+Masb_ImpBase,number,s,1.5
+Masb_ImpBase,number,grad,15
+Masb_ImpBase,color,mul_color,"(1, 1, 1, 1)"
+Masb_ImpBase,color,mul_emi,"(50, 50, 50, 1)"
+Masb_ImpBase,texture,nml,Tsr_wal_08_n
+Masb_ImpBase,texture,tex_color,Tdf_sRGB_alfa
+Masb_ImpBase,texture,tex_normal,Tdf_normal
+Masb_ImpBase,texture,tex_emi,Tdf_sRGB_black
+Masb_ImpMask,number,Rough,2
+Masb_ImpMask,color,mul_emi,"(50, 50, 50, 1)"
+Masb_ImpMask,color,mul_color,"(1, 1, 1, 1)"
+Masb_ImpMask,texture,tex_color,Tdf_sRGB_alfa
+Masb_ImpMask,texture,tex_normal,Tdf_normal
+Masb_ImpMask,texture,tex_emi,Tdf_sRGB_black
+Masb_ImpMask,texture,nml,Tsr_wal_08_n
+Masb_ImpMask_s,number,Spec,0.3
+Masb_ImpMask_s,number,Rough,2
+Masb_ImpMask_s,color,mul_color,"(1, 1, 1, 1)"
+Masb_ImpMask_s,color,mul_emi,"(1, 1, 1, 1)"
+Masb_ImpMask_s,texture,tex_color,Tdf_sRGB_alfa
+Masb_ImpMask_s,texture,tex_normal,Tdf_normal
+Masb_ImpMask_s,texture,tex_emi,Tdf_sRGB_black
+Masb_ImpMask_s,texture,nml,Tsr_wal_08_n
+Masb_ImpTree,number,rough,0.35
+Masb_ImpTree,color,mul_emi,"(50, 50, 50, 1)"
+Masb_ImpTree,color,mul_color,"(1, 1, 1, 1)"
+Masb_ImpTree,texture,tex_normal,Tdf_normal
+Masb_ImpTree,texture,tex_color,Tdf_sRGB_alfa
+Masb_ImpTree,texture,tex_emi,Tdf_sRGB_black
+Masb_ImpWin,number,spec,0.3
+Masb_ImpWin,number,env_intensity,0.004
+Masb_ImpWin,number,amb_intensity,0.05
+Masb_ImpWin,number,vcl_intensity,1
+Masb_ImpWin,number,rough_Wall,1
+Masb_ImpWin,number,rough_Window,0.05
+Masb_ImpWin,number,WinN_intensity,0.03
+Masb_ImpWin,number,WinN_Urep,2
+Masb_ImpWin,number,WinN_Vrep,1
+Masb_ImpWin,color,mul_emi,"(300, 300, 300, 1)"
+Masb_ImpWin,color,mul_color,"(1, 1, 1, 1)"
+Masb_ImpWin,texture,tex_color,Tdf_sRGB_alfa
+Masb_ImpWin,texture,win_nml,Tsb_Winnor_b
+Masb_ImpWin,texture,tex_emi,Tdf_sRGB_black
+Masb_ImpWin,texture,wall_nml,Tsr_wal_08_n
+Masb_KouRed,number,offset_scale,0.25
+Masb_KouRed,number,near,100
+Masb_KouRed,number,far,5000
+Masb_KouRed,number,cycle_sec,2
+Masb_KouRed,number,folloff_near,1000
+Masb_KouRed,number,intensity_near,30
+Masb_KouRed,number,intensity_far,0.2
+Masb_KouRed,number,constant,4
+Masb_KouRed,number,hight,0
+Masb_KouRed,number,folloff_far,2000
+Masb_KouRed,number,cycle_scale_V,0
+Masb_KouRed,color,color_emi,"(1, 0, 0.05, 1)"
+Masb_KouRed,color,color_min,"(0.01, 0.01, 0.01, 1)"
+Masb_UnLit,color,mul_color,"(1, 1, 1, 1)"
+Masb_UnLit,texture,tex_color,Tdf_sRGB_50
+Masb_zzImpBase,number,rough_Wall,0.5
+Masb_zzImpBase,number,vcl_intensity,0.3
+Masb_zzImpBase,number,amb_intensity,0.3
+Masb_zzImpBase,color,mul_color,"(1, 1, 1, 1)"
+Masb_zzImpBase,color,mul_emi,"(1, 1, 1, 1)"
+Masb_zzImpBase,texture,tex_color,Tdf_sRGB_alfa
+Masb_zzImpBase,texture,tex_normal,Tdf_normal
+Masb_zzImpBase,texture,tex_emi,Tdf_sRGB_black
+Masb_zzImpWin,number,Param,0.4
+Masb_zzImpWin,number,Param,1
+Masb_zzImpWin,number,vcl_intensity,0.1
+Masb_zzImpWin,number,rough_Wall,0.5
+Masb_zzImpWin,number,rough_Window,0.1
+Masb_zzImpWin,number,amb_intensity,10
+Masb_zzImpWin,color,mul_emi,"(100, 100, 100, 1)"
+Masb_zzImpWin,color,mul_color,"(1, 1, 1, 1)"
+Masb_zzImpWin,texture,tex_color,Tdf_sRGB_alfa
+Masb_zzImpWin,texture,tex_normal,Tdf_normal
+Masb_zzImpWin,texture,tex_emi,Tdf_sRGB_falloff_2
+Masb_zzImpWin,texture,nml,Tsr_wal_08_n
+Masr_ImpAnim,number,Anim_speed,0.5
+Masr_ImpAnim,number,koma_tate,4
+Masr_ImpAnim,number,koma_yoko,1
+Masr_ImpAnim,color,mul_emi,"(50, 50, 50, 1)"
+Masr_ImpAnim,texture,tex_color,Tdf_sRGB_alfa
+Masr_ImpAnim,texture,tex_emi,Tdf_sRGB_black
+Masr_ImpAnim_add,number,Anim_speed,0.5
+Masr_ImpAnim_add,number,koma_tate,4
+Masr_ImpAnim_add,number,koma_yoko,1
+Masr_ImpAnim_add,color,mul_emi,"(1, 1, 1, 1)"
+Masr_ImpAnim_add,texture,tex_color,Tdf_sRGB_alfa
+Masr_ImpAnim_add,texture,tex_emi,Tdf_sRGB_black
+Masr_ImpAnim_sc,color,mul_emi,"(50, 50, 50, 1)"
+Masr_ImpAnim_sc,color,Anim_speed,"(0.5, 0, 0, 1)"
+Masr_ImpAnim_sc,texture,tex_color,Tdf_sRGB_alfa
+Masr_ImpAnim_sc,texture,tex_emi,Tdf_sRGB_black
+Masr_ImpBase,number,mul_metal,0
+Masr_ImpBase,number,mul_rough,0.7
+Masr_ImpBase,number,normal_intensity,1
+Masr_ImpBase,number,Uscale,1
+Masr_ImpBase,number,Vscale,1
+Masr_ImpBase,number,Ushift,0
+Masr_ImpBase,number,Vshift,0
+Masr_ImpBase,color,mul_emi,"(1, 1, 1, 1)"
+Masr_ImpBase,color,mul_color,"(1, 1, 1, 1)"
+Masr_ImpBase,texture,tex_color,Tdf_sRGB_alfa
+Masr_ImpBase,texture,tex_normal,Tdf_normal
+Masr_ImpBase,texture,tex_other,Tdf_liner_100
+Masr_ImpBase,texture,tex_emi,Tdf_sRGB_black
+Masr_ImpBase_shadow,number,mul_metal,0
+Masr_ImpBase_shadow,number,mul_rough,0.7
+Masr_ImpBase_shadow,number,normal_intensity,1
+Masr_ImpBase_shadow,number,Uscale,1
+Masr_ImpBase_shadow,number,Vscale,1
+Masr_ImpBase_shadow,number,Ushift,0
+Masr_ImpBase_shadow,number,Vshift,0
+Masr_ImpBase_shadow,color,mul_emi,"(1, 1, 1, 1)"
+Masr_ImpBase_shadow,color,shadow_col,"(0.2, 0.2, 0.2, 1)"
+Masr_ImpBase_shadow,color,mul_color,"(1, 1, 1, 1)"
+Masr_ImpBase_shadow,texture,tex_normal,Tdf_normal
+Masr_ImpBase_shadow,texture,tex_other,Tdf_liner_100
+Masr_ImpBase_shadow,texture,tex_emi,Tdf_sRGB_black
+Masr_ImpBase_shadow,texture,tex_color,Tdf_sRGB_black
+Masr_ImpBase_shadow,texture,tex_shadow,Tdf_sRGB_alfa
+Masr_ImpKanban,number,Range,15000
+Masr_ImpKanban,number,FacingSharpness,4
+Masr_ImpKanban,number,ConeSharpness,100
+Masr_ImpKanban,number,Gain,100
+Masr_ImpKanbanMask,number,Range,15000
+Masr_ImpKanbanMask,number,FacingSharpness,4
+Masr_ImpKanbanMask,number,ConeSharpness,100
+Masr_ImpKanbanMask,number,Gain,100
+Masr_ImpMask,number,spe,0.5
+Masr_ImpMask,number,mul_metal,0
+Masr_ImpMask,number,mul_rough,0.7
+Masr_ImpMask,color,mul_emi,"(1, 1, 1, 1)"
+Masr_ImpMask,texture,tex_color,Tdf_sRGB_alfa
+Masr_ImpMask,texture,tex_normal,Tdf_normal
+Masr_ImpMask,texture,tex_other,Tdf_liner_100
+Masr_ImpMask,texture,tex_emi,Tdf_sRGB_black
+Masr_ImpMask_w,number,spe,0.5
+Masr_ImpMask_w,number,mul_metal,0
+Masr_ImpMask_w,number,mul_rough,0.7
+Masr_ImpMask_w,color,mul_emi,"(1, 1, 1, 1)"
+Masr_ImpMask_w,texture,tex_color,Tdf_sRGB_alfa
+Masr_ImpMask_w,texture,tex_normal,Tdf_normal
+Masr_ImpMask_w,texture,tex_other,Tdf_liner_100
+Masr_ImpMask_w,texture,tex_emi,Tdf_sRGB_black
+Masr_Imptnl,number,mul_metal,0
+Masr_Imptnl,number,mul_rough,0.7
+Masr_Imptnl,number,normal_intensity,1
+Masr_Imptnl,number,Uscale,1
+Masr_Imptnl,number,Vscale,1
+Masr_Imptnl,number,Ushift,0
+Masr_Imptnl,number,Vshift,0
+Masr_Imptnl,number,Light_Index,0
+Masr_Imptnl,color,emi_col,"(1, 1, 1, 1)"
+Masr_Imptnl,color,mul_color,"(1, 1, 1, 1)"
+Masr_Imptnl,texture,tex_color,Tdf_sRGB_alfa
+Masr_Imptnl,texture,tex_normal,Tdf_normal
+Masr_Imptnl,texture,tex_other,Tdf_liner_100
+Masr_Imptnl,texture,tex_emi,Tdf_sRGB_black
+Masr_Imptnl_mask,number,mul_metal,0
+Masr_Imptnl_mask,number,mul_rough,0.7
+Masr_Imptnl_mask,number,normal_intensity,1
+Masr_Imptnl_mask,number,Uscale,1
+Masr_Imptnl_mask,number,Vscale,1
+Masr_Imptnl_mask,number,Ushift,0
+Masr_Imptnl_mask,number,Vshift,0
+Masr_Imptnl_mask,number,Light_Index,0
+Masr_Imptnl_mask,color,emi_col,"(1, 1, 1, 1)"
+Masr_Imptnl_mask,color,mul_color,"(1, 1, 1, 1)"
+Masr_Imptnl_mask,texture,tex_color,Tdf_sRGB_alfa
+Masr_Imptnl_mask,texture,tex_normal,Tdf_normal
+Masr_Imptnl_mask,texture,tex_other,Tdf_liner_100
+Masr_Imptnl_mask,texture,tex_emi,Tdf_sRGB_black
+Masr_MSRoad,number,Min Roughness,0
+Masr_MSRoad,number,Max Roughness,1
+Masr_MSRoad,number,Normal Strength,1
+Masr_MSRoad,number,Base Specular,0.5
+Masr_MSRoad,number,Specular From Albedo Override,0
+Masr_MSRoad,number,AO Strength,1
+Masr_MSRoad,number,Rotation Angle,0
+Masr_MSRoad,color,SSS Color,"(0.60403, 0.99005, 1, 1)"
+Masr_MSRoad,color,SSS Controls,"(0, 1, 1, 1)"
+Masr_MSRoad,color,Albedo Tint,"(1, 1, 1, 1)"
+Masr_MSRoad,color,Specular - Desaturation,"(0.5, 0.5, 0.5, 1)"
+Masr_MSRoad,color,Albedo Controls,"(1, 1, 1, 0)"
+Masr_MSRoad,color,Metallic Controls,"(1, 0, 1, 1)"
+Masr_MSRoad,color,Tiling/Offset,"(1, 1, 0, 0)"
+Masr_MSRoad,texture,Transmission,Black
+Masr_MSRoad,texture,Albedo,T_Rough_Asphalt_vewncdffw_2K_D
+Masr_MSRoad,texture,Normal,T_Rough_Asphalt_vewncdffw_2K_N
+Masr_MSRoad,texture,Metalness,BlackPlaceholder
+Masr_MSRoad,texture,ARD,T_RoughAsphalt_vewncdffw_2K_ORDp
+Masr_MSRoad,texture,Wadachi,Tsr_road_01_m
+Masr_MSRoad_Wet,number,Min Roughness,0
+Masr_MSRoad_Wet,number,Max Roughness,1
+Masr_MSRoad_Wet,number,Normal Strength,1
+Masr_MSRoad_Wet,number,Base Specular,0.5
+Masr_MSRoad_Wet,number,Specular From Albedo Override,0
+Masr_MSRoad_Wet,number,AO Strength,1
+Masr_MSRoad_Wet,number,Rotation Angle,0
+Masr_MSRoad_Wet,number,Scaling_Color,0.04
+Masr_MSRoad_Wet,number,Scaling_Roughness,0.04
+Masr_MSRoad_Wet,number,Param_Col,0
+Masr_MSRoad_Wet,color,SSS Color,"(0.60403, 0.99005, 1, 1)"
+Masr_MSRoad_Wet,color,SSS Controls,"(0, 1, 1, 1)"
+Masr_MSRoad_Wet,color,Albedo Tint,"(1, 1, 1, 1)"
+Masr_MSRoad_Wet,color,Specular - Desaturation,"(0.5, 0.5, 0.5, 1)"
+Masr_MSRoad_Wet,color,Albedo Controls,"(1, 1, 1, 0)"
+Masr_MSRoad_Wet,color,Metallic Controls,"(1, 0, 1, 1)"
+Masr_MSRoad_Wet,color,Tiling/Offset,"(1, 1, 0, 0)"
+Masr_MSRoad_Wet,texture,Transmission,Black
+Masr_MSRoad_Wet,texture,Albedo,T_Rough_Asphalt_vewncdffw_2K_D
+Masr_MSRoad_Wet,texture,Normal,T_Rough_Asphalt_vewncdffw_2K_N
+Masr_MSRoad_Wet,texture,Metalness,BlackPlaceholder
+Masr_MSRoad_Wet,texture,ARD,T_RoughAsphalt_vewncdffw_2K_ORDp
+Masr_MSRoad_Wet,texture,Wadachi,Tsr_road_01_m
+Standard_MasterMaterial,number,Normal Intensity,0
+Standard_MasterMaterial,number,Roughness Intensity,1
+Standard_MasterMaterial,number,Tiling,1
+Standard_MasterMaterial,number,Crop Y,1
+Standard_MasterMaterial,number,Crop X,1
+Standard_MasterMaterial,number,Metallic,0
+Standard_MasterMaterial,number,Displacement Offset,1
+Standard_MasterMaterial,number,Displacement Multiplier,2
+Standard_MasterMaterial,number,Overlay Intensity,1
+Standard_MasterMaterial,color,Color Overlay,"(0.5, 0.5, 0.5, 1)"
+Standard_MasterMaterial,texture,Normal,DefaultNormal
+Standard_MasterMaterial,texture,Roughness,DefaultWhiteGrid
+Standard_MasterMaterial,texture,Metallic,DefaultWhiteGrid
+Standard_MasterMaterial,texture,Displacement,DefaultWhiteGrid
+Standard_MasterMaterial,texture,Albedo,DefaultDiffuse
+Standard_MasterMaterial,texture,mask,tjtmba1cw_8K_Opacity
+MPC_Masr_Tnl_emi,number,Emi_base (Light_Index 0),1
+MPC_Masr_Tnl_emi,number,Emi_tnl1 (Light_Index 1),2000
+MPC_Masr_Tnl_emi,number,Emi_tnl2 (Light_Index 2),2500
+MPC_Masr_Tnl_emi,number,Emi_tnl3 (Light_Index 3),1000
+MPC_Masr_Tnl_emi,number,Emi_tnl4 (Light_Index 4),500
+MPC_Masr_Tnl_emi,number,Emi_tnl5 (Light_Index 5),300
+MPC_Masr_Tnl_emi,number,Emi_tnlwall1 (Light_Index 6),40
+MPC_Masr_Tnl_emi,number,Emi_tnlwall2 (Light_Index 7),80
+MPC_Masr_Tnl_emi,number,Emi_tnlwall3 (Light_Index 8),30
+MPC_Masr_Tnl_emi,number,Emi_tnlwall4 (Light_Index 9),150
+MPC_Masr_Tnl_emi,number,Emi_tnlwall5 (Light_Index 10),10

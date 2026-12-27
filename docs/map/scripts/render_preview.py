@@ -4,6 +4,7 @@ Usage, after extract_models.py:
   python render_preview.py --export C:/shutoko-export --route "C1 inner" --point 200 out.png
   python render_preview.py --export C:/shutoko-export --route "C1 outer" --point 1500 --day out.png
   python render_preview.py --export C:/shutoko-export --camera 1350 3330 22 --target 1610 3860 35 out.png
+  python render_preview.py --export C:/shutoko-export --area daikoku --camera 0 -60 12 --target 0 0 2 out.png
   python render_preview.py --list                    names and lengths of the routes
 
 Needs: pip install numpy pillow numba   (the first run takes longer, because numba compiles the code)
@@ -21,12 +22,14 @@ import json
 import math
 import os
 import struct
+from itertools import chain
 from pathlib import Path
 
 import numba as nb
 import numpy as np
 from PIL import Image, ImageFilter
 
+from extract_models import SECOND_UV
 from rebuild_in_blender import blender_matrix
 
 DATA = Path(__file__).resolve().parent.parent / "data"
@@ -90,8 +93,10 @@ def texel(u, v, start, w, h):
 
 
 @nb.njit(cache=True, fastmath=True)
-def draw(xy, inv, uv, normals, tex, t0, tw, th, tn, cut, emi, e0, ew, eh, en, strength, rooms, color, normal, glow, depth):
-    """Draws triangles. inv = 1 / distance. rooms = seed for the lit windows of a building, 0 = not a building."""
+def draw(xy, inv, uv, normals, tex, t0, tw, th, tn, cut, behind, emi, e0, ew, eh, en, strength, rooms, color, normal, glow, depth):
+    """Draws triangles. inv = 1 / distance. rooms = seed for the lit windows of a building, 0 = not a building.
+
+    uv = channel of the color, then channel of the light. behind = the light only shows through the glass (alpha 0)."""
     rows, columns = depth.shape
     for t in range(len(inv)):
         x0, y0, x1, y1, x2, y2 = xy[t, 0, 0], xy[t, 0, 1], xy[t, 1, 0], xy[t, 1, 1], xy[t, 2, 0], xy[t, 2, 1]
@@ -101,6 +106,8 @@ def draw(xy, inv, uv, normals, tex, t0, tw, th, tn, cut, emi, e0, ew, eh, en, st
         z0, z1, z2 = inv[t]
         uv_area = ((uv[t, 1, 0] - uv[t, 0, 0]) * (uv[t, 2, 1] - uv[t, 0, 1])
                    - (uv[t, 2, 0] - uv[t, 0, 0]) * (uv[t, 1, 1] - uv[t, 0, 1]))
+        light_area = ((uv[t, 1, 2] - uv[t, 0, 2]) * (uv[t, 2, 3] - uv[t, 0, 3])
+                      - (uv[t, 2, 2] - uv[t, 0, 2]) * (uv[t, 1, 3] - uv[t, 0, 3]))
         for j in range(max(0, int(min(y0, y1, y2))), min(rows - 1, int(max(y0, y1, y2)) + 1) + 1):
             for i in range(max(0, int(min(x0, x1, x2))), min(columns - 1, int(max(x0, x1, x2)) + 1) + 1):
                 px, py = i + .5, j + .5
@@ -140,10 +147,14 @@ def draw(xy, inv, uv, normals, tex, t0, tw, th, tn, cut, emi, e0, ew, eh, en, st
                             glow[j, i, 1] = light * (.93 if white else .8)
                             glow[j, i, 2] = light * (.82 if white else .55)
                 elif en:
-                    k = min(en - 1, k)
+                    power = strength * (1 - tex[at, 3] / 255) if behind else strength
+                    u = w0 * uv[t, 0, 2] + w1 * uv[t, 1, 2] + w2 * uv[t, 2, 2]
+                    v = w0 * uv[t, 0, 3] + w1 * uv[t, 1, 3] + w2 * uv[t, 2, 3]
+                    size = abs(light_area / area) * z0 * z1 * z2 / (q * q * q) * ew[0] * eh[0]
+                    k = min(en - 1, max(0, int(.5 * math.log2(max(size, 1e-9)) + .5)))
                     at = texel(u, v, e0[k], ew[k], eh[k])
                     for c in range(3):
-                        glow[j, i, c] = emi[at, c] * strength
+                        glow[j, i, c] = emi[at, c] * power
 
 
 @nb.njit(cache=True, fastmath=True, parallel=True)
@@ -195,9 +206,11 @@ def kelvin(t):
     return (np.clip([red, green, blue], 0, 255) / 255) ** 2.2
 
 
-def load_lights(camera, reach=1100):
+def load_lights(camera, area="", reach=1100):
     rows, tint = [], []
-    for r in table("lights.csv"):
+    for r in table("parking_lights.csv" if area else "lights.csv"):
+        if r.get("area", "") != area or r["shown"] not in ("always", "shadow quality 1 or more"):
+            continue
         where = np.array([float(r["x_cm"]), -float(r["y_cm"]), float(r["z_cm"])]) / 100
         radius, power = float(r["radius_cm"]) / 100, float(r["intensity"])
         if power <= 0 or np.linalg.norm(where - camera) > reach + radius:
@@ -251,7 +264,7 @@ def clip_near(q, uv, normal):
     return np.concatenate(out_q), np.concatenate(out_uv), np.concatenate(out_n)
 
 
-def render(export, camera, target, day, output, width=1600, height=900, sharp=2, zoom=.72, reach=2200, plants=650):
+def render(export, camera, target, day, output, width=1600, height=900, sharp=2, zoom=.72, reach=2200, plants=650, area=""):
     """sharp = draws at N times the size and reduces it. reach / plants = how far, in metres, to look for models."""
     width, height = width * sharp, height * sharp
     camera = np.array(camera, float)
@@ -274,14 +287,19 @@ def render(export, camera, target, day, output, width=1600, height=900, sharp=2,
             pictures[path] = mipmaps(image)
         return pictures[path]
 
-    for r in table("placements.csv"):
+    if area:
+        pieces = (r for r in table("parking_pieces.csv") if r["area"] == area)
+    else:
+        pieces = chain(table("placements.csv"), (r for r in table("object_pieces.csv") if r["shown"] == "always"))
+    for r in pieces:
         if "/Colli/" in r["package"]:                         # invisible collision walls
             continue
         m = np.array(blender_matrix(*(float(r[k]) for k in ("x_cm", "y_cm", "z_cm", "pitch", "yaw", "roll",
                                                              "scale_x", "scale_y", "scale_z"))))
         away = m[:3, 3] - camera
         moved = bool(np.abs(m[:3, 3]).sum())
-        if moved and (np.linalg.norm(away) > plants or away @ ahead < -15):
+        far = 15000 if r["model"].startswith("Tokyo_") else plants      # the two towers are seen from afar
+        if moved and (np.linalg.norm(away) > far or away @ ahead < -15):
             continue
         if r["package"] not in models:
             path = export / "models" / (r["package"] + ".glb")
@@ -310,10 +328,11 @@ def render(export, camera, target, day, output, width=1600, height=900, sharp=2,
                 keep &= ((points[index].mean(1) - camera) * flat).sum(1) < 0
             if not keep.any():
                 continue
-            uv = model.array(part["attributes"]["TEXCOORD_0"])[index].astype("f8")
+            look = material["pbrMetallicRoughness"]
+            channels = [look.get("baseColorTexture", {}).get("texCoord", 0), 0]
+            uv = np.concatenate([model.array(part["attributes"][f"TEXCOORD_{c}"])[index].astype("f8") for c in channels], -1)
             q, uv, flat = clip_near(q[keep], uv[keep], flat[keep])
             flat = flat / np.maximum(np.linalg.norm(flat, axis=1, keepdims=True), 1e-9)
-            look = material["pbrMetallicRoughness"]
             base = picture(model, look["baseColorTexture"]) if "baseColorTexture" in look else plain
             light, strength = NO_PICTURE, 0.
             if "emissiveTexture" in material:
@@ -322,7 +341,7 @@ def render(export, camera, target, day, output, width=1600, height=900, sharp=2,
                             else .8 if "Kanban" in master else 1.5)
             screen = np.stack([width / 2 + focal * q[..., 0] / q[..., 2], height / 2 - focal * q[..., 1] / q[..., 2]], -1)
             rooms = sum(map(ord, material["name"])) + 1 if master == "M_NightBuildingA" else 0
-            draw(screen, 1 / q[..., 2], uv, flat, *base, material["alphaMode"] == "MASK", *light, strength, rooms,
+            draw(screen, 1 / q[..., 2], uv, flat, *base, material["alphaMode"] == "MASK", master in SECOND_UV, *light, strength, rooms,
                  color, normal, glow, depth)
             drawn += len(q)
 
@@ -348,7 +367,7 @@ def render(export, camera, target, day, output, width=1600, height=900, sharp=2,
         fade = np.exp(-height_in_sky * 4)
         sky = np.array([.30, .48, .80]) * (1 - fade) + np.array([.78, .86, .95]) * fade
     else:
-        lights, tint = load_lights(camera)
+        lights, tint = load_lights(camera, area)
         count = len(lights)
         ambient = np.array([.35, .42, .62]) * (.6 + .4 * normal[..., 2:])
         radiance = surface * (light_scene(place, seen, normal, lights, tint) / math.pi + ambient * .35) + own * 14
@@ -381,6 +400,7 @@ def main():
     parser.add_argument("--point", type=int, default=200, help="row of the route in routes.csv, one every 5 m")
     parser.add_argument("--camera", type=float, nargs=3)
     parser.add_argument("--target", type=float, nargs=3)
+    parser.add_argument("--area", default="", help="a parking area instead of the expressway; needs --camera and --target")
     parser.add_argument("--day", action="store_true")
     parser.add_argument("--height", type=float, default=1.6, help="camera height above the road, in metres")
     parser.add_argument("--back", type=float, default=0, help="metres behind the point")
@@ -401,8 +421,8 @@ def main():
         parser.error("--export must be the folder where extract_models.py left the models")
     if args.camera and args.target:
         camera, target = args.camera, args.target
-    elif args.camera or args.target:
-        parser.error("use --camera and --target together")
+    elif args.camera or args.target or args.area:
+        parser.error("use --camera and --target together, and always with --area")
     else:
         if args.route not in routes:
             parser.error("unknown route. Use --list to see the names")
@@ -411,7 +431,7 @@ def main():
         ahead = (ahead - here) / np.linalg.norm(ahead - here)
         camera = here - ahead * args.back + [0, 0, args.height] + np.array([ahead[1], -ahead[0], 0]) * args.side
         target = line[(args.point + args.look) % len(line)] + [0, 0, 1.3]
-    render(args.export, camera, target, args.day, args.output, sharp=1 if args.fast else 2, reach=args.reach)
+    render(args.export, camera, target, args.day, args.output, sharp=1 if args.fast else 2, reach=args.reach, area=args.area)
 
 
 if __name__ == "__main__":

@@ -4,9 +4,9 @@
 
 | Item | Quantidade |
 |---|---|
-| Modelos | 4.530 (8,5 milhões de triângulos, 12,1 milhões de vértices) |
-| Materiais | 2.050, feitos sobre 40 materiais mestres |
-| Texturas | 2.160 |
+| Modelos | 4.667 (9,1 milhões de triângulos, 12,7 milhões de vértices) |
+| Materiais | 2.308, feitos sobre 61 materiais mestres (cerca de 20 deles só nos estacionamentos, quase todos dos carros parados em Daikoku) |
+| Texturas | 2.425 |
 
 O **material mestre** contém o shader. Cada material (instância) só preenche os valores: quais texturas, quais cores, quais números. Para refazer o visual, crie um shader por mestre e alimente com [`materials.csv`](../map/data/materials.csv).
 
@@ -31,7 +31,7 @@ O **material mestre** contém o shader. Cada material (instância) só preenche 
 | `_m` | Propriedades da superfície (`tex_other`) | DXT1 |
 | `_e` | Luz que a superfície emite (`tex_emi`) | DXT1 ou BC7 |
 
-Formatos: 1.462 DXT1, 480 BC7, 130 BC5, 46 DXT5 e 42 em outros formatos. A maioria tem 128, 256, 512 ou 1024 pixels. As árvores chegam a 4096.
+Formatos: 1.495 DXT1, 482 BC7, 144 BC5, 69 DXT5 e 235 em outros formatos. A maioria tem 128, 256, 512 ou 1024 pixels. As árvores chegam a 4096.
 
 Os mapas de relevo estão no estilo DirectX (o do Unreal): só vermelho e verde são gravados, e o azul é calculado. Os `.png` do [`extract_models.py`](../map/scripts/extract_models.py) já saem convertidos para o estilo OpenGL.
 
@@ -48,19 +48,40 @@ Médias por canal, de 0 a 255:
 | `Tsr_com_aspA_m` (asfalto) | 0 | 224 | 202 |
 | `Tsr_wal_tnl_01_m` (parede de túnel) | 0 | 75 | 211 |
 
-**Provável: R = metálico, G = aspereza, B = oclusão de ambiente.** Metais têm R perto de 255, concreto e asfalto têm 0, e o que brilha tem G baixo. Há exceções, como `Tsr_wal_08_m`, um muro com R em 255, e as texturas `_m` dos mestres de asfalto, em que o R é sempre 255 e pode ter outro significado.
+**R = metálico, G = aspereza, B = oclusão de ambiente.** Os shaders compilados confirmam. O R só vale quando `mul_metal` é maior que 0, e o padrão é 0. Por isso a `Tsr_wal_08_m`, um muro de concreto com R em 255, não fica com cara de metal. O asfalto usa as texturas `_m` dele de outro jeito: veja [Pistas](pistas.md).
+
+## A fórmula comum
+
+A maioria dos mestres (`Masr_ImpBase`, `MaPA_ImpBase`, `MaPA_joint`, `Masr_Imptnl` e suas variantes) faz isto:
+
+```
+uv        = uv * (Uscale, Vscale) + (Ushift, Vshift)
+cor       = min(tex_color * mul_color, 1)
+metálico  = tex_other.R * mul_metal
+aspereza  = tex_other.G * mul_rough                            se mul_rough for menor que 1
+            G + (mul_rough - 1) * (1 - G)                      se for 1 ou mais
+oclusão   = tex_other.B
+emissão   = tex_emi * mul_emi
+specular  = 0.5
+```
+
+Ou seja, um `mul_rough` acima de 1 leva a superfície em direção ao totalmente áspero, sem passar do limite. No `Masr_ImpMask` a aspereza é sempre a multiplicação simples, e `spe` é o specular.
 
 ## Parâmetros comuns
 
 | Parâmetro | O que faz |
 |---|---|
 | `tex_color`, `tex_normal`, `tex_other`, `tex_emi` | As quatro texturas |
-| `mul_rough` | Multiplica a aspereza (0,15 a 1,32) |
+| `mul_rough` | Altera a aspereza (0,15 a 1,32), conforme a fórmula acima |
 | `mul_metal` | Multiplica o metálico (0 a 1,5) |
 | `normal_intensity` | Força do relevo (0,05 a 10) |
 | `mul_color` | Multiplica a cor |
 | `mul_emi` | Multiplica a luz emitida (0,04 em placas fracas, até 500 em painéis) |
 | `RefractionDepthBias` | Ajuste do próprio Unreal, sem uso visível aqui. Ficou fora da tabela |
+
+## Valores padrão
+
+Um material só guarda o que é diferente do mestre. O [`masters.csv`](../map/data/masters.csv) tem o que vale para o resto: 556 valores iniciais de 41 mestres (os dos carros não entram). Os mais comuns são `mul_rough` 0,7, `mul_metal` 0, `normal_intensity` 1, `mul_color` branco e `mul_emi` 1. Quando falta a `tex_other`, o mestre usa branco liso. Os dois mestres de colisão e o do espelho não têm parâmetros.
 
 ## Principais materiais mestres
 
@@ -68,20 +89,20 @@ Médias por canal, de 0 a 255:
 
 | Mestre | Materiais | Usos | Para quê |
 |---|---|---|---|
-| `Masr_ImpBase` | 311 | 8.143 | Estruturas da pista: muros, pilares, parte de baixo |
-| `Masb_ImpBase` | 134 | 4.410 | Paredes simples de prédios |
-| `Masb_ImpWin` | 177 | 3.027 | Prédios com janelas desenhadas na textura |
-| `Masr_ImpMask` | 124 | 1.901 | Cercas e outras partes recortadas |
-| `MaPA_ImpBase` | 23 | 1.745 | Acostamentos, meios-fios, chão dos estacionamentos |
-| `M_NightBuildingA` | 463 | 1.461 | Prédios com salas falsas |
-| `Masr_Imptnl` | 59 | 1.082 | Paredes e lâmpadas de túnel |
-| `MaPA_line` | 4 | 1.066 | Faixas da pista |
+| `Masr_ImpBase` | 328 | 8.284 | Estruturas da pista: muros, pilares, parte de baixo |
+| `Masb_ImpBase` | 134 | 4.421 | Paredes simples de prédios |
+| `Masb_ImpWin` | 177 | 3.028 | Prédios com janelas desenhadas na textura |
+| `Masr_ImpMask` | 125 | 1.926 | Cercas e outras partes recortadas |
+| `MaPA_ImpBase` | 26 | 1.776 | Acostamentos, meios-fios, chão dos estacionamentos |
+| `M_NightBuildingA` | 470 | 1.473 | Prédios com salas falsas |
+| `Masr_Imptnl` | 60 | 1.092 | Paredes e lâmpadas de túnel |
+| `MaPA_line` | 5 | 1.072 | Faixas da pista |
 | `Masr_ImpKanban` | 392 | 868 | Placas |
-| `Masb_ImpMask` | 31 | 850 | Partes recortadas de prédios |
-| `MaPA_mj` | 81 | 828 | Letras e setas no chão |
-| `Masr_MSRoad_Wet` | 2 | 724 | Asfalto principal |
-| `Masb_ImpTree` | 16 | 640 | Árvores planas |
-| `MaPA_joint` | 3 | 598 | Juntas de dilatação e áreas listradas |
+| `Masb_ImpMask` | 32 | 853 | Partes recortadas de prédios |
+| `MaPA_mj` | 87 | 848 | Letras e setas no chão |
+| `Masr_MSRoad_Wet` | 2 | 734 | Asfalto principal |
+| `Masb_ImpTree` | 16 | 643 | Árvores planas |
+| `MaPA_joint` | 3 | 610 | Juntas de dilatação e áreas listradas |
 
 ## Transparência
 
@@ -91,4 +112,13 @@ No `M_NightBuildingA` o alfa não é transparência: veja [Prédios](predios.md)
 
 ## Cores nos vértices
 
-Quase todos os modelos de pista e de prédio têm cor nos vértices, mas na maioria é preto puro (0, 0, 0). Não sabemos o que o shader faz com ela. Não multiplique a textura por essa cor, ou tudo fica preto.
+**O jogo ignora a cor dos vértices nas pistas e nos prédios comuns.** Dos 4.530 modelos da via expressa que conferimos, 4.338 têm essa cor: em 3.516 ela é preto puro e em 822 tem outros valores. Mas os shaders compilados de 38 dos 42 mestres usados na via expressa, incluindo os de pista, muro, túnel, placa e janela, não a usam para desenhar a superfície. Conferimos todos os pixel shaders deles, nas versões DirectX 11 (SM5) e DirectX 12 (SM6). Essas cores provavelmente sobraram de uma versão antiga do material. **Ao refazer o mapa, ignore-as também:** se multiplicar a textura por elas, tudo fica preto.
+
+Quatro mestres usam a cor:
+
+| Mestre | Onde | O que faz com a cor |
+|---|---|---|
+| `Masb_zzImpBase` | Horizonte distante (`zz_...`) | Luz pré-calculada: `cor da superfície × (cor do vértice² × vcl_intensity + ambiente)`, somada como luz emitida. `vcl_intensity` é 0,1 |
+| `MaPA_car_col` | Veículos parados | A mesma ideia, `cor do vértice² + (0,04; 0,053; 0,08)`. Nesses modelos a cor é preta, então só sobra a luz azulada fixa |
+| `M_Glass_CleanMaster` | Três prédios | O vermelho altera o vidro por `1 + (vermelho − 1) × 0,5` (`VertexPaint_Influence`) |
+| `MM_Foliage_Master_01a` | Arbustos 3D | O vermelho é a oclusão de ambiente: escurece o interior da planta |

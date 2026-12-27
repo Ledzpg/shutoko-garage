@@ -14,6 +14,9 @@ from pathlib import Path
 MODELS_DIR = Path(r"C:\shutoko-export\models")   # made by extract_models.py
 DATA_DIR = Path(r"C:\shutoko-map\data")          # the data folder that comes with these scripts
 FILTER = r"^SMsr_c1_00"                          # start small; "" = everything
+AREA = ""                                        # a parking area instead of the expressway: "daikoku", "hakozaki", "heiwa",
+                                                 # "heiwaUP", "shibaura" or "tatsumi" (set FILTER to "" too)
+SHOWN = {"always"}                               # roadwork barriers: see the "shown" column of object_pieces.csv
 SKIP = "Models/Course/Colli/"                    # invisible collision walls; "" = keep them
 
 
@@ -72,8 +75,11 @@ def main():
                 if not copy.users:
                     bpy.data.materials.remove(copy)
 
-    with open(DATA_DIR / "placements.csv", encoding="utf-8", newline="") as f:
-        for r in csv.DictReader(f):
+    for table in ("parking_pieces.csv",) if AREA else ("placements.csv", "object_pieces.csv"):
+        with open(DATA_DIR / table, encoding="utf-8", newline="") as f:
+            rows = [r for r in csv.DictReader(f) if r.get("shown", "always") in SHOWN | {"always"}
+                    and r.get("area", "") == AREA]
+        for r in rows:
             if FILTER and not re.search(FILTER, r["model"]):
                 continue
             if SKIP and SKIP in r["package"]:

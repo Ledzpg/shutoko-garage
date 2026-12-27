@@ -9,6 +9,7 @@ It creates <out>/data with:
   segments.csv, lines.csv, routes.csv      the roads
   placements.csv, models.csv, points.csv   the scenery, race starts and lane closures
   lights.csv, light_presets.csv            every light
+  parking_pieces.csv, parking_lights.csv   the six parking areas, which are maps of their own
   materials.csv, textures.csv              the look of the surfaces
   sky.csv                                  the sky settings that could be read
 
@@ -30,11 +31,14 @@ from pathlib import Path
 import numpy as np
 
 import extract_models as em
+import read_blueprints as rb
+from read_blueprints import read_header
 
-FOLDERS = ["/Maps/Course/", "/CoursePath/", "/UltraDynamicSky/"]
+FOLDERS = ["/Maps/Course/", "/CoursePath/", "/UltraDynamicSky/", "/Core/Race/Course/", "/Core/BP_RaceGameMode"]
 LIGHT_FOLDER = "ITSB/ArtAssets/Models/Course/ACOMMON/Light/"
 SKY_FOLDER = "ITSB/ArtAssets/Models/Course/ACOMMON/Sky/"
 WORLD = "Maps/Course/Production/L_Shutoko_WP"
+PARKING = "ITSB/ArtAssets/Models/Pa/Level/L_PA*_00.umap"
 
 
 def write_csv(folder, name, header, rows):
@@ -51,30 +55,6 @@ def r3(values):
 
 
 # ---------------------------------------------------------------- property header
-
-def read_header(b, at=0):
-    """Unversioned property header -> (property numbers present, those stored as zero, where the values start)."""
-    present, maskable, slot = [], [], 0
-    while True:
-        word, = struct.unpack_from("<H", b, at)
-        at += 2
-        slot += word & 0x7F
-        for _ in range(word >> 9):
-            present.append(slot)
-            if word & 0x80:
-                maskable.append(slot)
-            slot += 1
-        if word & 0x100:
-            break
-    zero = set()
-    if maskable:
-        n = len(maskable)
-        size = 1 if n <= 8 else 2 if n <= 16 else 4 * ((n + 31) // 32)
-        mask = int.from_bytes(b[at:at + size], "little")
-        at += size
-        zero = {s for i, s in enumerate(maskable) if mask >> i & 1}
-    return present, zero, at
-
 
 # ---------------------------------------------------------------- roads
 
@@ -179,7 +159,8 @@ def roads(content, out):
 # ---------------------------------------------------------------- scenery
 
 # bytes taken by the properties that come after location, rotation and scale (161 to 163) in a mesh component
-AFTER = {169: 1, 188: 1, 189: 1, 195: 1, 197: 1}
+VISIBLE = 169
+AFTER = {164: 24, **{s: 1 for s in range(165, 184)}, 188: 1, 189: 1, 195: 1, 197: 1}
 POINTS = {"BP_spLight_C": "spot light (poles and facades)", "BP_tnLight_C": "tunnel light", "BP_btmLight_C": "low light",
           "BP_ObstacleStartPoint_C": "obstacle start", "BP_RaceStart_C": "race start",
           "BP_TrafficJamStart_C": "traffic jam start (seems disabled in the game)"}
@@ -187,6 +168,22 @@ POINTS = {"BP_spLight_C": "spot light (poles and facades)", "BP_tnLight_C": "tun
 
 def class_of(p, export):
     return p.ref(export[0])
+
+
+def tail(b):
+    """Bytes after the last property of a mesh component: 20, or 54 when it brings light data of its own."""
+    return 54 if len(b) > 60 and b[-46:-40] == b"\1\0\0\0\5\1" else 20
+
+
+def is_visible(b):
+    """False when the mesh component was saved with its "visible" box off."""
+    present, zero, _ = read_header(b)
+    if VISIBLE in zero:
+        return False
+    later = [s for s in present if s >= VISIBLE and s not in zero]
+    if VISIBLE not in later or any(s not in AFTER for s in later):
+        return True
+    return b[len(b) - tail(b) - sum(AFTER[s] for s in later)] != 0
 
 
 def transform(b, is_mesh):
@@ -201,7 +198,7 @@ def transform(b, is_mesh):
             later = [s for s in present if s > first + 2 and s not in zero]
             if any(s not in AFTER for s in later):
                 return None
-            at = len(b) - 20 - sum(AFTER[s] for s in later) - 24 * sum(s not in zero for s in slots)
+            at = len(b) - tail(b) - sum(AFTER[s] for s in later) - 24 * sum(s not in zero for s in slots)
             for s in slots:
                 found[s - first] = (0, 0, 0) if s in zero else struct.unpack_from("<3d", b, at)
                 at += 0 if s in zero else 24
@@ -222,9 +219,25 @@ def transform(b, is_mesh):
     return has_parent, bool(found), location, rotation, scale
 
 
+def attached_to(b, is_mesh):
+    """Number of the component this one is attached to (its position is then relative to it), or 0."""
+    present, zero, at = read_header(b)
+    first = 161 if is_mesh else 5
+    if first - 4 not in present or first - 4 in zero:
+        return 0
+    if is_mesh:
+        if any(s in present and s not in zero for s in (first - 3, first - 2, first - 1)):
+            return 0
+        later = [s for s in present if s >= first and s not in zero]
+        at = len(b) - tail(b) - sum(24 if s < first + 3 else AFTER[s] for s in later) - 4
+    elif 0 in present and 0 not in zero:
+        at += 4
+    return struct.unpack_from("<i", b, at)[0]
+
+
 def scenery(content, out):
     """Returns the position of every actor, which the lights need."""
-    pieces, points, actors, unread = [], [], {}, Counter()
+    pieces, points, actors, unread, hidden = [], [], {}, Counter(), 0
     for path in sorted(glob.glob(str(content / "ITSB/Maps/Course/**/*.umap"), recursive=True)):
         level = path.replace("\\", "/").split("/Content/ITSB/")[1][:-5]
         in_world = "L_Shutoko_WP" in level
@@ -238,6 +251,8 @@ def scenery(content, out):
                 continue
             read = transform(b, is_mesh)
             if not read:
+                if is_mesh and 4 not in read_header(b)[0]:
+                    continue                                 # no model of its own: the sky and the markers of the exits
                 unread[kind] += 1
                 continue
             has_parent, moved, location, rotation, scale = read
@@ -245,7 +260,9 @@ def scenery(content, out):
                 present, zero, at = read_header(b)
                 if 4 in present and in_world and not any(s < 4 and s not in zero for s in present):
                     ref, = struct.unpack_from("<i", b, at)
-                    if ref < 0:
+                    if ref < 0 and not is_visible(b):
+                        hidden += 1                          # old helper pieces the game never shows
+                    elif ref < 0:
                         pieces.append((p.ref(ref), p.imported(ref)[1], *r3(location), *r3(rotation), *r3(scale)))
                 continue
             owner = p.exports[export[1] - 1] if export[1] > 0 else None
@@ -256,6 +273,7 @@ def scenery(content, out):
                 points.append((actor[:-2], POINTS.get(actor, "lane closure"), *r3(location), *r3(rotation), *r3(scale)))
     if unread:
         print("  components that could not be read:", dict(unread))
+    print(f"  {hidden} pieces saved as invisible were left out")
     where = ["x_cm", "y_cm", "z_cm", "pitch", "yaw", "roll", "scale_x", "scale_y", "scale_z"]
     pieces = sorted(set(pieces))
     write_csv(out, "placements.csv", ["model", "package", *where], pieces)
@@ -271,20 +289,36 @@ def scenery(content, out):
 # ---------------------------------------------------------------- lights
 
 # Property numbers of each light component: (name, type). f float, i int32, b 1 byte, c color, g 16 bytes, 3 vector.
-RECT = {0: ("width", "f"), 1: ("height", "f"), 2: ("door_angle", "f"), 3: ("door_length", "f"), 4: ("", "f"), 5: ("", "i"),
-        6: ("", "f"), 9: ("unit", "b"), 10: ("", "f"), 12: ("radius", "f"), 14: ("kelvin", "f"), 15: ("", "f"), 16: ("", "f"),
-        17: ("use_kelvin", "b"), 18: ("", "b"), 21: ("", "f"), 24: ("", "f"), 53: ("", "g"), 54: ("", "g"),
-        56: ("intensity", "f"), 57: ("color", "c"), 59: ("", "b"), 60: ("", "b"), 61: ("", "b"), 62: ("", "b"), 68: ("", "b"),
-        69: ("", "b"), 71: ("", "f"), 72: ("", "f"), 75: ("", "b"), 79: ("location", "3"), 80: ("rotation", "3"), 81: ("", "3")}
 LOCAL = {0: ("", "b"), 1: ("", "f"), 2: ("", "f"), 3: ("", "f"), 4: ("", "f"), 5: ("unit", "b"), 6: ("", "f"), 8: ("radius", "f"),
-         10: ("kelvin", "f"), 11: ("", "f"), 12: ("", "f"), 13: ("use_kelvin", "b"), 20: ("", "f"), 49: ("", "g"), 50: ("", "g"),
-         52: ("intensity", "f"), 53: ("color", "c"), 55: ("", "b"), 56: ("", "b"), 57: ("", "b"), 58: ("", "b"), 64: ("", "b"),
-         65: ("", "b"), 67: ("", "f"), 68: ("", "f"), 71: ("", "b"), 75: ("location", "3"), 76: ("rotation", "3"), 77: ("", "3")}
+         10: ("kelvin", "f"), 11: ("", "f"), 12: ("", "f"), 13: ("use_kelvin", "b"), 17: ("", "f"), 20: ("", "f"), 49: ("", "g"),
+         50: ("", "g"), 52: ("intensity", "f"), 53: ("color", "c"), 54: ("affects_world", "b"), 55: ("", "b"), 56: ("", "b"),
+         57: ("", "b"), 58: ("", "b"), 64: ("", "b"), 65: ("", "b"), 67: ("", "f"), 68: ("", "f"), 71: ("parent", "i"),
+         75: ("location", "3"), 76: ("rotation", "3"), 77: ("", "3"), 78: ("", "3"), **{s: ("", "b") for s in range(79, 98)},
+         83: ("visible", "b")}
+RECT = {0: ("width", "f"), 1: ("height", "f"), 2: ("door_angle", "f"), 3: ("door_length", "f"), 4: ("", "f"), 5: ("", "i"),
+        6: ("", "f"), **{k + 4: v for k, v in LOCAL.items() if k >= 5}}
 LIGHTS = {"SpotLightComponent": {0: ("inner", "f"), 1: ("outer", "f"), **{k + 2: v for k, v in LOCAL.items()}},
           "PointLightComponent": LOCAL, "RectLightComponent": RECT}
 ENGINE = dict(intensity=5000, color=(255, 255, 255), radius=1000, kelvin=6500, use_kelvin=0, inner=0, outer=44,
-              width=64, height=64, door_angle=88, door_length=20, unit=0)
+              width=64, height=64, door_angle=88, door_length=20, unit=0, visible=1, affects_world=1)
 UNITS = {0: "unitless", 1: "candela", 2: "lumen"}
+LIGHT_COLUMNS = ["class", "preset", "type", "x_cm", "y_cm", "z_cm", "pitch", "yaw", "roll", "intensity", "unit", "r", "g", "b",
+                 "temperature_k", "radius_cm", "inner_cone_deg", "outer_cone_deg", "width_cm", "height_cm", "barn_door_deg",
+                 "barn_door_length_cm", "shown"]
+
+
+def when_shown(cls, light, values):
+    """When a light is on. The blueprints decide it as the race starts, from the graphics options."""
+    if not values["affects_world"]:
+        return "never"
+    if cls in ("BP_tnLight_C", "BP_btmLight_C"):
+        return "shadow quality 1 or more"
+    if re.match(r"BP_(sp|tn|btm)Light_\w+_C$", cls) and cls != "BP_btmLight_11goD_C" and light not in (
+            "RectLight", "btmLight_c1M007", "btmLight_c1M008"):
+        return "shadow quality 0"                            # one simple light in place of many
+    if cls == "BP_PALight_hakozaki_C":
+        return "global illumination quality 0 or 1"
+    return "always" if values["visible"] else "never"
 
 
 def read_light(kind, b):
@@ -320,6 +354,153 @@ def matrix(pitch, yaw, roll):
                      [-(cr * sp * cy + sr * sy), cy * sr - cr * sp * sy, cr * cp]]).T
 
 
+def object_pieces(content, out, files, actors):
+    """Pieces whose model is set inside a blueprint: roadwork barriers and speed cameras."""
+    blueprints = {k.split("/")[-1]: v for k, v in files.items() if k.split("/")[-1].startswith("bp_")}
+    known, rows = {}, []
+
+    def look_up(cls):
+        """Models of a blueprint, and whether it shows up only when the player drives the wrong way."""
+        if cls not in known:
+            p, models = em.Package(blueprints[cls[:-2].lower()]), {}
+            for export in p.exports:
+                if class_of(p, export) == "StaticMeshComponent" and export[2].endswith("_GEN_VARIABLE"):
+                    present, zero, at = read_header(export[3])
+                    where = transform(export[3], True)
+                    if 4 in present and where and all(where[4]):
+                        ref, = struct.unpack_from("<i", export[3], at)
+                        models[export[2][:-13]] = (p.ref(ref), p.imported(ref)[1], *where[2:])
+            when = "always"
+            if cls.startswith("BP_CBO"):
+                when = "while the area beyond is closed"
+            elif cls.startswith("BP_stop"):
+                own = rb.declared(blueprints[cls[:-2].lower()]) + rb.declared(blueprints["bp_stop_parent"])
+                values = {"bDispOnlyPlayerWrongWay": 1}              # the value of the parent
+                values.update(rb.Reader(files).values(p, next(e for e in p.exports if e[2].startswith("Default__")), own))
+                when = "only when driving the wrong way" if values["bDispOnlyPlayerWrongWay"] else "always"
+            known[cls] = models, when
+        return known[cls]
+
+    for path in sorted(glob.glob(str(content / "ITSB" / WORLD / "_Generated_/*.umap"))):
+        level = os.path.basename(path)[:-5]
+        p = em.Package(path[:-5])
+        for export in p.exports:
+            owner = p.exports[export[1] - 1] if export[1] > 0 else None
+            cls = class_of(p, owner) if owner else ""
+            if class_of(p, export) != "StaticMeshComponent" or not re.match(r"BP_(stop|CBO_|com_orbis)", cls):
+                continue
+            models, when = look_up(cls)
+            piece = models.get(re.sub("_UAID.*", "", export[2]))
+            if not piece or "Colli" in piece[0]:                     # invisible walls and pieces with size zero
+                continue
+            name, package, shift, turn, size = piece
+            location, rotation, scale = actors[level, owner[2]]
+            base = matrix(*rotation)
+            rows.append([cls[:-2], when, name, package, *r3(np.array(location) + base @ (np.array(shift) * scale)),
+                         *r3(angles(base @ matrix(*turn))), *r3(np.array(scale) * size)])
+    write_csv(out, "object_pieces.csv", ["object", "shown", "model", "package", "x_cm", "y_cm", "z_cm", "pitch", "yaw", "roll",
+                                         "scale_x", "scale_y", "scale_z"], sorted(rows))
+    return sorted({row[3] for row in rows})
+
+
+def instances(p, export):
+    """Model and matrices of a group of plants, stored as one object with many copies."""
+    b, ref = export[3], None
+    for at in range(read_header(b)[2], len(b) - 4):
+        i, = struct.unpack_from("<i", b, at)
+        if ref is None and -len(p.imports) <= i < 0 and p.imports[-i - 1][0] == "StaticMesh":
+            ref = i
+        size, count = struct.unpack_from("<2i", b, at) if at < len(b) - 8 else (0, 0)
+        if ref and size == 128 and 0 < count < 100000 and at + 8 + 128 * count <= len(b):
+            return ref, np.frombuffer(b, "<f8", 16 * count, at + 8).reshape(-1, 4, 4)
+    raise ValueError("no copies in " + export[2])
+
+
+def parking(content, out, files):
+    """The six parking areas: separate maps, each with its own origin."""
+    blueprints = {k.split("/")[-1]: v for k, v in files.items() if k.split("/")[-1].startswith("bp_")}
+    read, known, pieces, rows, skipped, hidden = light_reader(files), {}, [], [], Counter(), Counter()
+
+    def models(cls):
+        if cls not in known:
+            known[cls] = {}
+            if cls[:-2].lower() in blueprints:
+                q = em.Package(blueprints[cls[:-2].lower()])
+                for export in q.exports:
+                    if class_of(q, export) == "StaticMeshComponent" and export[2].endswith("_GEN_VARIABLE"):
+                        present, _, at = read_header(export[3])
+                        where = transform(export[3], True)
+                        if where and 4 in present:
+                            ref, = struct.unpack_from("<i", export[3], at)
+                            known[cls][export[2][:-13]] = (q.ref(ref), q.imported(ref)[1]), where[2:]
+        return known[cls]
+
+    for path in sorted(glob.glob(str(content / PARKING))):
+        area = re.search(r"L_PA(\w+)_00", path)[1]
+        p, places = em.Package(path[:-5]), {}
+
+        def place(index):
+            """Matrix, location and scale of a component in the map, through everything it is attached to."""
+            if index not in places:
+                export = p.exports[index]
+                mesh = class_of(p, export) == "StaticMeshComponent"
+                where = transform(export[3], mesh)
+                if where is None:
+                    raise ValueError("position of " + export[2])
+                _, _, location, rotation, scale = where
+                owner = p.exports[export[1] - 1] if export[1] > 0 else None
+                own = models(class_of(p, owner)).get(export[2]) if owner else None
+                if own and not where[1]:
+                    location, rotation, scale = own[1]
+                turn, location, scale = matrix(*rotation), np.array(location, float), np.array(scale, float)
+                parent = attached_to(export[3], mesh)
+                if parent > 0:
+                    base, origin, size = place(parent - 1)
+                    turn, location, scale = base @ turn, origin + base @ (location * size), scale * size
+                places[index] = turn, location, scale
+            return places[index]
+
+        actors = {}
+        for index, export in enumerate(p.exports):
+            kind, owner = class_of(p, export), p.exports[export[1] - 1] if export[1] > 0 else None
+            cls = class_of(p, owner) if owner else ""
+            if kind == "SceneComponent" and owner and cls.startswith("BP_"):
+                where = transform(export[3], False)
+                if where and where[1]:
+                    actors[owner[2]] = where[2:]
+            elif kind == "StaticMeshComponent" and "Sky" not in cls:
+                present, zero, at = read_header(export[3])
+                own = models(cls).get(export[2])
+                if 4 in present and 4 not in zero:
+                    ref, = struct.unpack_from("<i", export[3], at)
+                    model = p.ref(ref), p.imported(ref)[1]
+                elif own:
+                    model = own[0]
+                else:
+                    skipped[cls] += 1
+                    continue
+                if not is_visible(export[3]) or re.search("coli|colli", model[0], re.I):
+                    hidden[area] += 1                        # invisible walls, and pieces turned off
+                    continue
+                turn, location, scale = place(index)
+                pieces.append((area, *model, *r3(location), *r3(angles(turn)), *r3(scale)))
+            elif kind == "FoliageInstancedStaticMeshComponent":
+                ref, copies = instances(p, export)
+                for m in copies:
+                    scale = np.linalg.norm(m[:3, :3], axis=1)
+                    turn = (m[:3, :3] / scale[:, None]).T
+                    pieces.append((area, p.ref(ref), p.imported(ref)[1], *r3(m[3, :3]), *r3(angles(turn)), *r3(scale)))
+        nowhere = (0, 0, 0), (0, 0, 0), (1, 1, 1)
+        rows += [[area, *row] for row in read(p, lambda name: actors.get(name, nowhere), skipped)]
+    if skipped:
+        print("  parking areas, left out:", dict(skipped))
+    print("  parking areas, invisible pieces left out:", dict(hidden))
+    write_csv(out, "parking_pieces.csv", ["area", "model", "package", "x_cm", "y_cm", "z_cm", "pitch", "yaw", "roll",
+                                          "scale_x", "scale_y", "scale_z"], sorted(set(pieces)))
+    write_csv(out, "parking_lights.csv", ["area", *LIGHT_COLUMNS], rows)
+    return sorted({row[2] for row in pieces})
+
+
 def angles(m):
     x = m[:, 0]
     pitch, yaw = math.degrees(math.atan2(x[2], math.hypot(x[0], x[1]))), math.degrees(math.atan2(x[1], x[0]))
@@ -327,9 +508,10 @@ def angles(m):
     return pitch, yaw, math.degrees(math.atan2(m[:, 2] @ level[:, 1], m[:, 1] @ level[:, 1]))
 
 
-def lights(content, out, files, actors):
+def light_reader(files):
+    """A function that lists the lights of a map file."""
     blueprints = {k.split("/")[-1]: v for k, v in files.items() if k.split("/")[-1].startswith("bp_")}
-    templates, rows, skipped = {}, [], Counter()
+    templates = {}
 
     def template(cls):
         """Default values of the lights inside a blueprint."""
@@ -343,27 +525,22 @@ def lights(content, out, files, actors):
             templates[cls] = found
         return templates[cls]
 
-    by_name = {}
-    for (level, name), where in actors.items():
-        by_name.setdefault(name, where)
-    for path in sorted(glob.glob(str(content / "ITSB" / WORLD / "_Generated_/*.umap"))):
-        level = os.path.basename(path)[:-5]
-        p = em.Package(path[:-5])
+    def read(p, place, skipped):
         for export in p.exports:
             kind = class_of(p, export)
             if kind not in LIGHTS or export[1] <= 0:
                 continue
             owner = p.exports[export[1] - 1]
             cls, own, preset = class_of(p, owner), read_light(kind, export[3]), ""
+            light = re.sub("_UAID.*", "", export[2])
             if cls.startswith("BP_"):
                 base = template(cls)
-                base = base.get(re.sub("_UAID.*", "", export[2])) or base.get(export[2]) or (
-                    next(iter(base.values())) if len(base) == 1 else None)
+                base = base.get(light) or base.get(export[2]) or (next(iter(base.values())) if len(base) == 1 else None)
                 if base is None:
                     skipped[cls] += 1
                     continue
                 values = {**ENGINE, **base, **own}
-                location, rotation, scale = actors.get((level, owner[2])) or by_name.get(owner[2]) or ((0, 0, 0), (0, 0, 0), (1, 1, 1))
+                location, rotation, scale = place(owner[2])
                 turn = matrix(*rotation)
                 location = np.array(location) + turn @ (np.array(values.get("location", (0, 0, 0))) * np.array(scale))
                 rotation = angles(turn @ matrix(*values.get("rotation", (0, 0, 0))))
@@ -381,16 +558,27 @@ def lights(content, out, files, actors):
                     skipped[cls + " without a position"] += 1
                     continue
             spot, rect = kind[:4] == "Spot", kind[:4] == "Rect"
-            rows.append([re.sub("_C$", "", cls), preset, kind[:-14].lower(), *(round(float(v), 1) for v in location),
-                         *(round(float(v), 2) for v in rotation), round(float(values["intensity"]), 3), UNITS.get(values["unit"], ""),
-                         *values["color"], "%d" % values["kelvin"] if values["use_kelvin"] else "", round(float(values["radius"]), 3),
-                         *(round(float(values[k]), 3) if spot else "" for k in ("inner", "outer")),
-                         *(round(float(values[k]), 3) if rect else "" for k in ("width", "height", "door_angle", "door_length"))])
+            yield [re.sub("_C$", "", cls), preset, kind[:-14].lower(), *(round(float(v), 1) for v in location),
+                   *(round(float(v), 2) for v in rotation), round(float(values["intensity"]), 3), UNITS.get(values["unit"], ""),
+                   *values["color"], "%d" % values["kelvin"] if values["use_kelvin"] else "", round(float(values["radius"]), 3),
+                   *(round(float(values[k]), 3) if spot else "" for k in ("inner", "outer")),
+                   *(round(float(values[k]), 3) if rect else "" for k in ("width", "height", "door_angle", "door_length")),
+                   when_shown(cls, light, values)]
+    return read
+
+
+def lights(content, out, files, actors):
+    rows, skipped, by_name, read = [], Counter(), {}, light_reader(files)
+    for (level, name), where in actors.items():
+        by_name.setdefault(name, where)
+    nowhere = (0, 0, 0), (0, 0, 0), (1, 1, 1)
+    world = content / "ITSB" / WORLD
+    for path in [f"{world}.umap", *sorted(glob.glob(str(world / "_Generated_/*.umap")))]:
+        level = os.path.basename(path)[:-5]
+        rows += read(em.Package(path[:-5]), lambda name: actors.get((level, name)) or by_name.get(name) or nowhere, skipped)
     if skipped:
         print("  lights left out:", dict(skipped))
-    write_csv(out, "lights.csv", ["class", "preset", "type", "x_cm", "y_cm", "z_cm", "pitch", "yaw", "roll", "intensity", "unit",
-                                  "r", "g", "b", "temperature_k", "radius_cm", "inner_cone_deg", "outer_cone_deg", "width_cm",
-                                  "height_cm", "barn_door_deg", "barn_door_length_cm"], rows)
+    write_csv(out, "lights.csv", LIGHT_COLUMNS, rows)
 
     used, presets = Counter(row[1] for row in rows), []
     for table in ("DT_spLight", "DT_btmLight", "DT_tnLight"):
@@ -488,6 +676,87 @@ def material_values(base):
     return out
 
 
+def master_defaults(base):
+    """[(kind, parameter, value)] a master material starts from: what an instance does not set."""
+    p = em.Package(base)
+    b = next((e[3] for e in p.exports if class_of(p, e) == "Material"), None)
+    if b is None:
+        return []
+    integer = lambda at: struct.unpack_from("<i", b, at)[0]
+
+    def name_lists(at):
+        """The names of the parameters, one list per kind: numbers, colors, two sorts of vector, textures..."""
+        lists = []
+        while b[at:at + 2] == b"\0\3" and integer(at + 2) == 0:
+            names, at = [], at + 10
+            for _ in range(integer(at - 4)):
+                head, = struct.unpack_from("<H", b, at)
+                if head not in (0x0700, 0x0780) or (head == 0x0780 and b[at + 2]):
+                    raise ValueError
+                at += 3 if head == 0x0780 else 2
+                names.append(p.names[integer(at)])
+                at += 13
+            lists.append(names)
+        return lists, at
+
+    for start in range(min(len(b) - 40, 3000)):
+        try:
+            lists, at = name_lists(start)
+        except (ValueError, struct.error, IndexError):
+            continue
+        if len(lists) >= 4 and any(lists):
+            break
+    else:
+        return []
+    numbers, colors, textures = lists[0], lists[1], lists[3]
+    sane = lambda v: all(x == 0 or 1e-6 < abs(x) < 1e7 for x in v)
+    # the values come after the names, each list preceded by its length
+    for at in range(at, min(at + 6000, len(b) - 8 - 4 * len(numbers))):
+        if integer(at) != len(numbers) or (not numbers and not colors):
+            continue
+        values = struct.unpack_from(f"<{len(numbers)}f", b, at + 4)
+        if not sane(values):
+            continue
+        end = at + 4 + 4 * len(numbers)
+        for there in range(end, min(end + 120, len(b) - 4 - 16 * len(colors))) if colors else ():
+            if integer(there) == len(colors):
+                flat = struct.unpack_from(f"<{4 * len(colors)}f", b, there + 4)
+                if sane(flat) and any(flat):
+                    end = there + 4 + 16 * len(colors)
+                    break
+        else:
+            if colors:
+                continue
+            flat = ()
+        rows = [("number", k, f"{v:.5g}") for k, v in zip(numbers, values)]
+        rows += [("color", k, "(" + ", ".join(f"{x:.5g}" for x in flat[4 * i:4 * i + 4]) + ")") for i, k in enumerate(colors)]
+        if textures and (at := next((x for x in range(end, end + 12) if integer(x) == len(textures)), 0)):
+            at += 4
+            for k in textures:
+                rows.append(("texture", k, p.name(*struct.unpack_from("<2i", b, at + 8))))
+                at += 20 + integer(at + 16)
+        return rows
+    return []
+
+
+def masters(out, files, used):
+    """Starting values of the master materials, and the brightness the tunnel materials look up by number."""
+    by_name, rows = {}, []
+    for key, base in files.items():
+        by_name.setdefault(key.split("/")[-1], base)
+    for master in sorted(used):
+        base = by_name.get(master.lower())
+        found = master_defaults(base) if base else []
+        rows += [[master, *row] for row in found]
+    p = em.Package(by_name["mpc_masr_tnl_emi"])
+    b = p.exports[0][3]
+    for at in range(len(b) - 14):                            # a number, then its name
+        value, name, number = struct.unpack_from("<f2i", b, at + 2)
+        if b[at:at + 2] == b"\0\7" and number == 0 and 0 <= name < 11 and p.names[name].startswith("Emi_"):
+            rows.append(["MPC_Masr_Tnl_emi", "number", f"{p.names[name]} (Light_Index {name})", f"{value:.5g}"])
+    write_csv(out, "masters.csv", ["master", "kind", "parameter", "default"], rows)
+
+
 def surfaces(content, out, files, models):
     used = defaultdict(set)
     for model in models:
@@ -510,6 +779,7 @@ def surfaces(content, out, files, models):
                      "; ".join(f"{k}=({', '.join(f'{x:.5g}' for x in v)})" for k, v in values["v"].items()),
                      "; ".join(f"{k}={v.split('/')[-1]}" for k, v in values["t"].items())])
     write_csv(out, "materials.csv", ["material", "master", "model_slots_using_it", "numbers", "colors_and_vectors", "textures"], rows)
+    masters(out, files, {row[1] for row in rows if row[1]})
     rows = []
     for base in files.values():
         package = os.path.relpath(base, content).replace(os.sep, "/")
@@ -529,62 +799,117 @@ def surfaces(content, out, files, models):
 
 # ---------------------------------------------------------------- sky
 
-def variables(base):
-    """(type, name) of the variables a blueprint declares, in the order the property header counts them."""
-    p = em.Package(base)
-    b = next(e[3] for e in p.exports if class_of(p, e) == "BlueprintGeneratedClass")
-    types = {i: n[:-8] for i, n in enumerate(p.names) if re.fullmatch("[A-Za-z0-9]+Property", n)}
-    found, at = [], 0
-    while at < len(b) - 24:
-        t, zero, name, number, flags = struct.unpack_from("<4iI", b, at)
-        if t in types and zero == 0 and 0 <= name < len(p.names) and 0 <= number < 50 and flags < 1 << 24:
-            found.append((types[t], p.name(name, number)))
-            at += 20
-        else:
-            at += 1
-    out, i = [], 0
-    while i < len(found):                                    # lists also declare the type of their items
-        out.append(found[i])
-        i += {"Array": 2, "Set": 2, "Map": 3}.get(found[i][0], 1)
-    return out
+def lines_of(values):
+    """(setting, value) as text. Of the post-processing, only what is turned on."""
+    for name, value in values:
+        if name == "Post Process Components" and value:
+            for stage in value:
+                look = stage.get("PostProcessSettings") or {}
+                for k, v in look.items():
+                    if look.get("bOverride_" + k):
+                        yield "Post process: " + k, text(v)
+                for item in (look.get("WeightedBlendables") or {}).get("Array", []):
+                    yield "Post process: material, weight", f"{item['Object']} {item['Weight']:g}"
+        elif not re.match("Cached|Unmodified|Current|Last |Old |Editor|UberGraph|Cache |Previous|.*MID", name):
+            yield name, text(value)
 
 
-def blueprint_values(p, export, declared):
-    """Values up to the first type of unknown size."""
-    present, zero, at = read_header(export[3])
-    sizes = {"Double": "<d", "Float": "<f", "Int": "<i", "Bool": "<B", "Byte": "<B", "Object": "<i", "Class": "<i"}
-    for slot in present:
-        if slot >= len(declared):
-            return
-        kind, name = declared[slot]
-        if slot in zero:
-            yield name, 0
+def text(value):
+    if isinstance(value, float):
+        return f"{value:.7g}"
+    if isinstance(value, (tuple, list)):
+        return " ".join(map(text, value))
+    if isinstance(value, dict):
+        return "; ".join(f"{k}={text(v)}" for k, v in value.items())
+    return str(value)
+
+
+def exposure(files):
+    """The exposure curve, the darkening of the top of the screen and the table of sky quality levels."""
+    b, rows = em.Package(files[(SKY_FOLDER + "Curve_ExposureCompensation").lower()]).exports[0][3], []
+    for i in range(struct.unpack_from("<i", b, 4)[0]):       # each key: 3 bytes for the modes and 6 floats
+        mode, _, _, x, y, arrive, _, leave, _ = struct.unpack_from("<3B6f", b, 8 + 27 * i)
+        rows.append(["Curve_ExposureCompensation", f"key {i + 1}: brightness (EV), correction (EV), slope", f"{x:g} {round(y, 5) + 0:g} {leave:.5g}"])
+    look = material_values(files[(SKY_FOLDER[:-4] + "Mat/PPMI_NDGrad").lower()])["s"]
+    rows += [["PPMI_NDGrad", k, f"{look[k][0]:g}"] for k in ("EV", "GradientEnd", "GradientCurve")]
+    for name in ("DT_SkyWeatherScalability", "DT_SkyWeatherScalability_Garage", "DT_SkyWeatherScalability_Dealer"):
+        p = em.Package(files[(SKY_FOLDER + name).lower()])
+        b, at = p.exports[0][3], 14
+        for _ in range(struct.unpack_from("<i", b, 10)[0]):
+            level = p.name(*struct.unpack_from("<2i", b, at))
+            present, zero, at = read_header(b, at + 8)
+            used = []
+            for slot in present:
+                if slot not in zero:
+                    used.append(p.name(*struct.unpack_from("<2i", b, at + 8))[:-2])
+                    at += 20
+            rows.append([name, "quality level " + level, " ".join(used)])
+    return rows
+
+
+def race_night(files):
+    """Hour and dates the race gives to the sky as it starts, in place of the ones saved in the map."""
+    base = files.get("itsb/core/bp_racegamemode")
+    if not base:
+        return []
+    b = next(e[3] for e in em.Package(base).exports if e[2].startswith("Default__"))
+    for at in range(4, len(b) - 8):                          # hour, list of days, list of (month, day)
+        n, = struct.unpack_from("<i", b, at)
+        if not 2 <= n <= 366 or at + 8 + 12 * n > len(b):
             continue
-        layout = "<4f" if kind == "Struct" and re.search(r"Color|Tint|Light \(", name) else sizes.get(kind)
-        if not layout:
-            return
-        value = struct.unpack_from(layout, export[3], at)
-        at += struct.calcsize(layout)
-        if kind not in ("Object", "Class"):
-            yield name, " ".join(f"{v:.5g}" for v in value)
+        days = struct.unpack_from(f"<{n}i", b, at + 4)
+        again, *pairs = struct.unpack_from(f"<{1 + 2 * n}i", b, at + 4 + 4 * n)
+        if again == n and tuple(pairs[1::2]) == days and all(1 <= m <= 12 for m in pairs[::2]):
+            dates = " ".join("2025-%02d-%02d" % pair for pair in zip(pairs[::2], pairs[1::2]))
+            return [["BP_RaceGameMode", "hour", struct.unpack_from("<i", b, at - 4)[0]], ["BP_RaceGameMode", "dates", dates]]
+    return []
+
+
+def presets(files, reader):
+    """The three kinds of weather the race can pick."""
+    folder = "ultradynamicsky/blueprints/weather_effects/"
+    fields = rb.declared(files[folder + "system/uds_weather_settings"])
+    fields = fields[:next((i for i, f in enumerate(fields) if f.kind == "Text"), None)]
+    p = em.Package(files[folder + "system/uds_weather_settings"])
+    base = dict(reader.values(p, next(e for e in p.exports if e[2].startswith("Default__")), fields))
+    rows = []
+    for name in ("Clear_Skies", "Partly_Cloudy", "Cloudy"):
+        p = em.Package(files[folder + "weather_presets/" + name.lower()])
+        found = {**base, **dict(reader.values(p, p.exports[0], fields))}
+        rows += [[name, k, text(found.get(k, 0))] for k in ("Cloud Coverage", "Fog", "Wind Intensity", "Rain", "Snow")]
+    return rows
 
 
 def sky(content, out, files):
-    plugin = next((v for k, v in files.items() if k.endswith("/ultra_dynamic_sky")), None)
-    if not plugin:
+    find = lambda name: next((v for k, v in files.items() if k.endswith("/" + name)), None)
+    if not find("ultra_dynamic_sky") or not find("ultra_dynamic_weather"):
         print("  sky.csv skipped: the sky plugin was not extracted")
         return
-    base = variables(plugin)
-    own = {n: variables(files[(SKY_FOLDER + n).lower()]) for n in ("BP_Sky", "BP_CourseSky")}
-    full = {"BP_Sky": own["BP_Sky"] + base, "BP_CourseSky": own["BP_CourseSky"] + own["BP_Sky"] + base}
-    rows = []
-    for name in full:
-        p = em.Package(files[(SKY_FOLDER + name).lower()])
-        export = next(e for e in p.exports if e[2].startswith("Default__"))
-        rows += [[name, *v] for v in blueprint_values(p, export, full[name])]
+    reader, rows, fields = rb.Reader(files), [], {}
+    for names, plugin in ((("BP_Sky", "BP_CourseSky"), "ultra_dynamic_sky"), (("BP_Weather", "BP_CourseWeather"), "ultra_dynamic_weather")):
+        below = rb.declared(find(plugin))
+        for name in names:                                   # its own variables come first, then the inherited ones
+            base = files[(SKY_FOLDER + name).lower()]
+            below = fields[name] = rb.declared(base) + below
+            p = em.Package(base)
+            export = next(e for e in p.exports if e[2].startswith("Default__"))
+            rows += [[name, *v] for v in lines_of(reader.values(p, export, below))]
     p = em.Package(content / "ITSB" / WORLD)
-    export = next(e for e in p.exports if class_of(p, e) == "BP_CourseSky_C")
-    rows += [["map", *v] for v in blueprint_values(p, export, full["BP_CourseSky"])]
+    look = [rb.Field("Struct", "Settings", "PostProcessSettings"), rb.Field("Float", "Priority"),
+            rb.Field("Float", "BlendRadius"), rb.Field("Float", "BlendWeight"), rb.Field("Bool", "bEnabled"), rb.Field("Bool", "bUnbound")]
+    zones = Counter()
+    for export in p.exports:
+        kind = class_of(p, export)
+        if kind == "BP_CourseSky_C":                         # the rest of what it stores are results, not settings
+            keep = {"Cloud Coverage", "Fog", "Moon Phase"}
+            rows += [["map", k, text(v)] for k, v in reader.values(p, export, fields["BP_CourseSky"]) if k in keep]
+        elif kind == "PostProcessVolume":
+            found = dict(reader.values(p, export, look))
+            settings = found.pop("Settings", {}) or {}
+            kept = {k: v for k, v in settings.items() if settings.get("bOverride_" + k)}
+            zones[text(kept), text(found)] += 1
+    rows += [[f"map, {n} zones (PostProcessVolume)", *what] for what, n in zones.items()]
+    rows += exposure(files) + race_night(files) + presets(files, reader)
     write_csv(out, "sky.csv", ["set_in", "setting", "value"], rows)
 
 
@@ -607,7 +932,9 @@ def main():
     actors = scenery(content, data)
     lights(content, data, files, actors)
     with open(data / "models.csv", encoding="utf-8", newline="") as f:
-        surfaces(content, data, files, [row["package"] for row in csv.DictReader(f)])
+        models = [row["package"] for row in csv.DictReader(f)]
+    more = object_pieces(content, data, files, actors) + parking(content, data, files)
+    surfaces(content, data, files, sorted({*models, *more}))
     sky(content, data, files)
     print("Done:", data)
 

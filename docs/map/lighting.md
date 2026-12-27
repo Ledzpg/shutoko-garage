@@ -2,15 +2,15 @@
 
 ![Yokohane under deep orange lights](images/05-yokohane-night.jpg)
 
-The map has **11,774 lights**, and [`lights.csv`](data/lights.csv) has them all, with the final values stored in the map. The position was checked for every one: half of the pole lights are within 11.2 m of the middle of the road, and half of the tunnel lights within 6.2 m.
+The map has **11,796 lights**, and [`lights.csv`](data/lights.csv) has them all, with the final values stored in the map. The position was checked for every one: half of the pole lights are within 11.2 m of the middle of the road, and half of the tunnel lights within 6.2 m.
 
 | Class | Amount | Type | Where |
 |---|---|---|---|
 | `BP_spLight` | 5,496 | Spot | Poles and facades |
 | `BP_tnLight` | 3,914 | Rectangle | Tunnel ceilings |
 | `BP_btmLight` | 1,683 | Spot | Low lights, beside or under the road |
-| `RectLight` | 400 | Rectangle | Loose lights, set by hand |
-| `PointLight`, `SpotLight` | 114 | Point, spot | Loose lights |
+| `RectLight` | 403 | Rectangle | Loose lights, set by hand |
+| `PointLight`, `SpotLight` | 133 | Point, spot | Loose lights |
 | Others (`_K2`, `_c1G`, `lightup_...`) | 167 | Several | One-off sets for a given place |
 
 ## Columns of [`lights.csv`](data/lights.csv)
@@ -19,20 +19,38 @@ The map has **11,774 lights**, and [`lights.csv`](data/lights.csv) has them all,
 |---|---|
 | `class`, `preset`, `type` | Object, preset and kind of light |
 | `x_cm`, `y_cm`, `z_cm`, `pitch`, `yaw`, `roll` | Location and rotation, as in [`placements.csv`](data/placements.csv). The light points along its own +X |
-| `intensity`, `unit` | Strength. Candela on all but 11 lights, which use lumens |
+| `intensity`, `unit` | Strength. Candela on all but 15 lights, which use lumens |
 | `r`, `g`, `b` | Color, 0 to 255 |
 | `temperature_k` | Color temperature. Empty means it is off |
 | `radius_cm` | Where the light ends (*Attenuation Radius*) |
 | `inner_cone_deg`, `outer_cone_deg` | Spot only: half-angles of the cone |
 | `width_cm`, `height_cm`, `barn_door_...` | Rectangle only: size of the lamp and of its side flaps |
+| `shown` | When the light is on: see the next section |
 
 These are Unreal's own settings. In Unreal, type them in as they are.
 
-In 58 lights the file does not store a position of its own for the lamp, so we used the position of the object it belongs to. Another 13 loose lights have no position at all and are not in the table.
+The lights of the parking areas are in [`parking_lights.csv`](data/parking_lights.csv), with the same columns and one more for the area.
+
+## Which lights are on
+
+Not every light in the map is on at the same time. The game decides it when the race loads, by the **shadow quality** chosen in the graphics settings (`sg.ShadowQuality`, where 0 is the lowest):
+
+| `shown` | Lights | What they are |
+|---|---|---|
+| `always` | 6,015 | Poles, facades and loose lights |
+| `shadow quality 1 or more` | 5,597 | Every `BP_tnLight` and `BP_btmLight`: one light per lamp |
+| `shadow quality 0` | 116 | A few large lights that stand in for the ones above, in tunnels and under the road |
+| `never` | 68 | Saved as off, and nothing we found turns them on |
+
+**Use `always` plus one of the two quality groups, never both**, or tunnels get lit twice.
+
+One set is not in the table: `BP_lightup_4go_dcm`, whose strength goes up and down in an animation.
 
 ## Presets
 
-Most lights only store the name of a preset, such as `spLight_OR`, and the values come from three tables in the game (`DT_spLight`, `DT_btmLight`, `DT_tnLight`). The 60 presets are in [`light_presets.csv`](data/light_presets.csv). **For a mod, that is the shortest path: change one row and hundreds of lights are meant to follow.** Note that the map also stores the resulting values in each light, and we did not test which of the two wins in the game.
+Most lights only store the name of a preset, such as `spLight_OR`, and the values come from three tables in the game (`DT_spLight`, `DT_btmLight`, `DT_tnLight`). The 60 presets are in [`light_presets.csv`](data/light_presets.csv). 
+
+**The value stored in each light is the one that counts.** The presets were applied in the Unreal editor, when the map was made, and the result was saved in every light. The blueprints that read the tables do it only in the editor; in the game they just turn lights on and off. So a mod that changes only the preset table should not change the map: the lights themselves have to change. We compared the two: they match in all the lights whose preset we could identify, except for the flap angle of 3,685 tunnel lights, which is 90 in the table and 88 in the map, the engine's limit. 79 pole lights have no known preset.
 
 The start of the name gives the color:
 
@@ -63,9 +81,9 @@ The two most used pole presets by road:
 
 ## Special lights
 
-- **Rainbow Bridge** (`BP_lightup_rainbow`): 26 lights, from (245, 255, 230) at 200,000 cd to (255, 243, 244) at 80,000 cd.
+- **Rainbow Bridge** (`BP_lightup_rainbow`): 26 lights, 18 of them on: 8 spots (255, 243, 244) at 1,000,000 cd, 8 at 80,000 cd and 2 white rectangles at 80,000 cd. The other 8, (245, 255, 230) at 200,000 cd, are off.
 - **Tsurumi Tsubasa Bridge** (`BP_lightup_tsubasa`): 16 lights, white (199, 191, 186) at 500,000 cd and green (7, 199, 0) at 700,000 cd.
-- **Tunnel fill lights** (`BP_tnLight_J2...`, `_C1...`): up to 400,000 cd, with ranges of up to 400 m.
+- **Large stand-in lights** (`BP_tnLight_J2...`, `_C1...`), only on at shadow quality 0: up to 400,000 cd, with ranges of up to 400 m.
 
 ## Glows around the lamps
 
@@ -81,7 +99,7 @@ The shine you see around a lamp is not the light itself. It is a sheet facing th
 | `Mief_MSprite_RoadLight_green` | (0.5, 1.0, 0.875) | 10,000 |
 | `Mief_MSprite_TownLight_blue` | (0.656, 0.663, 1.0) | 20,000 |
 
-`intensity_near` and `intensity_far` set the brightness up close and far away. `Mief_MSprite_Chika2` blinks once per second.
+The glow is `emi_color × center_intensity × shape`, where the shape is the texture with its dark edges cut and smoothed. The `intensity_near` and `intensity_far` of these materials are not used by the shader. They do work in `Maef_MSprite_Chika`, the blinking version, where they set the brightness up close and far away. `Mief_MSprite_Chika2` blinks once per second, but all 42 pieces that use it are saved as invisible in this version.
 
 **If you change the color of a lamp, change its glow as well**, or the two will not match.
 
@@ -89,6 +107,6 @@ The shine you see around a lamp is not the light itself. It is a sheet facing th
 
 The lights fade out with distance (`MaxDrawDistance`, with 300 cm of fading). The limit is 100,000 cm on nearly all the spots and 30,000 cm on nearly all the rectangles, tunnels included. With thousands of lights, keep that limit in your rebuild.
 
-![C1 tunnel](images/02-c1-orange-tunnel.jpg)
+![C1 tunnel](images/02-c1-white-tunnel.jpg)
 
 ![Rainbow Bridge at night](images/08-rainbow-bridge-night.jpg)

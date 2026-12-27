@@ -34,13 +34,15 @@ On the trees, the color is multiplied by (1.2, 1.061, 0.678), which makes the le
 
 ## Flat trees: `Masb_ImpTree`
 
-16 materials, 640 uses. These are pictures of trees on flat sheets, already in place inside the area models, so they are not in [`placements.csv`](data/placements.csv). They fill the parks and the roadside. The shape is in the alpha. Models ending in `gr` hold the ones by the road; *kakiwari* means painted backdrop.
+16 materials, 643 uses. These are pictures of trees on flat sheets, already in place inside the area models, so they are not in [`placements.csv`](data/placements.csv). They fill the parks and the roadside. The shape is in the alpha. Models ending in `gr` hold the ones by the road; *kakiwari* means painted backdrop.
 
 ## Parked vehicles
 
 `SM_COM_car_A` (9 pieces, scale 0.9) and eight trucks, `SM_COM_Ytruck_A` to `_H` (34 pieces, scale 1.0 to 1.2). They are very simple, under 5,000 triangles for all nine together, with a drawn-on texture.
 
-The cars of the parking areas use `MaPA_car_col`:
+In the Daikoku parking area there are also 212 pieces of detailed cars: seven of the game's own cars, with the wheels as separate pieces. Their paint uses the shaders of the player's cars, which we did not convert, so they come out gray.
+
+The simple cars use `MaPA_car_col`:
 
 | Material | `body_color` | Metallic | Roughness |
 |---|---|---|---|

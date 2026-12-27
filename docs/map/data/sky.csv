@@ -1,7 +1,7 @@
 set_in,setting,value
 BP_Sky,Time of Day,1950
 BP_Sky,Moon Light Intensity,10
-BP_Sky,Moon Phase,29.248
+BP_Sky,Moon Phase,29.2483
 BP_Sky,Moon Light Color,0.1 0.1 0.1 1
 BP_Sky,Moon Material Color,1 1 1 1
 BP_Sky,Moon Glow Intensity,0.03
@@ -10,23 +10,146 @@ BP_Sky,Stars Intensity,1
 BP_Sky,Stars Color,1 1 1 1
 BP_Sky,Stars Speed,0
 BP_Sky,Night Brightness,3
+BP_Sky,Exposure Compensation Curve,Curve_ExposureCompensation
 BP_Sky,Twinkle Speed,0
 BP_Sky,Movable Sky Light Casts Shadows (Enable DFAO),1
 BP_Sky,View Sample Scale (Day),4
 BP_Sky,View Sample Scale (Night),4
 BP_Sky,Use Sky Mode Scalability Map,1
+BP_Sky,Sky Mode Scalability Map,2=UDS_SkyMode::NewEnumerator1
+BP_Sky,Simulate Real Sun,1
+BP_Sky,Simulate Real Moon,1
+BP_Sky,Simulate Real Stars,1
+BP_Sky,Latitude,35.68
+BP_Sky,Longitude,139.69
+BP_Sky,Time Zone,9
+BP_Sky,Year,2010
+BP_Sky,Month,9
+BP_Sky,Day,22
+BP_Sky,North Yaw,-90
+BP_Sky,Scale Moon Radius as it Nears Horizon,2
+BP_Sky,Moon Specular Scale,0.1
+BP_Sky,Enable Sun Lens Flare,1
+BP_Sky,Lens Flare Strength,0.5
+BP_Sky,Use Volumetric Fog,1
+BP_Sky,Volumetric Fog Extinction,1
+BP_Sky,Exposure Brightness Range,LowerBound=Value=0; UpperBound=Value=15
+BP_Sky,Post process: BloomMethod,1
+BP_Sky,Post process: FilmSlope,1.2
+BP_Sky,Post process: FilmToe,0.3
+BP_Sky,Post process: FilmShoulder,0.7
+BP_Sky,Post process: FilmBlackClip,0
+BP_Sky,Post process: FilmWhiteClip,0.04
+BP_Sky,Post process: SceneFringeIntensity,0.2
+BP_Sky,Post process: BloomIntensity,0.7
+BP_Sky,Post process: BloomThreshold,-1
+BP_Sky,Post process: LumenSceneViewDistance,20000
+BP_Sky,Post process: LumenSceneLightingUpdateSpeed,4
+BP_Sky,Post process: LumenFinalGatherQuality,2
+BP_Sky,Post process: LumenFinalGatherLightingUpdateSpeed,0.5
+BP_Sky,Post process: LumenMaxTraceDistance,20000
+BP_Sky,Post process: LumenFrontLayerTranslucencyReflections,1
+BP_Sky,Post process: AutoExposureMeterMask,Brush_Circle
+BP_Sky,Post process: AutoExposureSpeedUp,3
+BP_Sky,Post process: AutoExposureSpeedDown,1
+BP_Sky,Post process: LocalExposureHighlightContrastScale,0.8
+BP_Sky,Post process: LocalExposureShadowContrastScale,0.7
+BP_Sky,Post process: LocalExposureBlurredLuminanceBlend,0.6
+BP_Sky,Post process: LocalExposureBlurredLuminanceKernelSizePercent,50
+BP_Sky,Post process: MotionBlurAmount,0.2
+BP_Sky,Post process: MotionBlurMax,5
+BP_Sky,Post process: MotionBlurTargetFPS,0
+BP_Sky,Post process: PathTracingEnableDenoiser,1
+BP_Sky,"Post process: material, weight",PPMI_NDGrad 1
+BP_Sky,Scale Sun Radius as it Nears Horizon,3
+BP_Sky,Render Global Volumetric Material,1
+BP_Sky,Fog Noise Intensity,0.8
 BP_CourseSky,Moon Texture Intensity (Day),0.6
-BP_CourseSky,Sun Light Intensity,1.3e+05
+BP_CourseSky,Sun Light Intensity,130000
 BP_CourseSky,Sky Light Color Multiplier (Dawn/Dusk),5 5 5 1
 BP_CourseSky,Move Sky Light Capture with Camera Location,1
 BP_CourseSky,Location Preset,135
 BP_CourseSky,Scale Moon Radius as it Nears Horizon,1
-BP_CourseSky,Rayleigh Scattering Color (Night),0.03456 0.06363 0.13542 1
+BP_CourseSky,Rayleigh Scattering Color (Night),0.03456 0.06363 0.135417 1
 BP_CourseSky,Night Sky Glow,0
+BP_CourseSky,Post process: BloomMethod,1
+BP_CourseSky,Post process: FilmSlope,1.2
+BP_CourseSky,Post process: FilmToe,0.3
+BP_CourseSky,Post process: FilmShoulder,0.7
+BP_CourseSky,Post process: SceneFringeIntensity,0.2
+BP_CourseSky,Post process: BloomIntensity,0.75
+BP_CourseSky,Post process: LumenSceneViewDistance,20000
+BP_CourseSky,Post process: LumenSceneLightingUpdateSpeed,4
+BP_CourseSky,Post process: LumenFinalGatherQuality,2
+BP_CourseSky,Post process: LumenFinalGatherLightingUpdateSpeed,0.5
+BP_CourseSky,Post process: LumenMaxTraceDistance,20000
+BP_CourseSky,Post process: LumenFrontLayerTranslucencyReflections,1
+BP_CourseSky,Post process: AutoExposureMeterMask,Brush_Circle
+BP_CourseSky,Post process: AutoExposureSpeedUp,3
+BP_CourseSky,Post process: AutoExposureSpeedDown,1
+BP_CourseSky,Post process: LocalExposureHighlightContrastScale,0.8
+BP_CourseSky,Post process: LocalExposureShadowContrastScale,0.7
+BP_CourseSky,Post process: MotionBlurAmount,0.2
+BP_CourseSky,Post process: MotionBlurMax,5
+BP_CourseSky,Post process: MotionBlurTargetFPS,0
+BP_CourseSky,Post process: PathTracingEnableDenoiser,1
+BP_CourseSky,"Post process: material, weight",PPMI_NDGrad 1
+BP_Weather,Weather,Partly_Cloudy
+BP_Weather,Enable Rain Particles,0
+BP_Weather,Render Raindrop Decals,0
+BP_Weather,Enable Snow Particles,0
+BP_Weather,Spawn Lightning Flashes,0
+BP_Weather,Lightning Flash Light Source,0
+BP_Weather,Lightning Flashes Cast Shadows,0
+BP_Weather,Lightning Flashes Cast Light Shaft Bloom,0
+BP_Weather,Enable Obscured Lightning,0
+BP_Weather,Enable Weather Sound Effects,0
+BP_Weather,Show Lightning Flashes in Level Editor,0
+BP_Weather,Temperature Scale,1
+BP_Weather,Enable WOV Material Effect Target,0
+BP_Weather,Use Occlusion to Attenuate Sounds in Interiors,0
+BP_Weather,Enable Post Process Wind Fog,0
+BP_Weather,Enable Dust Particles,0
+BP_CourseWeather,Begin Play Weather is Random,1
+BP_CourseWeather,Weather Type Probabilities (Winter),Clear_Skies=1.5; Cloudy=0.3; Overcast=0.1
 map,Cloud Coverage,1.14
-map,Fog,0.79068
-map,Moon Phase,29.049
-map,Location Preset,0
-map,Daylight Savings Time,1
-map,Fog Colors from Sky Atmosphere,1
-map,Current Volumetric Clouds MID,0
+map,Fog,0.7906795
+map,Moon Phase,29.04865
+"map, 33 zones (PostProcessVolume)",LumenSkylightLeaking=1,Priority=10; BlendRadius=1000
+Curve_ExposureCompensation,"key 1: brightness (EV), correction (EV), slope",0 -2 -0.0013273
+Curve_ExposureCompensation,"key 2: brightness (EV), correction (EV), slope",4 0 0
+PPMI_NDGrad,EV,-5
+PPMI_NDGrad,GradientEnd,0.2
+PPMI_NDGrad,GradientCurve,1
+DT_SkyWeatherScalability,quality level 0,BP_CourseSky BP_CourseWeather
+DT_SkyWeatherScalability,quality level 1,BP_CourseSky BP_CourseWeather
+DT_SkyWeatherScalability,quality level 2,BP_CourseSky BP_CourseWeather
+DT_SkyWeatherScalability,quality level 3,BP_CourseSky BP_CourseWeather
+DT_SkyWeatherScalability,quality level 4,BP_CourseSky BP_CourseWeather
+DT_SkyWeatherScalability_Garage,quality level 0,BP_GarageSky BP_Weather
+DT_SkyWeatherScalability_Garage,quality level 1,BP_GarageSky BP_Weather
+DT_SkyWeatherScalability_Garage,quality level 2,BP_GarageSky BP_Weather
+DT_SkyWeatherScalability_Garage,quality level 3,BP_GarageSky BP_Weather
+DT_SkyWeatherScalability_Garage,quality level 4,BP_GarageSky BP_Weather
+DT_SkyWeatherScalability_Dealer,quality level 0,BL_DealerSky BP_Weather
+DT_SkyWeatherScalability_Dealer,quality level 1,BL_DealerSky BP_Weather
+DT_SkyWeatherScalability_Dealer,quality level 2,BL_DealerSky BP_Weather
+DT_SkyWeatherScalability_Dealer,quality level 3,BL_DealerSky BP_Weather
+DT_SkyWeatherScalability_Dealer,quality level 4,BL_DealerSky BP_Weather
+BP_RaceGameMode,hour,23
+BP_RaceGameMode,dates,2025-01-17 2025-02-15 2025-03-16 2025-04-14 2025-05-05 2025-06-08 2025-07-11 2025-08-13 2025-09-12 2025-10-03 2025-11-01 2025-12-29
+Clear_Skies,Cloud Coverage,0
+Clear_Skies,Fog,0
+Clear_Skies,Wind Intensity,2
+Clear_Skies,Rain,0
+Clear_Skies,Snow,0
+Partly_Cloudy,Cloud Coverage,3.8
+Partly_Cloudy,Fog,1
+Partly_Cloudy,Wind Intensity,2
+Partly_Cloudy,Rain,0
+Partly_Cloudy,Snow,0
+Cloudy,Cloud Coverage,5
+Cloudy,Fog,1
+Cloudy,Wind Intensity,2.5
+Cloudy,Rain,0
+Cloudy,Snow,0

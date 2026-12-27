@@ -41,6 +41,24 @@ After the table header comes the number of rows (`int32`). Each row has the name
 
 All fields are `int32` except the color (4 bytes) and "use temperature".
 
+## Curves
+
+`Curve_ExposureCompensation` has the headers `00 03` and `00 03`, the number of points (`int32`) and 27 bytes per point: interpolation mode, tangent mode and weight mode (1 byte each; mode 2 is cubic), then 6 `float`: time, value, arrive tangent and its weight, leave tangent and its weight.
+
+## Blueprints
+
+A blueprint numbers its own variables first and then those of the ones it builds on, back to the engine. Their names and types are in the `BlueprintGeneratedClass` export, as a count followed by one record per variable. [`read_blueprints.py`](scripts/read_blueprints.py) reads that list first and then the values, which are in the `Default__` export. Two details that break a reader: maps store a list of removed keys before the real ones, and inside lists and maps an enumeration is stored as a name (8 bytes) instead of 1 byte.
+
+The order of Unreal's own structures is not in the archives. The one for post-processing is in [`post_process_fields.txt`](scripts/post_process_fields.txt).
+
+## Master materials
+
+The `Material` export has the names of the parameters in groups (numbers, colors, two kinds of vector, textures and others), and then the starting values in the same order. `master_defaults`, in [`extract_map_data.py`](scripts/extract_map_data.py), reads the numbers, the colors and the textures.
+
+## Compiled shaders
+
+They are not in the material, but in the `ShaderArchive-...ushaderbytecode` libraries, which retoc extracts when `--no-shaders` is not used. The `.assetinfo.json` file next to each one tells which shader map belongs to each material. Microsoft's `fxc.exe`, from the Windows SDK, turns the `PCD3D_SM5` version into readable instructions (`/dumpbin`).
+
 ## Lights in the map
 
 Number of the main properties in each light component:
@@ -57,9 +75,20 @@ Number of the main properties in each light component:
 | Use temperature | 15 | 17 | 13 |
 | Intensity | 54 | 56 | 52 |
 | Color (B, G, R, A) | 55 | 57 | 53 |
-| Location, rotation | 77, 78 | 79, 80 | 75, 76 |
+| Specular scale | 19 | 21 | 17 |
+| Affects the world | 56 | 58 | 54 |
+| Object it is attached to (`int32`) | 73 | 75 | 71 |
+| Location, rotation, scale | 77, 78, 79 | 79, 80, 81 | 75, 76, 77 |
+| Visible | 85 | 87 | 83 |
+| Hidden in the game | 91 | 93 | 89 |
 
 Unit: 1 is candela and 2 is lumens. These numbers are for this version of the game; an engine update changes them. What the map does not store comes from the light's blueprint.
+
+The location is relative to the object the light is attached to, so follow the chain and add them up. A light is off when "visible" or "affects the world" is 0.
+
+## Pieces in the map
+
+In a `StaticMeshComponent`, 4 is the model, 157 the object it is attached to, 161, 162 and 163 the location, rotation and scale, 169 "visible" and 175 "hidden in the game". Grass and bushes painted in the editor are `FoliageInstancedStaticMeshComponent`: the model is property 39, and all the copies are in one list, with the size of each item (128), the count and one 4 × 4 matrix of `double` per copy.
 
 ## Textures
 

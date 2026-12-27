@@ -41,6 +41,24 @@ Depois do cabeçalho da tabela vem o número de linhas (`int32`). Cada linha tem
 
 Todos os campos são `int32`, menos a cor (4 bytes) e "usa temperatura".
 
+## Curvas
+
+A `Curve_ExposureCompensation` tem os cabeçalhos `00 03` e `00 03`, o número de pontos (`int32`) e 27 bytes por ponto: modo de interpolação, modo da tangente e modo do peso (1 byte cada; o modo 2 é cúbico) e depois 6 `float`: tempo, valor, tangente de chegada e o peso dela, tangente de saída e o peso dela.
+
+## Blueprints
+
+Um blueprint numera primeiro as variáveis dele e depois as daqueles em que se apoia, até chegar às do motor. Os nomes e tipos estão no export `BlueprintGeneratedClass`: uma quantidade seguida de um registro por variável. O [`read_blueprints.py`](../map/scripts/read_blueprints.py) lê primeiro essa lista e depois os valores, que ficam no export `Default__`. Dois detalhes que derrubam um leitor: os mapas guardam uma lista de chaves removidas antes das verdadeiras, e dentro de listas e mapas uma enumeração é guardada como nome (8 bytes), não como 1 byte.
+
+A ordem das estruturas do próprio Unreal não está nos arquivos do jogo. A do pós-processamento está em [`post_process_fields.txt`](../map/scripts/post_process_fields.txt).
+
+## Materiais mestres
+
+O export `Material` traz os nomes dos parâmetros em grupos (números, cores, dois tipos de vetor, texturas e outros) e depois os valores iniciais, na mesma ordem. A função `master_defaults`, no [`extract_map_data.py`](../map/scripts/extract_map_data.py), lê os números, as cores e as texturas.
+
+## Shaders compilados
+
+Não ficam no material, e sim nas bibliotecas `ShaderArchive-...ushaderbytecode`, que o retoc extrai quando não se usa `--no-shaders`. O arquivo `.assetinfo.json` ao lado de cada uma diz qual conjunto de shaders é de cada material. O `fxc.exe` da Microsoft, que vem no Windows SDK, transforma a versão `PCD3D_SM5` em instruções legíveis (`/dumpbin`).
+
 ## Luzes no mapa
 
 Número das principais propriedades em cada componente de luz:
@@ -57,9 +75,20 @@ Número das principais propriedades em cada componente de luz:
 | Usa temperatura | 15 | 17 | 13 |
 | Intensidade | 54 | 56 | 52 |
 | Cor (B, G, R, A) | 55 | 57 | 53 |
-| Posição, rotação | 77, 78 | 79, 80 | 75, 76 |
+| Escala do brilho especular | 19 | 21 | 17 |
+| Afeta o mundo | 56 | 58 | 54 |
+| Objeto a que está presa (`int32`) | 73 | 75 | 71 |
+| Posição, rotação, escala | 77, 78, 79 | 79, 80, 81 | 75, 76, 77 |
+| Visível | 85 | 87 | 83 |
+| Oculta no jogo | 91 | 93 | 89 |
 
 Unidade: 1 é candela e 2 é lúmen. Esses números valem para esta versão do jogo; uma atualização do motor pode mudá-los. O que o mapa não guarda vem do blueprint da luz.
+
+A posição é relativa ao objeto a que a luz está presa, então siga a cadeia e some. A luz está apagada quando "visível" ou "afeta o mundo" é 0.
+
+## Peças no mapa
+
+Em um `StaticMeshComponent`, 4 é o modelo, 157 o objeto a que está preso, 161, 162 e 163 a posição, a rotação e a escala, 169 "visível" e 175 "oculto no jogo". A grama e os arbustos pintados no editor são `FoliageInstancedStaticMeshComponent`: o modelo é a propriedade 39, e todas as cópias ficam em uma lista, com o tamanho de cada item (128), a quantidade e uma matriz 4 × 4 de `double` por cópia.
 
 ## Texturas
 

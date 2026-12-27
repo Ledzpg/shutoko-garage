@@ -38,10 +38,16 @@ from PIL import Image
 HERE = Path(__file__).resolve().parent
 CONTENT = Path("game-files/TokyoXtremeRacer/Content")
 FOLDERS = ["/Models/Course/", "/Models/PA/", "/Models/Pa/", "/Foliage_Sets/", "/Megascans/",
-           "/Parallax_Night_Building_Material/", "/MS_AsphaltPatchV1/", "/AdvancedGlassPack/"]
+           "/Parallax_Night_Building_Material/", "/MS_AsphaltPatchV1/", "/AdvancedGlassPack/",
+           "/Course/Prototype/BP_stop/", "/PN_GrassLibrary/",
+           # the cars parked in the Daikoku parking area
+           "/Car/Body/Daihatsu/L152S/", "/Car/Body/Mazda/BPFJ3R/", "/Car/Body/Mazda/GG3S/", "/Car/Body/Subaru/VMG/",
+           "/Car/Body/Subaru/ZD8/", "/Car/Body/Suzuki/HA36S/", "/Car/Body/Toyota/GRS184/", "/Car/Wheel/YOKOHAMA/GTBE/"]
 # master materials that keep their color texture inside, where the parameters do not show it
 BUILT_IN = {"masr_msroad": "T_Rough_Asphalt_vewncdffw_2K_D", "masr_msroad_wet": "T_Rough_Asphalt_vewncdffw_2K_D",
             "mapa_car_col": "Tsr_COM_car"}
+# masters that read the wall picture and its normal map from the second UV channel (the windows use the first)
+SECOND_UV = {"Masb_ImpWin", "Masb_zzImpWin"}
 # Unreal pixel format -> (DXGI format, bytes per pixel)
 FORMATS = {b"PF_DXT1": (71, .5), b"PF_DXT3": (74, 1), b"PF_DXT5": (77, 1), b"PF_BC4": (80, .5),
            b"PF_BC5": (83, 1), b"PF_BC7": (98, 1), b"PF_B8G8R8A8": (87, 4), b"PF_G8": (61, 1)}
@@ -266,13 +272,13 @@ def write_glb(target, name, mesh, materials, textures_dir, available):
         attributes[f"TEXCOORD_{i}"] = add(uv[:, i].astype("<f4"), "VEC2", 5126, 34962)
     images, out_materials, seen, primitives = [], [], {}, []
 
-    def texture(package):
+    def texture(package, channel=0):
         if not package or package.lower() not in available:
             return None
         uri = os.path.relpath(textures_dir / (package + ".png"), target.parent).replace(os.sep, "/")
         if uri not in images:
             images.append(uri)
-        return {"index": images.index(uri)}
+        return {"index": images.index(uri), **({"texCoord": 1} if channel else {})}
 
     for slot, first, triangles in sections:
         if not triangles:
@@ -281,7 +287,8 @@ def write_glb(target, name, mesh, materials, textures_dir, available):
         if package not in seen:
             info = materials[package]
             look = {"metallicFactor": 0.0, "roughnessFactor": 0.8}
-            color = texture(info["color"])
+            wall = int(info["master"] in SECOND_UV and uv.shape[1] > 1)
+            color = texture(info["color"], wall)
             if color:
                 look["baseColorTexture"] = color
             else:
@@ -291,7 +298,7 @@ def write_glb(target, name, mesh, materials, textures_dir, available):
             entry = {"name": info["name"], "pbrMetallicRoughness": look, "alphaMode": info["alpha"],
                      "extras": {"master": info["master"], "textures": info["textures"]}}
             if texture(info["normal"]):
-                entry["normalTexture"] = texture(info["normal"])
+                entry["normalTexture"] = texture(info["normal"], wall)
             if texture(info["emissive"]):
                 entry["emissiveTexture"] = texture(info["emissive"])
                 entry["emissiveFactor"] = [1.0, 1.0, 1.0]
@@ -403,7 +410,13 @@ def model_list():
     for path in ("data/models.csv", "dados/modelos.csv"):
         if (HERE.parent / path).exists():
             with open(HERE.parent / path, encoding="utf-8", newline="") as f:
-                return [row[1] for row in list(csv.reader(f))[1:]]
+                models = [row[1] for row in list(csv.reader(f))[1:]]
+            # barriers and cameras, set inside blueprints, and the parking areas
+            for table in ("data/object_pieces.csv", "data/parking_pieces.csv"):
+                if (HERE.parent / table).exists():
+                    with open(HERE.parent / table, encoding="utf-8", newline="") as f:
+                        models += sorted({row["package"] for row in csv.DictReader(f)} - set(models))
+            return models
     sys.exit("data/models.csv not found. Keep the scripts folder next to the data folder.")
 
 

@@ -51,12 +51,43 @@ No jogo, o mapa se chama `L_Shutoko_WP` e é dividido em 1.453 blocos, carregado
 
 Há dois tipos de peça:
 
-- **Pistas, túneis, muros e quase todos os prédios (4.481 peças).** Posição e giro são zero e a escala é 1, porque o modelo já foi desenhado nas coordenadas finais. **Importe e não mova.** Se um modelo desses parecer "longe da origem", está certo.
-- **Árvores, arbustos, veículos parados e outros repetidos (10.992 peças).** O modelo fica perto da origem e se repete muitas vezes. Use a posição, o giro e a escala de cada linha.
+- **Pistas, túneis, muros e quase todos os prédios (4.421 peças).** Posição e giro são zero e a escala é 1, porque o modelo já foi desenhado nas coordenadas finais. **Importe e não mova.** Se um modelo desses parecer "longe da origem", está certo.
+- **Árvores, arbustos, veículos parados e outros repetidos (10.994 peças).** O modelo fica perto da origem e se repete muitas vezes. Use a posição, o giro e a escala de cada linha.
 
-Entre elas há 21 modelos de **colisão**, na pasta `Models/Course/Colli`. São paredes e superfícies que não aparecem no jogo. Deixe-os de fora da cena: o [`rebuild_in_blender.py`](../map/scripts/rebuild_in_blender.py) já os pula.
+Um terceiro tipo está em uma tabela própria, [`object_pieces.csv`](../map/data/object_pieces.csv): 162 peças cujo modelo é definido dentro de um blueprint. A coluna `shown` diz quando cada uma aparece:
+
+| `shown` | Peças | O que são |
+|---|---|---|
+| `always` (sempre) | 80 | Bloqueios com setas nas bifurcações, e dois radares |
+| `only when driving the wrong way` (só na contramão) | 57 | Bloqueios de "volte". Piscam uma vez por segundo |
+| `while the area beyond is closed` (enquanto a área adiante está fechada) | 25 | Bloqueios de obra na frente de áreas que você ainda não abriu |
+
+O [`rebuild_in_blender.py`](../map/scripts/rebuild_in_blender.py) coloca as `always`. Para ver as outras, some o texto delas ao `SHOWN`, no início do arquivo.
+
+O mapa tem ainda 60 peças gravadas como invisíveis, como auxiliares de efeitos e de colisão. Elas não estão na tabela. Outras 3, na pasta `Models/Course/Colli`, são paredes de **colisão**, que também não aparecem no jogo. Deixe-as de fora da cena: o [`rebuild_in_blender.py`](../map/scripts/rebuild_in_blender.py) já as pula.
 
 Começo dos nomes, pelo que observamos: `SMsr_` pistas e estruturas, `SMsb_` prédios, `SMef_` luzes e efeitos, `SM_Tree` e `SM_Bush` plantas.
+
+## Os estacionamentos (PA)
+
+Cada estacionamento é um mapa pequeno, com a própria cópia dos arredores. [`parking_pieces.csv`](../map/data/parking_pieces.csv) traz as peças e [`parking_lights.csv`](../map/data/parking_lights.csv), as luzes:
+
+| `area` | Peças | Modelos | Luzes | Coordenadas |
+|---|---|---|---|---|
+| `daikoku` | 766 | 287 | 425 | As mesmas da via expressa |
+| `tatsumi` | 213 | 177 | 198 | As mesmas |
+| `shibaura` | 207 | 185 | 118 | As mesmas |
+| `heiwa` | 4.277 | 294 | 76 | As mesmas |
+| `heiwaUP` | 395 | 266 | 143 | As mesmas |
+| `hakozaki` | 106 | 21 | 142 | **Origem própria** |
+
+A maior parte das peças de `heiwa` são cópias de grama e arbustos. Em Daikoku, 212 peças são carros parados e as rodas deles.
+
+**Não carregue um estacionamento por cima da via expressa:** boa parte do cenário é igual nos dois e ficaria em dobro. Use `AREA = "daikoku"` no [`rebuild_in_blender.py`](../map/scripts/rebuild_in_blender.py), ou `--area daikoku` no [`render_preview.py`](../map/scripts/render_preview.py), para ver um deles sozinho.
+
+Ficaram de fora: as pessoas, os carros que aparecem nas cenas, 35 manchas de sombra sob os carros de Daikoku, um cubo simples e dois caminhões gravados sem modelo.
+
+![Estacionamento de Daikoku](../map/images/14-daikoku-parking-night.jpg)
 
 ## Como remontar o mapa
 
@@ -78,7 +109,7 @@ Use os números de [`placements.csv`](../map/data/placements.csv) sem converter:
 
 ## Como extrair os modelos e as texturas
 
-O [`extract_models.py`](../map/scripts/extract_models.py) faz tudo: abre os arquivos do jogo, converte os 4.530 modelos do mapa para `.glb` e salva em `.png` as texturas que eles usam. Os arquivos do jogo só são lidos, nunca alterados.
+O [`extract_models.py`](../map/scripts/extract_models.py) faz tudo: abre os arquivos do jogo, converte os 4.667 modelos do mapa para `.glb` (4.472 do cenário, 9 de bloqueios e radares e 186 usados só nos estacionamentos) e salva em `.png` as texturas que eles usam. Os arquivos do jogo só são lidos, nunca alterados.
 
 ### O que é preciso
 
@@ -90,7 +121,7 @@ O [`extract_models.py`](../map/scripts/extract_models.py) faz tudo: abre os arqu
 | [retoc](https://github.com/trumank/retoc/releases) | Abre os arquivos da Unreal Engine 5. Testado com o 0.1.5. Coloque o `retoc.exe` na pasta `scripts` |
 | `oo2core_9_win64.dll` | Biblioteca de descompressão Oodle. O retoc baixa sozinho. Se ele avisar que falta o Oodle, coloque uma cópia ao lado do `retoc.exe` |
 | A chave AES do jogo | Os arquivos são criptografados. A chave **não está incluída**: cada um precisa obter a da própria cópia. É `0x` seguido de 64 dígitos hexadecimais. Salve em `scripts/aes.txt`, sem mais nada no arquivo, e não compartilhe esse arquivo |
-| Espaço em disco | Cerca de 12 GB: 11 GB de arquivos do jogo, 550 MB de modelos e 600 MB de texturas |
+| Espaço em disco | Cerca de 13 GB: 12 GB de arquivos do jogo, 600 MB de modelos e 650 MB de texturas |
 
 ### Como rodar
 
@@ -120,7 +151,7 @@ Opções úteis:
 ### O que sai
 
 - **Modelos:** o nível de detalhe mais alto, normais, até dois canais de UV e um material por parte. Os `.glb` já estão em metros e com os eixos convertidos, então **não aplique neles a conversão de "Coordenadas"**. O [`rebuild_in_blender.py`](../map/scripts/rebuild_in_blender.py) espera exatamente isso.
-- **Materiais:** cor, mapa de relevo e, onde existe, a textura de luz (`tex_emi`), que acende partes como janelas. Os materiais do jogo fazem bem mais do que isso (pista molhada, salas iluminadas dentro dos prédios, painéis animados), então a aparência não fica idêntica.
+- **Materiais:** cor, mapa de relevo e, onde existe, a textura de luz (`tex_emi`), que acende partes como janelas. Os materiais do jogo fazem bem mais do que isso (salas iluminadas dentro dos prédios, painéis animados, placas que refletem os faróis), então a aparência não fica idêntica. As fórmulas estão na página de cada assunto.
 - **Outras texturas:** cada material do `.glb` guarda, em `extras`, o nome do material original e a lista de todas as texturas dele, inclusive as não usadas, como `tex_other`. Os originais estão em `game-files`.
 - **Mapas de relevo** saem no padrão glTF/OpenGL: verde invertido e azul calculado. Para usar de novo na Unreal, inverta o verde.
 - Brilhos de luz (`Mief_...`) e alguns materiais de cor lisa não têm textura e saem em cinza.
@@ -142,7 +173,7 @@ Opções úteis:
 python extract_map_data.py --paks "C:\Program Files (x86)\Steam\steamapps\common\TokyoXtremeRacer\TokyoXtremeRacer\Content\Paks" --out "C:\shutoko-export"
 ```
 
-As tabelas vão para `C:\shutoko-export\data`. Aqui levou 15 segundos. O modo como os valores são guardados está em [Formato dos arquivos](formato-dos-arquivos.md).
+As tabelas vão para `C:\shutoko-export\data`. Aqui levou cerca de um minuto. O modo como os valores são guardados está em [Formato dos arquivos](formato-dos-arquivos.md).
 
 ## Desenhar imagens sem programa 3D
 
@@ -153,7 +184,7 @@ pip install numba
 python render_preview.py --export "C:\shutoko-export" --route "C1 inner" --point 200 saida.png
 ```
 
-Use `--day` para luz do dia, `--list` para ver os percursos ou `--camera X Y Z --target X Y Z` para olhar de qualquer lugar. Formas, texturas, posições e lâmpadas vêm do jogo. Janelas acesas, céu, névoa, água, exposição e brilho são aproximação nossa. Faltam sombras, reflexos e pista molhada.
+Use `--day` para luz do dia, `--list` para ver os percursos ou `--camera X Y Z --target X Y Z` para olhar de qualquer lugar, em metros. Some `--area tatsumi` à câmera para desenhar um estacionamento. Formas, texturas, posições e lâmpadas vêm do jogo. Janelas acesas, céu, névoa, água, exposição e brilho são aproximação nossa. Faltam sombras e reflexos. No jogo não existe dia: o `--day` serve só para ver o cenário.
 
 ## Pontos
 
@@ -168,15 +199,13 @@ Conferido:
 - Três modelos de cenário e uma árvore foram abertos para comparar. As duas peças de pista caíram a cerca de 3 m das linhas do traçado, sem nenhum deslocamento, e a árvore está desenhada perto da origem.
 - Os giros das luzes de túnel acompanham a direção da pista, o que confirma o sentido do `yaw`.
 - A conta de conversão para o Blender foi testada com 500 giros sorteados.
-- O [`extract_models.py`](../map/scripts/extract_models.py) foi rodado do começo ao fim na versão Steam: 4.530 modelos e todas as suas texturas, sem falhas.
-- 13 imagens do mapa remontado foram desenhadas com os modelos extraídos, [`placements.csv`](../map/data/placements.csv) e [`lights.csv`](../map/data/lights.csv). Pistas, placas, prédios e árvores ficaram no lugar, e as placas ficaram legíveis, sem espelhar.
+- O [`extract_models.py`](../map/scripts/extract_models.py) foi rodado do começo ao fim na versão Steam: 4.539 modelos e todas as suas texturas, sem falhas. Os modelos dos estacionamentos foram convertidos depois, também sem falhas.
+- 17 imagens do mapa remontado foram desenhadas com os modelos extraídos, [`placements.csv`](../map/data/placements.csv) e [`lights.csv`](../map/data/lights.csv). Pistas, placas, prédios e árvores ficaram no lugar, e as placas ficaram legíveis, sem espelhar.
 - [`extract_map_data.py`](../map/scripts/extract_map_data.py) rodou do começo ao fim na versão da Steam e deu as mesmas tabelas que estão na pasta `data`.
 
 Falta ou não foi testado:
 
 - **O [`rebuild_in_blender.py`](../map/scripts/rebuild_in_blender.py) não foi rodado dentro do Blender.** As etapas dele foram testadas com um substituto do Blender, e as posições, com um visualizador nosso. Comece por uma área pequena.
-- 405 peças que pertencem a objetos prontos do jogo, quase todas cones e bloqueios de obra, ficaram fora de [`placements.csv`](../map/data/placements.csv), porque o modelo delas está dentro do objeto. A posição da maioria está em [`points.csv`](../map/data/points.csv).
-- O interior dos estacionamentos (PA) fica em mapas separados e não está aqui.
-- Trocas de material feitas em peças específicas não foram extraídas. O céu foi lido só em parte: veja [Céu e clima](ceu-e-clima.md).
+- Trocas de material feitas em peças específicas não foram extraídas.
 
 Os dados vieram da versão do jogo de dezembro de 2026. Uma atualização pode mudar o mapa. Material de consulta feito por fã; o jogo e seus modelos pertencem aos seus donos.

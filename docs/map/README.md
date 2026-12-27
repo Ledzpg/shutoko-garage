@@ -15,28 +15,30 @@ Everything we found about the map of Tokyo Xtreme Racer 2025, read from the game
 
 ## Pages
 
-1. [Rebuilding the map](rebuilding.md): coordinates, extracting the models, putting everything in place
+1. [Rebuilding the map](rebuilding.md): coordinates, extracting the models, putting everything in place, parking areas
 2. [Textures and materials](textures-and-materials.md): how a surface is built, texture types, master materials
 3. [Roads](roads.md): asphalt, lane lines, letters on the road, walls, tunnels
 4. [Signs and ads](signs-and-ads.md): road signs, sponsor ads, animated panels
 5. [Buildings](buildings.md): fake lit rooms, windows, distant skyline
 6. [Trees and vehicles](trees-and-vehicles.md): 3D plants, flat trees, parked vehicles, water
-7. [Lighting](lighting.md): every lamp, with position, strength, color and range
+7. [Lighting](lighting.md): every lamp, with position, strength, color, range and when it is on
 8. [Sky and weather](sky-and-weather.md): time of day, moon, exposure
 9. [File formats](file-formats.md): how to read the values in the game files
 
 ## Results
 
 <table>
-<tr><td width="50%"><a href="images/02-c1-orange-tunnel.jpg"><img src="images/02-c1-orange-tunnel.jpg" alt="C1 inner, point 2143"></a><br>C1 inner, point 2143</td><td width="50%"><a href="images/03-wangan-white-tunnel.jpg"><img src="images/03-wangan-white-tunnel.jpg" alt="Wangan east, point 1980"></a><br>Wangan east, point 1980</td></tr>
+<tr><td width="50%"><a href="images/02-c1-white-tunnel.jpg"><img src="images/02-c1-white-tunnel.jpg" alt="C1 inner, point 2143"></a><br>C1 inner, point 2143</td><td width="50%"><a href="images/03-wangan-orange-tunnel.jpg"><img src="images/03-wangan-orange-tunnel.jpg" alt="Wangan east, point 1980"></a><br>Wangan east, point 1980</td></tr>
 <tr><td width="50%"><a href="images/04-tsubasa-bridge-night.jpg"><img src="images/04-tsubasa-bridge-night.jpg" alt="Tsurumi Tsubasa Bridge, Wangan east, point 215"></a><br>Tsurumi Tsubasa Bridge, Wangan east, point 215</td><td width="50%"><a href="images/05-yokohane-night.jpg"><img src="images/05-yokohane-night.jpg" alt="Yokohane north, point 900"></a><br>Yokohane north, point 900</td></tr>
 <tr><td width="50%"><a href="images/06-c1-signs-night.jpg"><img src="images/06-c1-signs-night.jpg" alt="C1 outer, point 1500, night"></a><br>C1 outer, point 1500, night</td><td width="50%"><a href="images/07-c1-signs-day.jpg"><img src="images/07-c1-signs-day.jpg" alt="C1 outer, point 1500, day"></a><br>C1 outer, point 1500, day</td></tr>
 <tr><td width="50%"><a href="images/08-rainbow-bridge-night.jpg"><img src="images/08-rainbow-bridge-night.jpg" alt="Rainbow Bridge, from the water"></a><br>Rainbow Bridge, from the water</td><td width="50%"><a href="images/09-c1-aerial-night.jpg"><img src="images/09-c1-aerial-night.jpg" alt="Above the C1, near point 1200, night"></a><br>Above the C1, near point 1200, night</td></tr>
 <tr><td width="50%"><a href="images/10-c1-aerial-day.jpg"><img src="images/10-c1-aerial-day.jpg" alt="Above the C1, near point 1200, day"></a><br>Above the C1, near point 1200, day</td><td width="50%"><a href="images/11-wangan-day.jpg"><img src="images/11-wangan-day.jpg" alt="Wangan west, point 2800"></a><br>Wangan west, point 2800</td></tr>
 <tr><td width="50%"><a href="images/12-wangan-dark-tunnel.jpg"><img src="images/12-wangan-dark-tunnel.jpg" alt="Wangan east, point 4650"></a><br>Wangan east, point 4650</td><td width="50%"><a href="images/13-c1-underpass-night.jpg"><img src="images/13-c1-underpass-night.jpg" alt="C1 inner, point 700"></a><br>C1 inner, point 700</td></tr>
+<tr><td width="50%"><a href="images/14-daikoku-parking-night.jpg"><img src="images/14-daikoku-parking-night.jpg" alt="Daikoku parking area"></a><br>Daikoku parking area</td><td width="50%"><a href="images/15-tatsumi-parking-night.jpg"><img src="images/15-tatsumi-parking-night.jpg" alt="Tatsumi parking area"></a><br>Tatsumi parking area</td></tr>
+<tr><td width="50%"><a href="images/16-hakozaki-parking-night.jpg"><img src="images/16-hakozaki-parking-night.jpg" alt="Hakozaki parking area"></a><br>Hakozaki parking area</td><td width="50%"><a href="images/17-tokyo-tower-night.jpg"><img src="images/17-tokyo-tower-night.jpg" alt="Tokyo Tower"></a><br>Tokyo Tower</td></tr>
 </table>
 
-Shapes, textures, positions and lamps come from the game. Lit windows, sky, haze, water, exposure and glow are our approximation. Shadows, reflections, wet road and cars are missing. Point numbers count the rows of each route in [`routes.csv`](data/routes.csv), starting from 0.
+Shapes, textures, positions and lamps come from the game. Lit windows, sky, haze, water, exposure and glow are our approximation. Shadows, reflections and moving cars are missing, and the cars parked at Daikoku are plain gray because we did not convert car paint. The game itself takes place only at night; the daytime pictures are there to show the scenery better. Point numbers count the rows of each route in [`routes.csv`](data/routes.csv), starting from 0.
 
 ## Data
 
@@ -45,14 +47,18 @@ Shapes, textures, positions and lamps come from the game. Lit windows, sky, haze
 | [`segments.csv`](data/segments.csv) | The 372 road segments: area, length, width and what comes next |
 | [`lines.csv`](data/lines.csv) | The 186,940 points of the road lines |
 | [`routes.csv`](data/routes.csv) | 8 joined routes, with curvature, slope and bank every 5 m |
-| [`placements.csv`](data/placements.csv) | The 15,473 scenery pieces: model, location, rotation, scale |
-| [`models.csv`](data/models.csv) | The 4,530 models used |
+| [`placements.csv`](data/placements.csv) | The 15,415 scenery pieces: model, location, rotation, scale |
+| [`models.csv`](data/models.csv) | The 4,472 models used |
 | [`points.csv`](data/points.csv) | 11,350 points: lights, race starts, obstacles, lane closures |
-| [`lights.csv`](data/lights.csv) | The 11,774 lights: color, strength, cone, range |
+| [`lights.csv`](data/lights.csv) | The 11,796 lights: color, strength, cone, range and when each one is on |
+| [`parking_pieces.csv`](data/parking_pieces.csv) | The 5,964 pieces of the six parking areas |
+| [`parking_lights.csv`](data/parking_lights.csv) | The 1,102 lights of the parking areas |
 | [`light_presets.csv`](data/light_presets.csv) | The 60 light presets |
-| [`materials.csv`](data/materials.csv) | The 2,050 materials: master, numbers, colors, textures |
-| [`textures.csv`](data/textures.csv) | The 2,160 textures: format and size (not the pictures) |
-| [`sky.csv`](data/sky.csv) | The sky settings we could read |
+| [`materials.csv`](data/materials.csv) | The 2,308 materials: master, numbers, colors, textures |
+| [`textures.csv`](data/textures.csv) | The 2,425 textures: format and size (not the pictures) |
+| [`masters.csv`](data/masters.csv) | The starting values of the master materials |
+| [`object_pieces.csv`](data/object_pieces.csv) | 162 pieces set inside blueprints: roadwork barriers and speed cameras |
+| [`sky.csv`](data/sky.csv) | Sky, hour and dates of the races, weather, exposure and post-processing |
 
 ## Programs
 
@@ -62,6 +68,7 @@ They need Python 3 and your own copy of the game. [Rebuilding the map](rebuildin
 | :--- | :--- |
 | [`extract_models.py`](scripts/extract_models.py) | Extracts the models (`.glb`) and textures (`.png`) from your copy of the game |
 | [`extract_map_data.py`](scripts/extract_map_data.py) | Reads the map and writes every table above |
+| [`read_blueprints.py`](scripts/read_blueprints.py) | Used by the one above: reads the values stored in blueprints |
 | [`make_road_obj.py`](scripts/make_road_obj.py) | Turns the road lines into the 3D road |
 | [`rebuild_in_blender.py`](scripts/rebuild_in_blender.py) | Puts every model in place, in Blender |
 | [`render_preview.py`](scripts/render_preview.py) | Draws pictures like the ones on this page |
@@ -70,7 +77,8 @@ They need Python 3 and your own copy of the game. [Rebuilding the map](rebuildin
 ## How sure we are
 
 - Unless a page says otherwise, the numbers were read from the files. "Likely" means we worked it out from names and averages.
-- A material only stores what is different from its parent. When a number is missing, the default of the master material applies, and **we did not read those defaults**.
+- A material only stores what is different from its parent. When a number is missing, the default of the master material applies: it is in [`masters.csv`](data/masters.csv).
+- The formulas were read from the game's compiled shaders.
 - `rebuild_in_blender.py` **has not been run inside Blender yet**. Start with a small area.
 - The data comes from the December 2026 version of the game. An update may change it.
 

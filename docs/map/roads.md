@@ -23,12 +23,26 @@ Road models follow `SMsr_<area>_<number>_<part>`. The part, worked out from the 
 ## Asphalt
 
 - Nearly all of the road uses one material, **`Misr_road_01`** (722 uses), of the master `Masr_MSRoad_Wet`. The variants `Misr_road_02` to `_04` use `Masr_MSRoad`.
-- The textures are fixed inside the master, so they are not in [`materials.csv`](data/materials.csv): `T_Rough_Asphalt_vewncdffw_2K_D` (color), `_N` (normal) and `_ORDp` (likely occlusion, roughness and height, one per channel), with `Tsr_road_01_m`, `Tsr_road_02_m` and `T_Noise` on top.
+- The textures are fixed inside the master, so they are not in [`materials.csv`](data/materials.csv): `T_Rough_Asphalt_vewncdffw_2K_D` (color), `_N` (normal) and `_ORDp` (R is occlusion, G is roughness), with a wear map (`Tsr_road_01_m` or `Tsr_road_02_m`) and noise on top.
 - Average asphalt color: RGB (79, 77, 74).
 - One repeat of the texture covers about **6 m** of road.
-- `Tsr_road_02_m` is associated with a parameter called *Wadachi*, Japanese for wheel tracks: the darker, smoother strips worn by traffic.
-- "Wet" is part of the master's name. We did not find out when the game wets the road.
-- `Misr_road_red_01` is the red anti-slip surface.
+- The wear map is the parameter *Wadachi*, Japanese for wheel tracks.
+- **"Wet" is only a name.** The formula has no water, rain or puddles. What `Masr_MSRoad_Wet` adds to `Masr_MSRoad` is large, soft stains, and a second color picture.
+- `Misr_road_red_01` is the red anti-slip surface: the same material showing that second picture, `Tsr_road_red` (`Param_Col` = 1).
+
+### The asphalt formula
+
+`wear` is the *Wadachi* texture, and both noises are read by world position, not by UV:
+
+```
+stain     = saturate(noiseB(position / 2 km) * 5 - 2) * (noiseA(position / 20 m) - 0.5)
+color     = Albedo * (1 - 0.667 * wear.G) + stain * 0.04
+roughness = ORDp.G * wear.G + stain.R * 0.04
+occlusion = ORDp.R * wear.B
+metallic  = 0            specular = 0.5
+```
+
+So the stains have a pattern that repeats every 20 m and come and go over a pattern of 2 km. `Masr_MSRoad` is the same without the stains. Where the wear map has a high green value, the asphalt is darker and rougher; where it is low, lighter and smoother.
 
 ## Lane lines
 
@@ -42,7 +56,7 @@ The lines are thin strips of geometry just above the asphalt, **not part of the 
 
 ## Letters and arrows
 
-There are 81 materials of the master `MaPA_mj` (*moji* is Japanese for letters), used 828 times. Each one is a 256 × 512 texture, or similar, with the shape in the alpha. **Without the cut-out they show up as black rectangles.** The most used:
+There are 87 materials of the master `MaPA_mj` (*moji* is Japanese for letters), used 848 times. Each one is a 256 × 512 texture, or similar, with the shape in the alpha. **Without the cut-out they show up as black rectangles.** The most used:
 
 | Material | Meaning | Uses |
 |---|---|---|
@@ -81,7 +95,20 @@ Tunnel walls and lamps use `Masr_Imptnl`:
 |---|---|
 | `tex_emi` | Where the surface glows |
 | `emi_col` | Color of the glow. `Misr_lamp101` uses (1.0, 0.6, 0.3), orange |
-| `Light_Index` | 1 to 10. Probably brightness or group: 10 on lamps, 3 on walls. **Not confirmed** |
+| `Light_Index` | Which brightness to use, from a table shared by all the tunnels (`MPC_Masr_Tnl_emi`) |
+
+The glow is `tex_emi × emi_col × brightness`:
+
+| `Light_Index` | Brightness | | `Light_Index` | Brightness |
+|---|---|---|---|---|
+| 0 (default) | 1 | | 6 | 40 |
+| 1 | 2,000 | | 7 | 80 |
+| 2 | 2,500 | | 8 | 30 |
+| 3 | 1,000 | | 9 | 150 |
+| 4 | 500 | | 10 | 10 |
+| 5 | 300 | | | |
+
+Changing one number in that table changes every tunnel that uses it.
 
 The most used lamps are `Misr_lamp201` (383) and `Misr_lamp101` (361). The glowing texture only makes the lamp look lit. The light that falls on the road comes from separate light objects: see [Lighting](lighting.md).
 

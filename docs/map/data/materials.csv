@@ -1,9 +1,110 @@
 material,master,model_slots_using_it,numbers,colors_and_vectors,textures
-AdvancedGlassPack/Materials/01_Clean/_Examples/M_Glass_PAhako,M_Glass_CleanMaster,2,Fresnel_Falloff=6; Metallic=0.2; Opacity=0.5; Refraction=1; Roughness=0.04; VertexPaint_Influence (0-1)=0.5,"Color=(0.04971, 0.06663, 0.07227, 1); Color2=(0.24349, 0.37962, 0.425, 1)",
+AdvancedGlassPack/Materials/01_Clean/_Examples/M_Glass_PAhako,M_Glass_CleanMaster,3,Fresnel_Falloff=6; Metallic=0.2; Opacity=0.5; Refraction=1; Roughness=0.04; VertexPaint_Influence (0-1)=0.5,"Color=(0.04971, 0.06663, 0.07227, 1); Color2=(0.24349, 0.37962, 0.425, 1)",
 AdvancedGlassPack/Materials/01_Clean/_Examples/M_Glass_izumi,M_Glass_CleanMaster,1,Fresnel_Falloff=6; Metallic=0.7; Opacity=0.3; Refraction=1; Roughness=0.05; VertexPaint_Influence (0-1)=0.5,"Color=(0.45507, 0.611, 0.50316, 1); Color2=(0.12481, 0.22396, 0.16829, 1)",Building_tex=T_bk; Window_mask=Tsr_wallw_glass_mask
-Foliage_Sets/VOL3_Oaks/Materials/MI_Tree_NN_03a,MM_Foliage_Master_01a,10,Alpha Mult Distance=1.25; Ambient Occlusion Contrast=0.5; Ambient Occlusion Multi=0.5; Normal Intensity=2.5; Specular=0.75; Subsurface Thickness Multi=0.8069; Subsurface Thickness Power=1; Wind Large Int=0; Wind Size=0.2; Wind Size 2=150; Wind Speed=0.25; Wind Strenght=0.5; Wind Weight=0.5,"Albedo Color Tint (Base)=(1.2, 1.0612, 0.67843, 1); Subsurface Color Tint (Base)=(0.05419, 0.0625, 0, 1)",Albedo =TX_Tree_Set_NN_03a_ALB; Subsurface =TX_Fill_01_ALB; Normal=TX_Tree_Set_NN_03a_NRM; RMA=TX_Tree_Set_NN_03a_RSA
-Foliage_Sets/VOL3_Oaks/Materials/MI_Tree_NN_03b,MM_MasterMaterial_01a,10,Texture Coord=1; Texture Coord X=2; Texture Coord Y=1; Height Ratio Offset=0.058; Normal Intensity=0.85562,,Albedo =TX_Tree_Set_NN_03b_ALB; Height=TX_Tree_Set_NN_03b_H; Normal=TX_Tree_Set_NN_03b_NRM; RMA=TX_Tree_Set_NN_03b_RMA
-Foliage_Sets/VOL9_CoyoteBushes/Materials/MI_Bush_Set_02a,MM_Foliage_Master_01a,6,Alpha Mult Distance=1.4016; Alpha Multi=1; Alpha Power=1.1; Distance Scale=256; Ambient Occlusion Contrast=2283.5; Ambient Occlusion Multi=196.76; Vertex Color Ambient Occlusion Base Color Influence=0.5; Normal Intensity=1.2; Roughness=0.8; Roughness Bottom Multi=1.2; Roughness Multi=1; SS Strength=0.5; Subsurface Thickness Multi=1; Subsurface Thickness Power=1; Sway Amount Bounds=0.001; Wave Multi=0.2; Wave Offset=0.2; Wind Sway Noise Multi=1; Wind Large Int=0; Wind Size=50; Wind Size 2=2000; Wind Speed=0.3; Wind Strenght=0.5; Wind Weight=0.5,"Subsurface Color Tint (Base)=(1, 0.91285, 0.25624, 1)",Albedo =TX_Bush_Set_NN_02b_ALB; Subsurface =TX_Fill_01_ALB; Normal=TX_Bush_Set_NN_02a_NRM; RMA=TX_Bush_Set_NN_02a_RSA
+Foliage_Sets/VOL3_Oaks/Materials/MI_Tree_NN_03a,MM_Foliage_Master_01a,11,Alpha Mult Distance=1.25; Ambient Occlusion Contrast=0.5; Ambient Occlusion Multi=0.5; Normal Intensity=2.5; Specular=0.75; Subsurface Thickness Multi=0.8069; Subsurface Thickness Power=1; Wind Large Int=0; Wind Size=0.2; Wind Size 2=150; Wind Speed=0.25; Wind Strenght=0.5; Wind Weight=0.5,"Albedo Color Tint (Base)=(1.2, 1.0612, 0.67843, 1); Subsurface Color Tint (Base)=(0.05419, 0.0625, 0, 1)",Albedo =TX_Tree_Set_NN_03a_ALB; Subsurface =TX_Fill_01_ALB; Normal=TX_Tree_Set_NN_03a_NRM; RMA=TX_Tree_Set_NN_03a_RSA
+Foliage_Sets/VOL3_Oaks/Materials/MI_Tree_NN_03b,MM_MasterMaterial_01a,11,Texture Coord=1; Texture Coord X=2; Texture Coord Y=1; Height Ratio Offset=0.058; Normal Intensity=0.85562,,Albedo =TX_Tree_Set_NN_03b_ALB; Height=TX_Tree_Set_NN_03b_H; Normal=TX_Tree_Set_NN_03b_NRM; RMA=TX_Tree_Set_NN_03b_RMA
+Foliage_Sets/VOL9_CoyoteBushes/Materials/MI_Bush_Set_02a,MM_Foliage_Master_01a,7,Alpha Mult Distance=1.4016; Alpha Multi=1; Alpha Power=1.1; Distance Scale=256; Ambient Occlusion Contrast=2283.5; Ambient Occlusion Multi=196.76; Vertex Color Ambient Occlusion Base Color Influence=0.5; Normal Intensity=1.2; Roughness=0.8; Roughness Bottom Multi=1.2; Roughness Multi=1; SS Strength=0.5; Subsurface Thickness Multi=1; Subsurface Thickness Power=1; Sway Amount Bounds=0.001; Wave Multi=0.2; Wave Offset=0.2; Wind Sway Noise Multi=1; Wind Large Int=0; Wind Size=50; Wind Size 2=2000; Wind Speed=0.3; Wind Strenght=0.5; Wind Weight=0.5,"Subsurface Color Tint (Base)=(1, 0.91285, 0.25624, 1)",Albedo =TX_Bush_Set_NN_02b_ALB; Subsurface =TX_Fill_01_ALB; Normal=TX_Bush_Set_NN_02a_NRM; RMA=TX_Bush_Set_NN_02a_RSA
+ITSB/ArtAssets/Models/Car/Body/Daihatsu/L152S/Materials/MI_Car_BaseBlack_Mask,MI_Car_BaseBlack,2,,,
+ITSB/ArtAssets/Models/Car/Body/Daihatsu/L152S/Materials/MI_Car_BaseTexVC_Reflective,MI_Car_BaseTexVC,1,Metalic=1; Roughness=1; Specular=1,,BaseTexture=T_L152S_BodyParts_Base; Normal Map=T_L152S_BodyParts_Normal; tex_MRS=T_L152S_BodyParts_MRS
+ITSB/ArtAssets/Models/Car/Body/Daihatsu/L152S/Materials/MI_Car_BaseVCGloss_PlasticBlack,MI_Car_BaseVCGloss,1,Roughness Min=0; Roughness Max=0.408,,
+ITSB/ArtAssets/Models/Car/Body/Daihatsu/L152S/Materials/MI_Car_BaseVCPlastic_Black,MI_Car_BaseVCPlastic,1,BaseColorBrightness=-1.695,,
+ITSB/ArtAssets/Models/Car/Body/Daihatsu/L152S/Materials/MI_Car_Blur,M_Car_Blur,1,,,Texture=T_L152S_Glass_Color
+ITSB/ArtAssets/Models/Car/Body/Daihatsu/L152S/Materials/MI_Car_Chrome,MI_Car_Chrome,1,,,
+ITSB/ArtAssets/Models/Car/Body/Daihatsu/L152S/Materials/MI_Car_Glass_Parts,M_Car_Glass,1,,,
+ITSB/ArtAssets/Models/Car/Body/Daihatsu/L152S/Materials/MI_Car_InsideStickerOFF,MI_Car_InsideStickerOFF,1,,,
+ITSB/ArtAssets/Models/Car/Body/Daihatsu/L152S/Materials/MI_Car_InsideStickerON,MI_Car_InsideStickerON,1,,,
+ITSB/ArtAssets/Models/Car/Body/Daihatsu/L152S/Materials/MI_Car_Mirror,MI_Car_Mirror,1,,,
+ITSB/ArtAssets/Models/Car/Body/Daihatsu/L152S/Materials/MI_Car_NormalRefGlass,MI_Car_NormalRefGlass,1,Roughness=0.2; Spec=0.6,,ColorTex=T_L152S_Glass_Color; Normal=T_L152S_Glass_Normal
+ITSB/ArtAssets/Models/Car/Body/Daihatsu/L152S/Materials/MI_Car_StickerOff,MI_Car_StickerOff,1,,,
+ITSB/ArtAssets/Models/Car/Body/Daihatsu/L152S/Materials/MI_Car_StickerOn,MI_Car_StickerOn,1,Opacity=0.8,,
+ITSB/ArtAssets/Models/Car/Body/Daihatsu/L152S/Materials/OfficialColor/MI_Car_clL152S_00,M_Car_BodyPaint,1,BinderOpacity=0.3; PaintRoughness=0.3,"BaseColor=(0.7, 0.62953, 0.525, 1)",
+ITSB/ArtAssets/Models/Car/Body/Mazda/BPFJ3R/Materials/MI_Car_BaseBlack_Mask,MI_Car_BaseBlack,1,,,
+ITSB/ArtAssets/Models/Car/Body/Mazda/BPFJ3R/Materials/MI_Car_BaseTexPunch_Logo,M_Car_BaseTexPunch,1,,,BaseTexture=T_BPFJ3R_BodyParts_Base
+ITSB/ArtAssets/Models/Car/Body/Mazda/BPFJ3R/Materials/MI_Car_BaseTexVC_Inner,MI_Car_BaseTexVC,1,,,BaseTexture=T_BPFJ3R_BodyParts_Base
+ITSB/ArtAssets/Models/Car/Body/Mazda/BPFJ3R/Materials/MI_Car_BaseTexVC_Reflective,MI_Car_BaseTexVC,1,Metalic=1; Roughness=1; Specular=1,,BaseTexture=T_BPFJ3R_BodyParts_Base; Normal Map=T_BPFJ3R_BodyParts_Normal; tex_MRS=T_BPFJ3R_BodyParts_MRS
+ITSB/ArtAssets/Models/Car/Body/Mazda/BPFJ3R/Materials/MI_Car_BaseVCGloss_PlasticBlack,MI_Car_BaseVCGloss,1,PaintSpecular=0.8; BaseColorBrightness=-0.06741; Roughness Max=0.256,,
+ITSB/ArtAssets/Models/Car/Body/Mazda/BPFJ3R/Materials/MI_Car_BaseVCPlastic_Black,MI_Car_BaseVCPlastic,1,BaseColorBrightness=-0.01282; Roughness Max=1,,
+ITSB/ArtAssets/Models/Car/Body/Mazda/BPFJ3R/Materials/MI_Car_Chrome,MI_Car_Chrome,1,BaseColorBrightness=1; Roughness Min=0.05; Roughness Max=0.3; Clear Coat Amount=0.9,,
+ITSB/ArtAssets/Models/Car/Body/Mazda/BPFJ3R/Materials/MI_Car_Glass_Parts,M_Car_Glass,1,,,
+ITSB/ArtAssets/Models/Car/Body/Mazda/BPFJ3R/Materials/MI_Car_InsideStickerOFF,MI_Car_InsideStickerOFF,1,,,
+ITSB/ArtAssets/Models/Car/Body/Mazda/BPFJ3R/Materials/MI_Car_InsideStickerON,MI_Car_InsideStickerON,1,,,
+ITSB/ArtAssets/Models/Car/Body/Mazda/BPFJ3R/Materials/MI_Car_Mirror,MI_Car_Mirror,1,,,
+ITSB/ArtAssets/Models/Car/Body/Mazda/BPFJ3R/Materials/MI_Car_NormalRefGlass,MI_Car_NormalRefGlass,1,AO_param=1; Blur amount=0.005; color_blend=1; Fre_BaseRefectFractionIN=0.04; metal=0.1; Roughness=0.1; Spec=0.3,,ColorTex=T_BPFJ3R_Glass_Color; Normal=T_BPFJ3R_Glass_Normal
+ITSB/ArtAssets/Models/Car/Body/Mazda/BPFJ3R/Materials/MI_Car_StickerOff,MI_Car_StickerOff,1,,,
+ITSB/ArtAssets/Models/Car/Body/Mazda/BPFJ3R/Materials/MI_Car_StickerOn,MI_Car_StickerOn,1,Glass Roughness=0; Opacity=0.85,,
+ITSB/ArtAssets/Models/Car/Body/Mazda/BPFJ3R/Materials/OfficialColor/MI_Car_clBPFJ3R_06,M_Car_BodyPaint,1,BinderOpacity=0.2; PaintRoughness=0.5,"BaseColor=(0.1, 0.0925, 0.085, 1)",
+ITSB/ArtAssets/Models/Car/Body/Mazda/GG3S/Materials/MI_Car_BaseBlack_Mask,MI_Car_BaseBlack,1,,,
+ITSB/ArtAssets/Models/Car/Body/Mazda/GG3S/Materials/MI_Car_BaseTexVC_Inner,MI_Car_BaseTexVC,1,,,BaseTexture=T_GG3S_BodyParts_Base
+ITSB/ArtAssets/Models/Car/Body/Mazda/GG3S/Materials/MI_Car_BaseTexVC_Reflective,MI_Car_BaseTexVC,1,Metalic=1; Roughness=1; Specular=1,,BaseTexture=T_GG3S_BodyParts_Base; Normal Map=T_GG3S_BodyParts_Normal; tex_MRS=T_GG3S_BodyParts_MRS
+ITSB/ArtAssets/Models/Car/Body/Mazda/GG3S/Materials/MI_Car_BaseVCGloss_PlasticBlack,MI_Car_BaseVCGloss,1,Roughness Min=0; Roughness Max=0.2568,,
+ITSB/ArtAssets/Models/Car/Body/Mazda/GG3S/Materials/MI_Car_BaseVCPlastic_Black,MI_Car_BaseVCPlastic,1,,,
+ITSB/ArtAssets/Models/Car/Body/Mazda/GG3S/Materials/MI_Car_Glass_Parts,M_Car_Glass,1,Opacity=0.544,"Glass Color=(0.05, 0.05, 0.05, 1)",
+ITSB/ArtAssets/Models/Car/Body/Mazda/GG3S/Materials/MI_Car_InsideStickerOFF,MI_Car_InsideStickerOFF,1,,,
+ITSB/ArtAssets/Models/Car/Body/Mazda/GG3S/Materials/MI_Car_InsideStickerON,MI_Car_InsideStickerON,1,,,
+ITSB/ArtAssets/Models/Car/Body/Mazda/GG3S/Materials/MI_Car_Mirror,MI_Car_Mirror,1,,,
+ITSB/ArtAssets/Models/Car/Body/Mazda/GG3S/Materials/MI_Car_NormalRefGlass,MI_Car_NormalRefGlass,1,Roughness=0.3048; Spec=0.48,,ColorTex=T_GG3S_Glass_Color; Normal=T_GG3S_Glass_Normal
+ITSB/ArtAssets/Models/Car/Body/Mazda/GG3S/Materials/MI_Car_StickerOff,MI_Car_StickerOff,1,,,
+ITSB/ArtAssets/Models/Car/Body/Mazda/GG3S/Materials/MI_Car_StickerOn,MI_Car_StickerOn,1,Opacity=0.856,"Glass Color=(0.0227, 0.02604, 0.02201, 1)",
+ITSB/ArtAssets/Models/Car/Body/Mazda/GG3S/Materials/OfficialColor/MI_Car_clGG3S_01,M_Car_BodyPaint,1,BinderOpacity=0.6; PaintRoughness=0.5,"BaseColor=(0.6, 0.34, 0, 1)",
+ITSB/ArtAssets/Models/Car/Body/Subaru/VMG/Materials/MI_Car_BaseBlack_Mask,MI_Car_BaseBlack,1,,,
+ITSB/ArtAssets/Models/Car/Body/Subaru/VMG/Materials/MI_Car_BaseTexVC_Inner,MI_Car_BaseTexVC,1,,,BaseTexture=T_VMG_BodyParts_Base
+ITSB/ArtAssets/Models/Car/Body/Subaru/VMG/Materials/MI_Car_BaseTexVC_Reflective,MI_Car_BaseTexVC,1,Metalic=1; Roughness=1; Specular=1,,BaseTexture=T_VMG_BodyParts_Base; Normal Map=T_VMG_BodyParts_Normal; tex_MRS=T_VMG_BodyParts_MRS
+ITSB/ArtAssets/Models/Car/Body/Subaru/VMG/Materials/MI_Car_BaseVCGloss_PlasticBlack,MI_Car_BaseVCGloss,1,BaseColorBrightness=0; Roughness Max=0.216,,
+ITSB/ArtAssets/Models/Car/Body/Subaru/VMG/Materials/MI_Car_BaseVCPlastic_Black,MI_Car_BaseVCPlastic,1,BaseColorBrightness=-1.695; Roughness Min=0.432; Roughness Max=1,,
+ITSB/ArtAssets/Models/Car/Body/Subaru/VMG/Materials/MI_Car_Chrome,MI_Car_Chrome,1,,,
+ITSB/ArtAssets/Models/Car/Body/Subaru/VMG/Materials/MI_Car_Glass_Parts,M_Car_Glass,1,,,
+ITSB/ArtAssets/Models/Car/Body/Subaru/VMG/Materials/MI_Car_Glass_PartsA,M_Car_GlassBefore,1,,"Glass Color=(0.05, 0.05, 0.05, 1); Transmission Color=(1, 0, 0, 1)",
+ITSB/ArtAssets/Models/Car/Body/Subaru/VMG/Materials/MI_Car_InsideStickerOFF,MI_Car_InsideStickerOFF,1,,,
+ITSB/ArtAssets/Models/Car/Body/Subaru/VMG/Materials/MI_Car_InsideStickerON,MI_Car_InsideStickerON,1,,,
+ITSB/ArtAssets/Models/Car/Body/Subaru/VMG/Materials/MI_Car_Mirror,MI_Car_Mirror,1,,,
+ITSB/ArtAssets/Models/Car/Body/Subaru/VMG/Materials/MI_Car_NormalRefGlass,MI_Car_NormalRefGlass,1,Roughness=0.1944; Spec=0.63342,,ColorTex=T_VMG_Glass_Color; Normal=T_VMG_Glass_Normal
+ITSB/ArtAssets/Models/Car/Body/Subaru/VMG/Materials/MI_Car_StickerOff,MI_Car_StickerOff,1,,,
+ITSB/ArtAssets/Models/Car/Body/Subaru/VMG/Materials/MI_Car_StickerOn,MI_Car_StickerOn,1,,,
+ITSB/ArtAssets/Models/Car/Body/Subaru/VMG/Materials/OfficialColor/MI_Car_clVMG_01,M_Car_BodyPaint,1,BinderOpacity=0.8; PaintRoughness=0.4,"BaseColor=(0.5, 0.01, 0.01817, 1)",
+ITSB/ArtAssets/Models/Car/Body/Subaru/ZD8/Materials/MI_Car_BaseBlack_Mask,MI_Car_BaseBlack,1,,,
+ITSB/ArtAssets/Models/Car/Body/Subaru/ZD8/Materials/MI_Car_BaseTexVC_Reflective,MI_Car_BaseTexVC,1,Metalic=1; Roughness=1; Specular=1,,BaseTexture=T_ZD8_BodyParts_Base; tex_MRS=T_ZD8_BodyParts_MRS
+ITSB/ArtAssets/Models/Car/Body/Subaru/ZD8/Materials/MI_Car_BaseVCGloss_PlasticBlack,MI_Car_BaseVCGloss,1,PaintSpecular=1,,
+ITSB/ArtAssets/Models/Car/Body/Subaru/ZD8/Materials/MI_Car_BaseVCPlastic_Black,MI_Car_BaseVCPlastic,1,BaseColorBrightness=0.02; Roughness Min=0.08; Roughness Max=0.176,,
+ITSB/ArtAssets/Models/Car/Body/Subaru/ZD8/Materials/MI_Car_Chrome,MI_Car_Chrome,1,,,
+ITSB/ArtAssets/Models/Car/Body/Subaru/ZD8/Materials/MI_Car_Glass_Parts,M_Car_Glass,1,,,
+ITSB/ArtAssets/Models/Car/Body/Subaru/ZD8/Materials/MI_Car_InsideStickerOFF,MI_Car_InsideStickerOFF,1,,,
+ITSB/ArtAssets/Models/Car/Body/Subaru/ZD8/Materials/MI_Car_InsideStickerON,MI_Car_InsideStickerON,1,,,
+ITSB/ArtAssets/Models/Car/Body/Subaru/ZD8/Materials/MI_Car_Mirror,MI_Car_Mirror,1,,,
+ITSB/ArtAssets/Models/Car/Body/Subaru/ZD8/Materials/MI_Car_StickerOff,MI_Car_StickerOff,1,,,
+ITSB/ArtAssets/Models/Car/Body/Subaru/ZD8/Materials/MI_Car_StickerOn,MI_Car_StickerOn,1,,,
+ITSB/ArtAssets/Models/Car/Body/Subaru/ZD8/Materials/OfficialColor/MI_Car_clZD8_03,M_Car_BodyPaint,1,BinderOpacity=0.35; PaintRoughness=0.3,"BaseColor=(0, 0.1, 0.6, 1)",
+ITSB/ArtAssets/Models/Car/Body/Suzuki/HA36S/Materials/MI_Car_BaseBlack_Mask,MI_Car_BaseBlack,1,,,
+ITSB/ArtAssets/Models/Car/Body/Suzuki/HA36S/Materials/MI_Car_BaseTexVC_Carbon,MI_Car_BaseTexVC,1,,,BaseTexture=T_Cmn_Carbon_Base
+ITSB/ArtAssets/Models/Car/Body/Suzuki/HA36S/Materials/MI_Car_BaseTexVC_Inner,MI_Car_BaseTexVC,1,,,BaseTexture=T_HA36S_BodyParts_Base
+ITSB/ArtAssets/Models/Car/Body/Suzuki/HA36S/Materials/MI_Car_BaseTexVC_Reflective,MI_Car_BaseTexVC,1,Metalic=1; Roughness=1; Specular=1,,BaseTexture=T_HA36S_BodyParts_Base; Normal Map=T_HA36S_BodyParts_Normal; tex_MRS=T_HA36S_BodyParts_MRS
+ITSB/ArtAssets/Models/Car/Body/Suzuki/HA36S/Materials/MI_Car_BaseVCGloss_PlasticBlack,MI_Car_BaseVCGloss,1,,,
+ITSB/ArtAssets/Models/Car/Body/Suzuki/HA36S/Materials/MI_Car_BaseVCPlastic_Black,MI_Car_BaseVCPlastic,1,,,
+ITSB/ArtAssets/Models/Car/Body/Suzuki/HA36S/Materials/MI_Car_Chrome,MI_Car_Chrome,1,,,
+ITSB/ArtAssets/Models/Car/Body/Suzuki/HA36S/Materials/MI_Car_Glass_Parts,M_Car_Glass,1,,,
+ITSB/ArtAssets/Models/Car/Body/Suzuki/HA36S/Materials/MI_Car_InsideStickerOFF,MI_Car_InsideStickerOFF,1,,,
+ITSB/ArtAssets/Models/Car/Body/Suzuki/HA36S/Materials/MI_Car_InsideStickerON,MI_Car_InsideStickerON,1,,,
+ITSB/ArtAssets/Models/Car/Body/Suzuki/HA36S/Materials/MI_Car_Mirror,MI_Car_Mirror,1,,,
+ITSB/ArtAssets/Models/Car/Body/Suzuki/HA36S/Materials/MI_Car_NormalRefGlass,MI_Car_NormalRefGlass,1,Roughness=0.1928; Spec=0.648,,ColorTex=T_HA36S_Glass_color; Normal=T_HA36S_Glass_Normal
+ITSB/ArtAssets/Models/Car/Body/Suzuki/HA36S/Materials/MI_Car_StickerOff,MI_Car_StickerOff,1,,,
+ITSB/ArtAssets/Models/Car/Body/Suzuki/HA36S/Materials/MI_Car_StickerOn,MI_Car_StickerOn,1,,,
+ITSB/ArtAssets/Models/Car/Body/Suzuki/HA36S/Materials/OfficialColor/MI_Car_clHA36S_02,M_Car_BodyPaint,1,BinderOpacity=0.7; PaintRoughness=0.5; PaintSpecular=1; MinRoughness=0.08; MaxRoughness=0.1,"BaseColor=(0.5, 0.01, 0.01817, 1)",
+ITSB/ArtAssets/Models/Car/Body/Toyota/GRS184/Materials/MI_Car_BaseBlack_Mask,MI_Car_BaseBlack,1,,,
+ITSB/ArtAssets/Models/Car/Body/Toyota/GRS184/Materials/MI_Car_BaseTexVC_Inner,MI_Car_BaseTexVC,1,,,BaseTexture=T_GRS184_BodyParts_Base
+ITSB/ArtAssets/Models/Car/Body/Toyota/GRS184/Materials/MI_Car_BaseTexVC_Reflective,MI_Car_BaseTexVC,1,Metalic=1; Roughness=0; Specular=1,,BaseTexture=T_GRS184_BodyParts_Base; Normal Map=T_GRS184_BodyParts_Normal; tex_MRS=T_GRS184_BodyParts_MRS
+ITSB/ArtAssets/Models/Car/Body/Toyota/GRS184/Materials/MI_Car_BaseVCGloss_PlasticBlack,MI_Car_BaseVCGloss,1,Roughness Min=0; Roughness Max=0.264,,
+ITSB/ArtAssets/Models/Car/Body/Toyota/GRS184/Materials/MI_Car_BaseVCPlastic_Black,MI_Car_BaseVCPlastic,1,Roughness Min=0.112; Roughness Max=0.288,,
+ITSB/ArtAssets/Models/Car/Body/Toyota/GRS184/Materials/MI_Car_Blur,M_Car_Blur,1,,,Texture=T_GRS184_Glass_Color
+ITSB/ArtAssets/Models/Car/Body/Toyota/GRS184/Materials/MI_Car_Chrome,MI_Car_Chrome,1,,,
+ITSB/ArtAssets/Models/Car/Body/Toyota/GRS184/Materials/MI_Car_Glass_Parts,M_Car_Glass,1,,,
+ITSB/ArtAssets/Models/Car/Body/Toyota/GRS184/Materials/MI_Car_Glass_PartsA,M_Car_GlassBefore,1,,"Glass Color=(0.05, 0.05, 0.05, 1); Transmission Color=(0.67708, 0, 0, 1)",
+ITSB/ArtAssets/Models/Car/Body/Toyota/GRS184/Materials/MI_Car_InsideStickerOFF,MI_Car_InsideStickerOFF,1,,,
+ITSB/ArtAssets/Models/Car/Body/Toyota/GRS184/Materials/MI_Car_InsideStickerON,MI_Car_InsideStickerON,1,,,
+ITSB/ArtAssets/Models/Car/Body/Toyota/GRS184/Materials/MI_Car_Mirror,MI_Car_Mirror,1,,,
+ITSB/ArtAssets/Models/Car/Body/Toyota/GRS184/Materials/MI_Car_NormalRefGlass,MI_Car_NormalRefGlass,1,Normalintensity=1; Roughness=0.2; Spec=0.5,,ColorTex=T_GRS184_Glass_Color; Normal=T_GRS184_Glass_Normal
+ITSB/ArtAssets/Models/Car/Body/Toyota/GRS184/Materials/MI_Car_StickerOff,MI_Car_StickerOff,1,,,
+ITSB/ArtAssets/Models/Car/Body/Toyota/GRS184/Materials/MI_Car_StickerOn,MI_Car_StickerOn,1,,,
+ITSB/ArtAssets/Models/Car/Body/Toyota/GRS184/Materials/OfficialColor/MI_Car_clGRS184_00,M_Car_BodyPaint,1,BinderOpacity=0.7; PaintRoughness=0.45; FlakeTintWeight=1,"BaseColor=(1, 1, 1, 1)",
+ITSB/ArtAssets/Models/Car/Wheel/YOKOHAMA/GTBE/Materials/MI_WH_Base_00,M_WH_Base,1,,,BaseTexture=T_GTBE_Wheel_00_Base; MetalTexture=T_GTBE_Wheel_00_Metal
 ITSB/ArtAssets/Models/Course/ACOMMON/MK/Mat/Mi_MK_5ZIGEN,Ma_MK_,1,,,tex=Tmk_5ZIGEN
 ITSB/ArtAssets/Models/Course/ACOMMON/MK/Mat/Mi_MK_ARTISANSPIRITS,Ma_MK_,1,,,tex=Tmk_ARTISANSPIRITS
 ITSB/ArtAssets/Models/Course/ACOMMON/MK/Mat/Mi_MK_Abflug,Ma_MK_,1,,,tex=Tmk_Abflug
@@ -59,9 +160,9 @@ ITSB/ArtAssets/Models/Course/ACOMMON/MK/Mat/Mi_MK_allkbparts,Masb_ImpBase,53,,,t
 ITSB/ArtAssets/Models/Course/ACOMMON/MK/Mat/Mi_MK_ings,Ma_MK_,1,,,tex=Tmk_ings
 ITSB/ArtAssets/Models/Course/ACOMMON/MK/Mat/Mi_MK_jblood,Ma_MK_,1,,,tex=Tmk_jblood
 ITSB/ArtAssets/Models/Course/ACOMMON/MK/Mat/Mi_MK_weds,Ma_MK_,1,,,tex=Tmk_weds
+ITSB/ArtAssets/Models/Course/ACOMMON/Mat/MI_GlareLight,Masb_UnLit,1,,"mul_color=(50, 39.583, 37.5, 1)",tex_color=WhiteSquareTexture
 ITSB/ArtAssets/Models/Course/ACOMMON/Mat/Ma_mirror,Ma_mirror,54,,,
 ITSB/ArtAssets/Models/Course/ACOMMON/Mat/Mief_MSpr_Xf_bridge,Maef_MSprite_TownLight,1,spr_scale=4; spr_zoffset=0.2; center_intensity=100; center_near_scale=0.6; center_far_scale=0.4; intensity_near=0.006; intensity_far=0; offset_scale=0.8; near=0; far=2000,"emi_color=(0.5, 0.58333, 1, 1)",
-ITSB/ArtAssets/Models/Course/ACOMMON/Mat/Mief_MSprite_Chika2,Maef_MSprite_Chika,42,spr_scale=0.07; spr_zoffset=0.2; intensity_near=2; intensity_far=2; cycle_sec=1; constant=8; hight=-0.2; offset_scale=2; near=0; far=50000,"emi_color=(10, 7.3428, 4.1918, 1)",
 ITSB/ArtAssets/Models/Course/ACOMMON/Mat/Mief_MSprite_RoadLight_WH,Maef_MSprite_TownLight,4,center_intensity=20000; intensity_near=1; intensity_far=0,"emi_color=(0.71875, 1, 0.84599, 1)",
 ITSB/ArtAssets/Models/Course/ACOMMON/Mat/Mief_MSprite_RoadLight_YE,Maef_MSprite_TownLight,9,center_intensity=15000; intensity_near=1; intensity_far=0,"emi_color=(1, 0.58737, 0, 1)",
 ITSB/ArtAssets/Models/Course/ACOMMON/Mat/Mief_MSprite_RoadLight_baybridge,Maef_MSprite_TownLight,1,center_intensity=10000; intensity_near=1; intensity_far=0,"emi_color=(0.98681, 1, 0.60417, 1)",
@@ -75,35 +176,35 @@ ITSB/ArtAssets/Models/Course/ACOMMON/Mat/Mief_MSprite_Xr_red,Maef_MSprite_Xrot,7
 ITSB/ArtAssets/Models/Course/ACOMMON/Mat/Mief_MSprite_Xr_tnred,Maef_MSprite_Xfade,3,Fade=200; spr_scale=2.5; spr_zoffset=1; spr_rot1=0.168; spr_rot2=1; X_scale=2.5; Z_scale=1,"mul_color1=(0.68379, 1, 0.65515, 1); mul_color2=(2.2283, 2.7839, 4, 1)",
 ITSB/ArtAssets/Models/Course/ACOMMON/Mat/Misb_KouRed_0,Masb_KouRed,27,intensity_near=20; intensity_far=0.5; folloff_near=0; folloff_far=20000; cycle_sec=2; constant=3; hight=-0.2; offset_scale=0.07; near=0; far=30000,"color_emi=(1, 0, 0.08333, 1)",
 ITSB/ArtAssets/Models/Course/ACOMMON/Mat/Misb_KouWh_0,Masb_KouRed,2,intensity_near=20; intensity_far=0.5; folloff_near=0; folloff_far=20000; cycle_sec=1.5; constant=3; hight=-0.2; offset_scale=0.07; near=0; far=30000,"color_emi=(1, 1, 1, 1)",
-ITSB/ArtAssets/Models/Course/ACOMMON/Mat/lambert1,lambert1,5,,,
 ITSB/ArtAssets/Models/Course/AREA_11go_BUIL/Mat/Misb_kan_p1_00_sh,Masr_ImpAnim,1,Anim_speed=0.05; koma_tate=16; koma_yoko=4,,tex_emi=Tan_kan_p1_00; tex_color=Tan_kan_p1_00
 ITSB/ArtAssets/Models/Course/AREA_11go_BUIL/Mat/Misb_wbb00nc_sh,Masb_ImpBase,1,,,tex_color=Tsb_Wbb00nc
 ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/MiPA_botom_s_04,MaPA_ImpBase,8,mul_metal=1; mul_rough=1,,tex_color=botom_s_04; tex_other=Tsr_com_concB_m
-ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_PA_siba_dodai,MaPA_ImpBase,2,mul_rough=1,,tex_color=PA_siba_dodai; tex_normal=Tsr_wal_08_n; tex_other=Tsr_wal_08_m
+ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_PA_dk_tenpo_yuka,Masr_ImpBase,2,normal_intensity=4; mul_rough=1.5,"mul_color=(0.35, 0.35, 0.35, 1)",tex_color=PA_siba_tenpo_yuka; tex_normal=Tsr_PA_siba_lord02_n; tex_other=Tsr_PA_siba_lord02_m
+ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_PA_siba_dodai,MaPA_ImpBase,3,mul_rough=1,,tex_color=PA_siba_dodai; tex_normal=Tsr_wal_08_n; tex_other=Tsr_wal_08_m
 ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_PA_siba_kabe_out,Masr_ImpBase,1,mul_rough=1.2,,tex_color=PA_siba_kabe_out; tex_normal=Tsr_PA_siba_kabe_out_n; tex_other=Tsr_PA_siba_kabe_out_m
 ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_PA_siba_kabeunder_out,Masr_ImpBase,1,mul_metal=1; mul_rough=1,,tex_color=PA_siba_kabeunder_out; tex_other=Tsr_com_concB_m
 ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_PA_siba_kaidan,Masr_ImpBase,1,mul_metal=0; mul_rough=0.2,,tex_color=PA_siba_kaidan; tex_other=Tsr_com_concB_m
 ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_PA_siba_kanban,Masr_ImpKanban,1,,,tex_color=Tsr_PA_siba_kanban
-ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_PA_siba_komono01,Masr_Imptnl_mask,3,Light_Index=5; mul_metal=0.8,"emi_col=(0.52604, 1, 0.62945, 1)",tex_color=Tsr_PA_siba_komono01; tex_emi=Tsr_PA_siba_komono01_e; tex_other=Tsr_PA_siba_komono01_m
+ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_PA_siba_komono01,Masr_Imptnl_mask,6,Light_Index=5; mul_metal=0.8,"emi_col=(0.52604, 1, 0.62945, 1)",tex_color=Tsr_PA_siba_komono01; tex_emi=Tsr_PA_siba_komono01_e; tex_other=Tsr_PA_siba_komono01_m
 ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_PA_siba_light01,Masr_Imptnl,1,Light_Index=5,,tex_color=Tsr_PA_siba_light01; tex_emi=Tsr_PA_siba_light01_e
-ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_PA_siba_lord01,MaPA_ImpBase,1,normal_intensity=1.2; mul_rough=1.4,,tex_color=Tsr_PA_siba_lord01; tex_normal=Tsr_PA_siba_lord01_n; tex_other=Tsr_PA_siba_lord01_m
-ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_PA_siba_lord02,MaPA_ImpBase,1,normal_intensity=1; mul_rough=1.4,,tex_color=Tsr_PA_siba_lord02; tex_normal=Tsr_PA_siba_lord02_n; tex_other=Tsr_PA_siba_lord02_m
+ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_PA_siba_lord01,MaPA_ImpBase,3,normal_intensity=1.2; mul_rough=1.4,,tex_color=Tsr_PA_siba_lord01; tex_normal=Tsr_PA_siba_lord01_n; tex_other=Tsr_PA_siba_lord01_m
+ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_PA_siba_lord02,MaPA_ImpBase,2,normal_intensity=1; mul_rough=1.4,,tex_color=Tsr_PA_siba_lord02; tex_normal=Tsr_PA_siba_lord02_n; tex_other=Tsr_PA_siba_lord02_m
 ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_PA_siba_planter01,Masr_ImpBase,1,,,tex_color=PA_siba_planter01
 ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_PA_siba_saku,Masr_ImpMask,1,mul_metal=1; mul_rough=1,,tex_color=PA_siba_saku; tex_other=Tsr_com_metalB_m
-ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_PA_siba_slope01,Masr_ImpBase,3,mul_rough=1,,tex_color=Tsr_PA_siba_slope01; tex_other=Tsr_PA_siba_slope01_m
+ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_PA_siba_slope01,Masr_ImpBase,4,mul_rough=1,,tex_color=Tsr_PA_siba_slope01; tex_other=Tsr_PA_siba_slope01_m
 ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_PA_siba_sotowaku01,Masr_ImpMask,2,mul_metal=0.5; mul_rough=1,,tex_color=Tsr_PA_siba_sotowaku01; tex_normal=Tsr_PA_siba_sotowaku01_n; tex_other=Tsr_PA_siba_sotowaku01_m
 ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_PA_siba_syokubutu01,Masr_ImpMask,1,mul_metal=1; mul_rough=1,,tex_color=PA_siba_syokubutu01; tex_other=Tsr_com_green_m
 ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_PA_siba_syokubutu02,Masr_ImpMask,1,mul_metal=1; mul_rough=1,,tex_color=PA_siba_syokubutu02; tex_other=Tsr_com_green_m
 ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_PA_siba_tenpo_kabe,Masr_ImpBase,1,,,tex_color=PA_siba_tenpo_kabe
 ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_PA_siba_tenpo_window01,Masr_Imptnl,2,Light_Index=7,,tex_color=Tsr_PA_siba_tenpo_window01; tex_emi=Tsr_PA_siba_tenpo_window01_e
-ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_PA_siba_tenpo_yuka,Masr_ImpBase,2,mul_rough=1.3,,tex_color=PA_siba_tenpo_yuka; tex_normal=Tsr_PA_siba_lord02_n; tex_other=Tsr_PA_siba_lord02_m
+ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_PA_siba_tenpo_yuka,Masr_ImpBase,3,mul_rough=1.3,,tex_color=PA_siba_tenpo_yuka; tex_normal=Tsr_PA_siba_lord02_n; tex_other=Tsr_PA_siba_lord02_m
 ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_PA_siba_tesuri01,Masr_ImpMask,3,mul_metal=1; mul_rough=1,,tex_color=PA_siba_tesuri01; tex_other=Tsr_com_metalB_m
 ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_PA_tatsumi_fence,Masr_ImpMask,1,mul_metal=1; mul_rough=1,,tex_color=PA_tatsumi_fence; tex_other=Tsr_com_metalB_m
 ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_PA_tatsumi_fence00,Masr_ImpMask,1,mul_metal=1; mul_rough=1,,tex_color=PA_tatsumi_fence00; tex_other=Tsr_com_metalB_m
 ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_PA_tatsumi_guard,Masr_ImpBase,1,,,tex_color=PA_tatsumi_guard_concrete
 ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_PA_tatsumi_hasira,Masr_ImpBase,3,,,tex_color=PA_tatsumi_hasira
-ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_PA_tatsumi_hasira01,Masr_ImpBase,1,mul_metal=0.7; mul_rough=1,,tex_color=PA_tatsumi_hasira01; tex_other=Tsr_com_metalB_m
-ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_PA_tatsumi_hodou,MaPA_ImpBase,2,normal_intensity=2; mul_metal=0; mul_rough=1,,tex_color=Tsr_PA_tatsumi_hodou; tex_normal=Tsr_PA_tatsumi_hodou_n; tex_other=Tsr_PA_tatsumi_hodou_m
+ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_PA_tatsumi_hasira01,Masr_ImpBase,2,mul_metal=0.7; mul_rough=1,,tex_color=PA_tatsumi_hasira01; tex_other=Tsr_com_metalB_m
+ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_PA_tatsumi_hodou,MaPA_ImpBase,5,normal_intensity=2; mul_metal=0; mul_rough=1,,tex_color=Tsr_PA_tatsumi_hodou; tex_normal=Tsr_PA_tatsumi_hodou_n; tex_other=Tsr_PA_tatsumi_hodou_m
 ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_PA_tatsumi_koya,Masr_ImpBase,4,,,tex_color=PA_tatsumi_koya
 ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_PA_tatsumi_partsA,Masr_Imptnl,4,Light_Index=5; mul_metal=0.8; mul_rough=1.1,,tex_color=Tsr_PA_tatsumi_partsA; tex_emi=Tsr_PA_tatsumi_partsA_e; tex_other=Tsr_PA_tatsumi_partsA_m
 ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_PA_tatsumi_partsB,Masr_Imptnl,3,Light_Index=8; mul_rough=1,,tex_color=Tsr_PA_tatsumi_partsB; tex_emi=Tsr_PA_tatsumi_partsB_e; tex_other=Tsr_PA_tatsumi_partsB_m
@@ -117,8 +218,8 @@ ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_PA_tatsumi_toilet,Masr_Impt
 ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_PA_tatsumi_yane00,Masr_ImpBase,1,mul_metal=0.7; mul_rough=1,,tex_color=PA_tatsumi_yane00; tex_other=Tsr_com_metalB_m
 ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_PA_tatsumi_yane01,Masr_ImpBase,3,mul_metal=0.7; mul_rough=1,,tex_color=PA_tatsumi_yane01; tex_other=Tsr_com_metalB_m
 ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_PA_tatsumi_yane02,Masr_ImpBase,4,,,tex_color=PA_tatsumi_yaneparts_huti
-ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_PA_tatsumi_yane03,Masr_ImpBase,1,mul_metal=1; mul_rough=1,,tex_color=PA_tatsumi_yane03; tex_other=Tsr_com_concB_m
-ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_PA_tatsumi_yane04,Masr_ImpBase,6,,,tex_color=PA_tatsumi_yane04
+ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_PA_tatsumi_yane03,Masr_ImpBase,3,mul_metal=1; mul_rough=1,,tex_color=PA_tatsumi_yane03; tex_other=Tsr_com_concB_m
+ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_PA_tatsumi_yane04,Masr_ImpBase,8,,,tex_color=PA_tatsumi_yane04
 ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_PA_tatsumi_yuka01,Masr_ImpBase,2,mul_rough=0.4,,tex_color=PA_tatsumi_yuka01; tex_other=Tsr_com_concB_m
 ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_PA_tatsumi_zihan_ami,Masr_ImpBase,1,mul_metal=1; mul_rough=1,,tex_color=PA_tatsumi_zihan_ami; tex_other=Tsr_com_metalA_m
 ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_ariake_RKJ_n_light,Masr_Imptnl,1,Light_Index=8,"mul_color=(1, 1, 1, 1)",tex_color=ariake_RKJ_n_light; tex_emi=ariake_RKJ_n_light_e
@@ -129,14 +230,14 @@ ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_b_br_sintomi_wall_sh,Masr_I
 ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_botom_rainbow,Masr_Imptnl,5,Light_Index=2; mul_metal=0.7; mul_rough=1,,tex_color=botom_u_09; tex_emi=Tsr_botom_u_09_e; tex_other=Tsr_com_metalB_m
 ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_botom_s_02,Masr_ImpBase,30,mul_metal=1; mul_rough=1,,tex_color=botom_s_02; tex_other=Tsr_botom_s_01_m
 ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_botom_s_04,Masr_ImpBase,5,mul_metal=1; mul_rough=1,,tex_color=botom_s_04; tex_other=Tsr_com_concB_m
-ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_botom_u_09,Masr_Imptnl,4,Light_Index=3; mul_metal=0.7; mul_rough=1,,tex_color=botom_u_09; tex_emi=Tsr_botom_u_09_e; tex_other=Tsr_com_metalB_m
+ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_botom_u_09,Masr_Imptnl,5,Light_Index=3; mul_metal=0.7; mul_rough=1,,tex_color=botom_u_09; tex_emi=Tsr_botom_u_09_e; tex_other=Tsr_com_metalB_m
 ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_bridge_00_sh,Masr_ImpBase,1,mul_metal=0.7; mul_rough=1,"mul_color=(0.68, 0.68, 0.68, 1)",tex_color=bridge_00; tex_other=Tsr_com_metalA_m
 ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_bridge_01_sh,Masr_ImpMask_w,2,mul_metal=0.7; mul_rough=1,,tex_color=bridge_01; tex_other=Tsr_com_metalB_m
-ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_enseki_02,MaPA_ImpBase,92,mul_rough=0.7,"mul_color=(0.7, 0.7, 0.7, 1)",tex_color=enseki_02; tex_normal=Tsr_wal_08_n; tex_other=Tsr_wal_08_m
-ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_enseki_03,MaPA_ImpBase,3,mul_metal=0.8; mul_rough=1,,tex_color=enseki_03; tex_normal=Tsr_enseki_03_n; tex_other=Tsr_enseki_03_m
+ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_enseki_02,MaPA_ImpBase,93,mul_rough=0.7,"mul_color=(0.7, 0.7, 0.7, 1)",tex_color=enseki_02; tex_normal=Tsr_wal_08_n; tex_other=Tsr_wal_08_m
+ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_enseki_03,MaPA_ImpBase,8,mul_metal=0.8; mul_rough=1,,tex_color=enseki_03; tex_normal=Tsr_enseki_03_n; tex_other=Tsr_enseki_03_m
 ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_fence_16,Masr_ImpBase,18,,,tex_color=fence_16
 ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_fence_17,Masr_ImpBase,2,mul_metal=0.7; mul_rough=1,,tex_color=fence_17; tex_other=Tsr_com_metalB_m
-ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_fence_21,Masr_ImpBase,12,normal_intensity=0.5; mul_metal=1; mul_rough=0.83,,tex_color=fence_21; tex_normal=fence_21_nml; tex_other=Tsr_com_metalA_m
+ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_fence_21,Masr_ImpBase,19,normal_intensity=0.5; mul_metal=1; mul_rough=0.83,,tex_color=fence_21; tex_normal=fence_21_nml; tex_other=Tsr_com_metalA_m
 ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_fence_kanaami2,Masr_ImpMask,2,mul_metal=1; mul_rough=1,,tex_color=fence_kanaami2; tex_other=Tsr_com_metalA_m
 ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_grd_02,Masr_ImpBase,8,mul_metal=0; mul_rough=1,,tex_color=grd_02; tex_other=Tsr_grd_02_m
 ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_gx2LambertShader39,Masr_ImpBase,1,mul_metal=0.7; mul_rough=1,,tex_color=PA_siba_jihanki; tex_other=Tsr_com_metalA_m
@@ -203,23 +304,23 @@ ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_lamp801,Masr_ImpMask,4,mul_
 ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_line_br_03,MaPA_line,3,,,tex_color=line_br_03
 ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_mj_ariake,MaPA_mj,2,,,tex_color=Tsr_mj_ariake
 ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_mj_cyuusyajyou_y,MaPA_mj,1,,,tex_color=Tsr_mj_cyuusyajyou_y
-ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_mj_cyuusyakinshi,MaPA_mj,1,,,tex_color=Tsr_mj_cyuusyakinshi
+ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_mj_cyuusyakinshi,MaPA_mj,2,,,tex_color=Tsr_mj_cyuusyakinshi
 ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_mj_cyuutei,MaPA_mj,1,,,tex_color=Tsr_mj_cyuutei
 ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_mj_daikoku,MaPA_mj,8,,,tex_color=Tsr_mj_daikoku
 ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_mj_futou,MaPA_mj,9,,,tex_color=Tsr_mj_futou
 ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_mj_higashikan,MaPA_mj,6,,,tex_color=Tsr_mj_higashikan
-ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_mj_kurumaisu,MaPA_mj,1,mul_rough=0.6,,tex_color=Tsr_mj_kurumaisu
+ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_mj_kurumaisu,MaPA_mj,2,mul_rough=0.6,,tex_color=Tsr_mj_kurumaisu
 ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_mj_kuukou,MaPA_mj,12,,,tex_color=Tsr_mj_kuukou
 ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_mj_kyuukabu_01,MaPA_mj,2,,,tex_color=Tsr_mj_kyuukabu_01
 ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_mj_kyuukabu_02,MaPA_mj,2,,,tex_color=Tsr_mj_kyuukabu_02
-ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_mj_oogata_y,MaPA_mj,1,,,tex_color=Tsr_mj_oogata_y
-ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_mj_rinsya_y,MaPA_mj,1,,,tex_color=Tsr_mj_rinsya_y
+ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_mj_oogata_y,MaPA_mj,2,,,tex_color=Tsr_mj_oogata_y
+ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_mj_rinsya_y,MaPA_mj,4,,,tex_color=Tsr_mj_rinsya_y
 ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_mj_sokudocyuui_01,MaPA_mj,2,,,tex_color=Tsr_mj_sokudocyuui_01
 ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_mj_sokudocyuui_02,MaPA_mj,2,,,tex_color=Tsr_mj_sokudocyuui_02
 ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_mj_toudou,MaPA_mj,6,,,tex_color=Tsr_mj_toudou
 ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_mj_urayasu,MaPA_mj,11,,,tex_color=Tsr_mj_urayasu
 ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_obj_pole_01,Masr_ImpMask,3,mul_metal=0.7; mul_rough=1,,tex_color=obj_pole_01; tex_other=Tsr_com_metalB_m
-ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_pavement_3,Masr_MSRoad,1,Base Specular=0.2,"Albedo Tint=(2, 2, 2, 1)",Wadachi=Tsr_road_02_m
+ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_pavement_3,Masr_MSRoad,2,Base Specular=0.2,"Albedo Tint=(2, 2, 2, 1)",Wadachi=Tsr_road_02_m
 ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_raindowbridge_00,Masr_ImpBase,2,normal_intensity=0.05; mul_metal=0.7; mul_rough=0.8,,tex_color=Tsr_raindowbridge_00; tex_normal=Tsr_com_wall_n; tex_other=Tsr_com_metalA_m
 ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_saku_15,Masr_ImpBase,9,mul_metal=0.7; mul_rough=1,,tex_color=saku_15; tex_other=Tsr_saku_15_m
 ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_telebridge_wall,Masr_ImpBase,1,mul_metal=0; mul_rough=1,"mul_emi=(50, 33.333, 16.667, 1)",tex_color=Tsr_telebridge_wall; tex_emi=Tsr_telebridge_wall_e; tex_other=Tsr_com_metalA_m
@@ -231,15 +332,17 @@ ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_wall_ao2_sh,Masr_ImpMask,2,
 ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_wall_ao_sh,Masr_ImpMask,2,mul_metal=0; mul_rough=1,,tex_color=wall_ao; tex_other=Tsr_com_concB_m
 ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/Mat/Misr_wall_kuro_sh,Masr_ImpMask,1,mul_metal=0; mul_rough=1,,tex_color=wall_kuro; tex_other=Tsr_com_concB_m
 ITSB/ArtAssets/Models/Course/AREA_3go_ROAD/Mat/Misr_ikegaki_1,Masr_ImpMask,10,mul_rough=1,,tex_color=ikegaki_1; tex_normal=ikegaki_1_nml; tex_other=Tsr_com_green_m
+ITSB/ArtAssets/Models/Course/AREA_3go_ROAD/Mat/Misr_mj_ya_l,MaPA_mj,2,,,tex_color=Tsr_mj_ya_l
 ITSB/ArtAssets/Models/Course/AREA_3go_ROAD/Mat/Misr_road_02,Masr_MSRoad,12,,,Albedo=road_02
-ITSB/ArtAssets/Models/Course/AREA_3go_ROAD/Mat/Misr_road_etc_01,Masr_MSRoad,2,,,Albedo=road_etc_01
+ITSB/ArtAssets/Models/Course/AREA_3go_ROAD/Mat/Misr_road_etc_01,Masr_MSRoad,3,,,Albedo=road_etc_01
 ITSB/ArtAssets/Models/Course/AREA_3go_ROAD/Mat/Misr_road_etc_02,Masr_MSRoad,3,,,Albedo=road_etc_02
 ITSB/ArtAssets/Models/Course/AREA_3go_ROAD/Mat/Misr_saku_03_02,Masr_ImpMask,1,mul_metal=0.7; mul_rough=1,,tex_color=saku_03_02; tex_other=Tsr_com_metalB_m
 ITSB/ArtAssets/Models/Course/AREA_3go_ROAD/Mat/Misr_tree_01,Masb_ImpTree,2,,,tex_color=tree_01
 ITSB/ArtAssets/Models/Course/AREA_3go_ROAD/Mat/Misr_tree_02,Masb_ImpTree,2,,,tex_color=tree_02
 ITSB/ArtAssets/Models/Course/AREA_3go_ROAD/Mat/Misr_tree_03,Masb_ImpTree,1,,,tex_color=tree_03
+ITSB/ArtAssets/Models/Course/AREA_4go_ROAD/Mat/Misr_botom_u_03,Masr_ImpBase,1,,,tex_color=botom_u_03
 ITSB/ArtAssets/Models/Course/AREA_4go_ROAD/Mat/Misr_box_1,Masr_ImpBase,2,mul_metal=0.7; mul_rough=1,,tex_color=box_1; tex_other=Tsr_com_metalB_m
-ITSB/ArtAssets/Models/Course/AREA_4go_ROAD/Mat/Misr_enseki_1,MaPA_ImpBase,1128,mul_rough=1,"mul_color=(0.7, 0.7, 0.7, 1)",tex_color=Tsr_wal_01_c; tex_normal=Tsr_wal_01_n; tex_other=Tsr_wal_01_m
+ITSB/ArtAssets/Models/Course/AREA_4go_ROAD/Mat/Misr_enseki_1,MaPA_ImpBase,1132,mul_rough=1,"mul_color=(0.7, 0.7, 0.7, 1)",tex_color=Tsr_wal_01_c; tex_normal=Tsr_wal_01_n; tex_other=Tsr_wal_01_m
 ITSB/ArtAssets/Models/Course/AREA_4go_ROAD/Mat/Misr_fence_11,Masr_ImpMask,4,mul_metal=0.7; mul_rough=1,,tex_color=fence_11; tex_other=Tsr_com_metalB_m
 ITSB/ArtAssets/Models/Course/AREA_4go_ROAD/Mat/Misr_fence_14,Masr_ImpMask,2,,,tex_color=fence_14
 ITSB/ArtAssets/Models/Course/AREA_4go_ROAD/Mat/Misr_kb_hashira_b,Masr_ImpBase,2,mul_metal=0.6; mul_rough=0.864,,tex_color=kb_hashira_b; tex_other=Tsr_com_metalB_m
@@ -290,9 +393,9 @@ ITSB/ArtAssets/Models/Course/AREA_9go_ROAD/Mat/Misr_shiohama_RKJ_3_8,Masr_ImpMas
 ITSB/ArtAssets/Models/Course/AREA_9go_ROAD/Mat/Misr_shiohama_RKJ_light,Masr_Imptnl,1,Light_Index=4,,tex_color=shiohama_RKJ_light; tex_emi=shiohama_RKJ_light_e
 ITSB/ArtAssets/Models/Course/AREA_9go_ROAD/Mat/Misr_shiohama_RKJ_parts00,Masr_ImpMask,1,,,tex_color=shiohama_RKJ_parts00
 ITSB/ArtAssets/Models/Course/AREA_9go_ROAD/Mat/Misr_shiohama_RKJ_parts01,Masr_ImpBase,1,mul_metal=1; mul_rough=1,,tex_color=shiohama_RKJ_parts01; tex_other=Tsr_com_concB_m
-ITSB/ArtAssets/Models/Course/AREA_9go_ROAD/Mat/Misr_wal_13,Masr_ImpBase,80,normal_intensity=0.2; mul_metal=0; mul_rough=1.24,,tex_color=Tsr_wal_13_c; tex_normal=Tsr_com_wall_n; tex_other=Tsr_wal_13_m
+ITSB/ArtAssets/Models/Course/AREA_9go_ROAD/Mat/Misr_wal_13,Masr_ImpBase,81,normal_intensity=0.2; mul_metal=0; mul_rough=1.24,,tex_color=Tsr_wal_13_c; tex_normal=Tsr_com_wall_n; tex_other=Tsr_wal_13_m
 ITSB/ArtAssets/Models/Course/AREA_9go_ROAD/Mat/Misr_wal_14,Masr_ImpBase,5,mul_metal=1; mul_rough=1,,tex_color=wal_14; tex_other=Tsr_com_metalB_m
-ITSB/ArtAssets/Models/Course/AREA_9go_ROAD/Mat/Misr_wal_out_01,Masr_ImpBase,262,normal_intensity=0.1; mul_rough=1,"mul_color=(0.5, 0.5, 0.5, 1)",tex_color=Tsr_wal_out_01_c; tex_normal=Tsr_com_wall_n; tex_other=Tsr_wal_out_01_m
+ITSB/ArtAssets/Models/Course/AREA_9go_ROAD/Mat/Misr_wal_out_01,Masr_ImpBase,263,normal_intensity=0.1; mul_rough=1,"mul_color=(0.5, 0.5, 0.5, 1)",tex_color=Tsr_wal_out_01_c; tex_normal=Tsr_com_wall_n; tex_other=Tsr_wal_out_01_m
 ITSB/ArtAssets/Models/Course/AREA_ZZ_BUIL/Mesh/Misb_zzwall_gray10_sh,Masb_zzImpBase,1,vcl_intensity=0.1,"mul_color=(0.16, 0.16, 0.16, 1)",tex_color=wall_gray10
 ITSB/ArtAssets/Models/Course/AREA_ZZ_BUIL/Mesh/Misb_zzwall_gray7_sh,Masb_zzImpBase,1,vcl_intensity=0.1,"mul_color=(0.2, 0.2, 0.2, 1)",tex_color=wall_gray7
 ITSB/ArtAssets/Models/Course/AREA_ZZ_BUIL/Mesh/Misb_zzwall_gray_sh,Masb_zzImpBase,7,amb_intensity=0.1; vcl_intensity=0.1,"mul_color=(0.265, 0.265, 0.265, 1)",tex_color=wall_gray
@@ -301,11 +404,11 @@ ITSB/ArtAssets/Models/Course/AREA_ZZ_BUIL/Mesh/Misb_zzwindow2_hiru01_sh,Masb_zzI
 ITSB/ArtAssets/Models/Course/AREA_ZZ_BUIL/Mesh/Misb_zzwindow_lod_sh,Masb_zzImpWin,6,amb_intensity=0.1; vcl_intensity=0.5,"mul_color=(0.13, 0.13, 0.13, 1); mul_emi=(10, 8.5162, 7, 1)",tex_color=auto_back_tx; tex_emi=window_lod
 ITSB/ArtAssets/Models/Course/AREA_ZZ_BUIL/Mesh/Misb_zzwindow_lodat_sh,Masb_zzImpWin,32,amb_intensity=0.1; vcl_intensity=0.5,"mul_color=(0.1, 0.1, 0.1, 1)",tex_color=wallw_lodat; tex_emi=Tsb_zzwindow_lod
 ITSB/ArtAssets/Models/Course/AREA_c1_BUIL/Mat/Mi3b_tree_05_sh,Masb_ImpTree,1,,,tex_color=tree_05
-ITSB/ArtAssets/Models/Course/AREA_c1_BUIL/Mat/Misb_sitamichi00_a,Masb_ImpTree,128,,,tex_color=Tsr_sitamiti00
-ITSB/ArtAssets/Models/Course/AREA_c1_BUIL/Mat/Misb_sitamichi00_sh,Masb_ImpBase,355,,,tex_color=Tsr_sitamiti00
+ITSB/ArtAssets/Models/Course/AREA_c1_BUIL/Mat/Misb_sitamichi00_a,Masb_ImpTree,129,,,tex_color=Tsr_sitamiti00
+ITSB/ArtAssets/Models/Course/AREA_c1_BUIL/Mat/Misb_sitamichi00_sh,Masb_ImpBase,356,,,tex_color=Tsr_sitamiti00
 ITSB/ArtAssets/Models/Course/AREA_c1_BUIL/Mat/Misb_sitamiti01_a,Masb_ImpTree,19,,,tex_color=sitamiti01
 ITSB/ArtAssets/Models/Course/AREA_c1_BUIL/Mat/Misb_sitamiti01_sh,Masb_ImpBase,75,,"mul_color=(0.3, 0.3, 0.3, 1)",tex_color=sitamiti01
-ITSB/ArtAssets/Models/Course/AREA_c1_BUIL/Mat/Misb_wall_aka_sh,Masb_ImpBase,2,,,tex_color=wall_aka
+ITSB/ArtAssets/Models/Course/AREA_c1_BUIL/Mat/Misb_wall_aka_sh,Masb_ImpBase,3,,,tex_color=wall_aka
 ITSB/ArtAssets/Models/Course/AREA_c1_BUIL/Mat/Misb_wall_kuro2_sh,Masb_ImpBase,1,,,tex_color=wall_kuro2
 ITSB/ArtAssets/Models/Course/AREA_c1_BUIL/Mat/Misb_wall_siro_sh,Masb_ImpBase,2,,,tex_color=wall_siro
 ITSB/ArtAssets/Models/Course/AREA_c1_BUIL/Mat/Misb_window2_aka2_sh,Masb_ImpWin,1,,,tex_color=wallw_aka2; tex_emi=Tsr_window2
@@ -313,7 +416,7 @@ ITSB/ArtAssets/Models/Course/AREA_c1_BUIL/Mat/Misb_window3_aka_sh,Masb_ImpWin,1,
 ITSB/ArtAssets/Models/Course/AREA_c1_BUIL/Mat/Misb_window3_siro_sh,Masb_ImpWin,1,,,tex_color=wallw_siro; tex_emi=Tsr_window3
 ITSB/ArtAssets/Models/Course/AREA_c1_BUIL/Mat/Misb_window_cha4_sh,Masb_ImpWin,1,,,tex_color=wallw_cha4; tex_emi=Tsr_window
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/MiPA_hashira_kon_01,MaPA_ImpBase,93,normal_intensity=0.2; mul_rough=0.5,,tex_color=Tsr_hashira_kon_01; tex_normal=Tsr_com_wall_n; tex_other=Tsr_com_concB_m
-ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/MiPA_wal_dan_01,MaPA_ImpBase,27,normal_intensity=0.2; mul_rough=1,,tex_color=wal_dan_01; tex_normal=Tsr_com_wall_n; tex_other=Tsr_com_concB_m
+ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/MiPA_wal_dan_01,MaPA_ImpBase,28,normal_intensity=0.2; mul_rough=1,,tex_color=wal_dan_01; tex_normal=Tsr_com_wall_n; tex_other=Tsr_com_concB_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/MiPA_wal_dan_03,MaPA_ImpBase,14,normal_intensity=1.2; mul_rough=0.7,,tex_color=wal_dan_03; tex_normal=Tsr_wal_dan_03_n; tex_other=Tsr_wal_dan_03_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_HF_TS_a,Masr_ImpBase,15,mul_metal=0.1; mul_rough=0.4,,tex_color=HF_TS_a; tex_other=Tsr_com_metalA_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_HF_TS_waku,Masr_ImpBase,109,mul_metal=1; mul_rough=1,,tex_color=HF_TS_waku; tex_other=Tsr_com_concB_m
@@ -348,9 +451,9 @@ ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_RKJ_takara_u_base01,Masr_ImpB
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_RKJ_takara_u_base02,Masr_ImpMask,1,,,tex_emi=RKJ_takara_u_base02_e; tex_color=RKJ_takara_u_base02
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_RKJ_takara_u_box01,Masr_ImpMask,1,,,tex_color=RKJ_takara_u_box01
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_RKJ_takara_u_light01,Masr_Imptnl,1,Light_Index=7,,tex_color=RKJ_takara_u_light01; tex_emi=RKJ_takara_u_light01
-ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_botom_s_01,Masr_ImpBase,390,mul_metal=1; mul_rough=1,,tex_color=botom_s_01; tex_normal=botom_s_01_nml; tex_other=Tsr_botom_s_01_m
+ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_botom_s_01,Masr_ImpBase,392,mul_metal=1; mul_rough=1,,tex_color=botom_s_01; tex_normal=botom_s_01_nml; tex_other=Tsr_botom_s_01_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_botom_s_03,Masr_ImpBase,8,normal_intensity=0.2; mul_metal=1; mul_rough=0.2,,tex_color=botom_s_03; tex_normal=botom_s_03_nml; tex_other=Tsr_botom_s_03_m
-ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_botom_u_01,Masr_ImpBase,113,normal_intensity=2; mul_metal=1; mul_rough=1,,tex_color=botom_u_01; tex_normal=botom_u_01_nml; tex_other=Tsr_botom_u_01_m
+ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_botom_u_01,Masr_ImpBase,114,normal_intensity=2; mul_metal=1; mul_rough=1,,tex_color=botom_u_01; tex_normal=botom_u_01_nml; tex_other=Tsr_botom_u_01_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_botom_u_02,Masr_ImpBase,30,mul_metal=1; mul_rough=0.5,,tex_color=botom_u_02; tex_normal=botom_u_02_nml; tex_other=Tsr_botom_u_02_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_botom_u_05,Masr_ImpBase,6,normal_intensity=5; mul_metal=1; mul_rough=0.7,,tex_color=botom_u_05; tex_normal=botom_u_05_nml; tex_other=Tsr_botom_u_05_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_botom_u_06,Masr_ImpBase,23,normal_intensity=5; mul_metal=1; mul_rough=1,,tex_color=botom_u_06; tex_normal=botom_u_06_nml; tex_other=Tsr_botom_u_06_m
@@ -398,37 +501,38 @@ ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_danseibashi_br_wall01,Masr_Im
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_danseibashi_br_wall02,Masr_ImpBase,1,normal_intensity=1; mul_rough=1,,tex_color=danseibashi_br_wall02; tex_normal=danseibashi_br_wall02_nml; tex_other=Tsr_com_concB_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_danseibashi_br_wall03,Masr_ImpBase,2,mul_metal=1; mul_rough=1,,tex_color=danseibashi_br_wall03; tex_other=Tsr_com_concB_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_denko_r_00,Masr_ImpAnim,107,Anim_speed=1,"mul_emi=(100, 80, 50, 1)",tex_emi=Tan_denko_r_00_e; tex_color=Tan_denko_r
-ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_fence_01,Masr_ImpBase,294,normal_intensity=0.1; mul_metal=1.5; mul_rough=0.6,"mul_color=(2, 2, 2, 1)",tex_color=fence_01; tex_normal=Tsr_fence_18_n; tex_other=Tsr_fence_01_m
+ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_fence_01,Masr_ImpBase,295,normal_intensity=0.1; mul_metal=1.5; mul_rough=0.6,"mul_color=(2, 2, 2, 1)",tex_color=fence_01; tex_normal=Tsr_fence_18_n; tex_other=Tsr_fence_01_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_fence_01_bl,Masr_ImpBase,4,normal_intensity=0.1; mul_metal=1.5; mul_rough=0.5,"mul_color=(0.1, 0.5, 1, 1)",tex_color=fence_01; tex_normal=Tsr_fence_18_n; tex_other=Tsr_fence_01_m
-ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_fence_02,Masr_ImpMask,12,mul_metal=1.5; mul_rough=0.9,,tex_color=fence_02; tex_normal=Tdf_normal; tex_other=Tsr_fence_02_m
-ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_fence_03,Masr_ImpMask,163,mul_metal=0.9; mul_rough=0.5,,tex_color=fence_03; tex_other=Tsr_com_metalA_m
+ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_fence_02,Masr_ImpMask,13,mul_metal=1.5; mul_rough=0.9,,tex_color=fence_02; tex_normal=Tdf_normal; tex_other=Tsr_fence_02_m
+ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_fence_03,Masr_ImpMask,164,mul_metal=0.9; mul_rough=0.5,,tex_color=fence_03; tex_other=Tsr_com_metalA_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_fence_09,Masr_ImpMask,2,mul_metal=1; mul_rough=1,,tex_color=fence_09; tex_normal=fence_09_n; tex_other=Tsr_fence_09_m
+ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_fence_10,Masr_ImpMask,4,mul_metal=0.7; mul_rough=1,,tex_color=fence_10; tex_normal=fence_10_n; tex_other=Tsr_com_metalB_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_fence_10_x,Masr_ImpMask,3,mul_metal=0.8; mul_rough=0.4,,tex_color=fence_10
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_fence_12,Masr_ImpBase,8,normal_intensity=0.5; mul_metal=0.4; mul_rough=1.15,,tex_color=fence_12; tex_normal=fence_12_nml; tex_other=Tsr_fence_12_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_fence_18,Masr_ImpBase,10,normal_intensity=0.1; mul_metal=1; mul_rough=0.7,,tex_color=Tsr_fence_18_c; tex_normal=Tsr_fence_18_n; tex_other=Tsr_fence_18_m
-ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_fence_kanaami,Masr_ImpMask,133,mul_metal=1,,tex_color=fence_kanaami; tex_other=Tsr_com_metalA_m
-ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_fence_kanaami3,Masr_ImpMask,73,mul_metal=1; mul_rough=1,,tex_color=fence_kanaami3; tex_other=Tsr_com_metalA_m
-ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_fence_top,Masr_ImpBase,289,mul_metal=0.6; mul_rough=0.6,,tex_color=Tsr_fence_top_c; tex_other=Tsr_com_metalA_m
+ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_fence_kanaami,Masr_ImpMask,134,mul_metal=1,,tex_color=fence_kanaami; tex_other=Tsr_com_metalA_m
+ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_fence_kanaami3,Masr_ImpMask,74,mul_metal=1; mul_rough=1,,tex_color=fence_kanaami3; tex_other=Tsr_com_metalA_m
+ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_fence_top,Masr_ImpBase,290,mul_metal=0.6; mul_rough=0.6,,tex_color=Tsr_fence_top_c; tex_other=Tsr_com_metalA_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_gofukubashi_RKJ_s_3_8,Masr_ImpMask,1,,,tex_color=shiohama_RKJ_3_8
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_gofukubashi_RKJ_s_light,Masr_Imptnl,1,Light_Index=6,,tex_color=gofukubashi_RKJ_s_light; tex_emi=gofukubashi_RKJ_s_light
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_gofukubashi_RKJ_s_parts01,Masr_ImpMask,1,,,tex_color=gofukubashi_RKJ_s_parts01
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_gofukubashi_RKJ_s_parts02,Masr_ImpMask,1,,,tex_color=gofukubashi_RKJ_s_parts02
-ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_grd_01,Masr_ImpBase,283,normal_intensity=1.5; mul_metal=0; mul_rough=1,,tex_color=Tsr_grd_01_c; tex_normal=Tsr_grd_01_n; tex_other=Tsr_grd_01_m
+ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_grd_01,Masr_ImpBase,286,normal_intensity=1.5; mul_metal=0; mul_rough=1,,tex_color=Tsr_grd_01_c; tex_normal=Tsr_grd_01_n; tex_other=Tsr_grd_01_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_gx2LambertShader37,Masr_ImpMask,1,,,tex_color=RKJ_edo_u_base01
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_gx2LambertShader38,Masr_ImpMask,1,,,tex_color=RKJ_edo_u_base02
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_hashira_chidori_01,Masr_ImpMask,2,,"mul_emi=(100, 100, 100, 1)",tex_emi=Tsr_hashira_chidori_01_e; tex_color=hashira_chidori_01
-ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_hashira_kon_01,Masr_ImpBase,162,normal_intensity=0.2; mul_rough=0.5,,tex_color=Tsr_hashira_kon_01; tex_normal=Tsr_com_wall_n; tex_other=Tsr_com_concB_m
+ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_hashira_kon_01,Masr_ImpBase,164,normal_intensity=0.2; mul_rough=0.5,,tex_color=Tsr_hashira_kon_01; tex_normal=Tsr_com_wall_n; tex_other=Tsr_com_concB_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_hashira_kon_02,Masr_ImpBase,15,normal_intensity=0.1; mul_rough=1,,tex_color=hashira_kon_02; tex_normal=Tsr_com_wall_n; tex_other=Tsr_com_concB_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_hashira_miyake_01,Masr_ImpBase,2,normal_intensity=2; mul_metal=1; mul_rough=1,,tex_color=Tsr_hashira_miyake_01; tex_normal=Tsr_hashira_miyake_01_n; tex_other=Tsr_hashira_miyake_01_m
-ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_hashira_tetsu_01,Masr_ImpBase,48,normal_intensity=0.2; mul_metal=1; mul_rough=1,"mul_color=(0.8, 0.8, 0.8, 1)",tex_color=hashira_tetsu_01; tex_normal=Tsr_com_wall_n; tex_other=Tsr_com_concB_m
+ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_hashira_tetsu_01,Masr_ImpBase,50,normal_intensity=0.2; mul_metal=1; mul_rough=1,"mul_color=(0.8, 0.8, 0.8, 1)",tex_color=hashira_tetsu_01; tex_normal=Tsr_com_wall_n; tex_other=Tsr_com_concB_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_hashira_tetsu_01b,Masr_ImpBase,7,mul_metal=1; mul_rough=0.4,"mul_color=(0.4, 0.4, 0.4, 1)",tex_color=hashira_tetsu_01; tex_other=Tsr_com_concB_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_hashira_yoko_03,Masr_ImpBase,2,mul_metal=1; mul_rough=1,,tex_color=hashira_yoko_03; tex_other=Tsr_com_concB_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_hyo_den,Masr_ImpBase,106,mul_metal=1; mul_rough=1,,tex_color=hyo_den; tex_other=Tsr_hyo_den_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_ip_signal_a,Masr_ImpMask,1,,"mul_emi=(0, 25, 50, 1)",tex_emi=ip_signal_a_light; tex_color=ip_signal_a
-ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_jimen_01,MaPA_ImpBase,77,normal_intensity=2; mul_rough=1,,tex_color=jimen_01; tex_normal=jimen_01_nml; tex_other=Tsr_wal_08_m
-ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_jimen_02,MaPA_ImpBase,11,normal_intensity=2; mul_rough=1,,tex_color=jimen_02; tex_normal=jimen_01_nml; tex_other=Tsr_wal_08_m
+ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_jimen_01,MaPA_ImpBase,81,normal_intensity=2; mul_rough=1,,tex_color=jimen_01; tex_normal=jimen_01_nml; tex_other=Tsr_wal_08_m
+ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_jimen_02,MaPA_ImpBase,12,normal_intensity=2; mul_rough=1,,tex_color=jimen_02; tex_normal=jimen_01_nml; tex_other=Tsr_wal_08_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_jimen_03,Masr_ImpBase_shadow,101,normal_intensity=2; mul_rough=1,"shadow_col=(0.4, 0.4, 0.4, 1)",tex_color=jimen_01; tex_shadow=Tsr_ikegaki_shadow; tex_normal=jimen_01_nml; tex_other=Tsr_wal_08_m
-ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_joint_a,MaPA_joint,332,normal_intensity=1; mul_metal=1; mul_rough=0.8; Uscale=0.5; Vscale=1,"mul_color=(0.9, 0.9, 0.9, 1)",tex_color=Tsr_joint_a_c; tex_normal=Tsr_joint_a_n; tex_other=Tsr_joint_a_m
+ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_joint_a,MaPA_joint,337,normal_intensity=1; mul_metal=1; mul_rough=0.8; Uscale=0.5; Vscale=1,"mul_color=(0.9, 0.9, 0.9, 1)",tex_color=Tsr_joint_a_c; tex_normal=Tsr_joint_a_n; tex_other=Tsr_joint_a_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_joint_b,MaPA_ImpBase,7,normal_intensity=1; mul_metal=1; mul_rough=0.8; Uscale=0.5; Vscale=1,"mul_color=(0.9, 0.9, 0.9, 1)",tex_color=Tsr_joint_b_c; tex_normal=Tsr_joint_b_n; tex_other=Tsr_joint_b_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_kb_3go_01,Masr_ImpKanban,1,,,tex_color=kb_3go_01
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_kb_4go15,Masr_ImpKanban,2,,,tex_color=kb_4go15; tex_Signref=Tdf_sRGB_100
@@ -616,16 +720,16 @@ ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_kyuanbashi_br_wall02,Masr_Imp
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_kyuanbashi_br_wall03,Masr_ImpBase,2,normal_intensity=0.1; mul_rough=0.2,,tex_color=kyuanbashi_br_wall03; tex_normal=Tsr_com_wall_n; tex_other=Tsr_com_concB_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_kyuanbashi_br_wall04,Masr_ImpBase,1,mul_rough=1,,tex_color=kyuanbashi_br_wall04; tex_normal=Tsr_wal_08_n; tex_other=Tsr_wal_08_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_kyuanbashi_br_wall05,Masr_ImpBase,1,normal_intensity=0.1; mul_rough=1,,tex_color=kyuanbashi_br_wall05; tex_normal=Tsr_com_wall_n; tex_other=Tsr_com_concB_m
-ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_lamp101,Masr_Imptnl,361,Light_Index=10; mul_metal=0.5; mul_rough=0.8,"emi_col=(1, 0.6, 0.3, 1)",tex_color=lamp101; tex_emi=Tsr_lamp101_e; tex_other=Tsr_com_metalA_m
+ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_lamp101,Masr_Imptnl,362,Light_Index=10; mul_metal=0.5; mul_rough=0.8,"emi_col=(1, 0.6, 0.3, 1)",tex_color=lamp101; tex_emi=Tsr_lamp101_e; tex_other=Tsr_com_metalA_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_lamp201,Masr_Imptnl,383,Light_Index=10; mul_metal=0.5; mul_rough=1,,tex_color=lamp201; tex_emi=lamp201_light; tex_other=Tsr_com_metalA_m
-ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_lamp301,Masr_Imptnl,3,Light_Index=3; mul_metal=0.5; mul_rough=1,"emi_col=(1, 0.50289, 0.25016, 1)",tex_color=lamp301; tex_emi=Tsr_lamp101_e; tex_other=Tsr_com_metalA_m
-ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_lamp311,Masr_Imptnl,38,Light_Index=3; mul_metal=0.5; mul_rough=1,"emi_col=(1, 0.50289, 0.25016, 1)",tex_color=lamp311; tex_emi=lamp311_light; tex_other=Tsr_com_metalA_m
-ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_lamp_obj_a,Masr_ImpBase,378,mul_metal=0.7; mul_rough=1,,tex_color=lamp_obj_a; tex_other=Tsr_com_metalA_m
+ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_lamp301,Masr_Imptnl,5,Light_Index=3; mul_metal=0.5; mul_rough=1,"emi_col=(1, 0.50289, 0.25016, 1)",tex_color=lamp301; tex_emi=Tsr_lamp101_e; tex_other=Tsr_com_metalA_m
+ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_lamp311,Masr_Imptnl,39,Light_Index=3; mul_metal=0.5; mul_rough=1,"emi_col=(1, 0.50289, 0.25016, 1)",tex_color=lamp311; tex_emi=lamp311_light; tex_other=Tsr_com_metalA_m
+ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_lamp_obj_a,Masr_ImpBase,379,mul_metal=0.7; mul_rough=1,,tex_color=lamp_obj_a; tex_other=Tsr_com_metalA_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_lamp_tnl_01,Masr_Imptnl_mask,14,Light_Index=4; mul_metal=0.7; mul_rough=1,,tex_color=lamp_tnl_01; tex_emi=lamp_tnl_01_e; tex_other=Tsr_com_metalB_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_lamp_tnl_01low,Masr_Imptnl_mask,16,Light_Index=5; mul_metal=0.7; mul_rough=1,,tex_color=lamp_tnl_01; tex_emi=lamp_tnl_01_e; tex_other=Tsr_com_metalB_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_lamp_tnl_01lowY,Masr_Imptnl_mask,6,Light_Index=4; mul_metal=0.7; mul_rough=1,"emi_col=(1, 0.4, 0, 1)",tex_color=lamp_tnl_01; tex_emi=lamp_tnl_01_e; tex_other=Tsr_com_metalB_m
-ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_line,MaPA_line,581,,,tex_color=Tsr_line_c
-ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_line_br,MaPA_line,419,mul_rough=0.47,,tex_color=Tsr_line_br_c
+ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_line,MaPA_line,585,,,tex_color=Tsr_line_c
+ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_line_br,MaPA_line,420,mul_rough=0.47,,tex_color=Tsr_line_br_c
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_line_y,MaPA_line,63,,,tex_color=Tsr_line_y_c
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_matuhatabashi_br_bridge00,Masr_ImpBase,1,mul_metal=1; mul_rough=1,,tex_color=matuhatabashi_br_bridge00; tex_other=Tsr_matuhatabashi_br_bridge00_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_matuhatabashi_br_bridge01,Masr_ImpBase,2,mul_metal=1; mul_rough=1,,tex_color=matuhatabashi_br_bridge01; tex_other=Tsr_com_concB_m
@@ -652,7 +756,7 @@ ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_mj_hakozaki,MaPA_mj,15,,,tex_
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_mj_haneda,MaPA_mj,25,,,tex_color=Tsr_mj_haneda
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_mj_haneda_y,MaPA_mj,2,,,tex_color=Tsr_mj_haneda_y
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_mj_higashi,MaPA_mj,2,,,tex_color=Tsr_mj_higashi
-ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_mj_honsen,MaPA_mj,51,,,tex_color=Tsr_mj_honsen
+ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_mj_honsen,MaPA_mj,52,,,tex_color=Tsr_mj_honsen
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_mj_honsen_y,MaPA_mj,9,,,tex_color=Tsr_mj_honsen_y
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_mj_kasumiga,MaPA_mj,1,,,tex_color=Tsr_mj_kasumiga
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_mj_kawa,MaPA_mj,7,,,tex_color=Tsr_mj_kawa
@@ -680,12 +784,12 @@ ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_mj_ueno,MaPA_mj,6,,,tex_color
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_mj_wangan,MaPA_mj,20,,,tex_color=Tsr_mj_wangan
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_mj_wangansen_y,MaPA_mj,2,,,tex_color=Tsr_mj_wangansen_y
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_mj_ya_bunki,MaPA_mj,97,,,tex_color=Tsr_mj_ya_bunki
-ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_mj_ya_s,MaPA_mj,136,,,tex_color=Tsr_mj_ya_s
+ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_mj_ya_s,MaPA_mj,139,,,tex_color=Tsr_mj_ya_s
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_obj_dkk_a,Masr_ImpBase,14,mul_metal=1; mul_rough=1,,tex_color=obj_dkk_a; tex_other=Tsr_obj_dkk_a_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_obj_dkk_a_00,Masr_ImpAnim,14,Anim_speed=1; koma_tate=1; koma_yoko=2,"mul_emi=(50, 16.667, 16.667, 1)",tex_emi=Tan_obj_dkk_a; tex_color=Tan_obj_dkk_a
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_obj_dkk_b,Masr_ImpMask,1,,,tex_color=obj_dkk_b
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_obj_kjkb_01,Masr_ImpMask,14,mul_metal=1; mul_rough=1,,tex_color=obj_kjkb_01; tex_other=Tsr_com_concB_m
-ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_obj_orbis_01,Masr_ImpBase,10,mul_metal=0.7; mul_rough=1,,tex_color=obj_orbis_01; tex_other=Tsr_com_metalB_m
+ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_obj_orbis_01,Masr_ImpBase,12,mul_metal=0.7; mul_rough=1,,tex_color=obj_orbis_01; tex_other=Tsr_com_metalB_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_obj_pylon_01,Masr_ImpBase,3,mul_rough=0.2,,tex_color=obj_pylon_01
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_obj_tnl_01,Masr_Imptnl,48,Light_Index=3; mul_metal=1; mul_rough=1,,tex_color=obj_tnl_01; tex_emi=obj_tnl_01_e; tex_other=Tsr_com_metalA_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_obj_tnl_box_A,Masr_ImpBase,61,normal_intensity=1; mul_metal=1; mul_rough=0.8,,tex_color=obj_tnl_box_A; tex_normal=Tsr_obj_tnl_box_A_n; tex_other=Tsr_obj_tnl_box_A_m
@@ -694,7 +798,7 @@ ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_obj_tnl_box_C,Masr_ImpBase,6,
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_parts28_sh,Masr_ImpMask_w,1,mul_metal=0.5; mul_rough=1,,tex_color=parts28; tex_other=Tsr_com_metalB_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_parts_sh,Masr_ImpMask,6,mul_metal=0.8; mul_rough=1,,tex_color=Tsr_parts; tex_other=Tsr_parts_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_pipe,Masr_ImpBase,40,mul_metal=1; mul_rough=1,,tex_color=obj_tnl_box_pipe; tex_other=Tsr_com_metalB_m
-ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_road_01,Masr_MSRoad_Wet,722,Tiling/Offset=1,,Normal=T_Rough_Asphalt_vewncdffw_2K_N
+ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_road_01,Masr_MSRoad_Wet,728,Tiling/Offset=1,,Normal=T_Rough_Asphalt_vewncdffw_2K_N
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_road_3go_01,Masr_ImpBase,1,mul_metal=1; mul_rough=1,,tex_color=road_3go_01; tex_other=Tsr_com_aspA_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_road_repair,Masr_MSRoad,7,,,Albedo=Tsr_road_01_repair; Wadachi=Tsr_road_repair_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_road_tunnel_1,Masr_MSRoad,1,,,Albedo=road_tunnel_1
@@ -705,7 +809,7 @@ ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_saku_08_02,Masr_ImpMask,69,mu
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_saku_10,Masr_ImpMask,2,mul_metal=1; mul_rough=1,,tex_color=saku_10; tex_other=Tsr_saku_10_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_saku_11,Masr_ImpBase,29,mul_metal=0.7; mul_rough=1,,tex_color=saku_11; tex_other=Tsr_com_metalB_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_saku_14,Masr_ImpMask,1,mul_metal=0.7; mul_rough=0.3,,tex_color=saku_14
-ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_saku_17,Masr_ImpBase,22,mul_metal=0; mul_rough=1,,tex_color=saku_17; tex_other=Tsr_saku_17_m
+ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_saku_17,Masr_ImpBase,23,mul_metal=0; mul_rough=1,,tex_color=saku_17; tex_other=Tsr_saku_17_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_sglgta_00,Masr_ImpAnim_add,5,Anim_speed=1; koma_tate=1; koma_yoko=2,"mul_emi=(100, 50, 50, 1)",tex_emi=Tan_sglgta; tex_color=Tan_sglgta
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_sh_obj_a,Masr_ImpMask,9,mul_metal=1; mul_rough=1,,tex_color=sh_obj_a; tex_other=Tsr_com_concB_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_shibakouen_RKJ_u_light,Masr_Imptnl,1,Light_Index=6,,tex_color=shibakouen_RKJ_u_light; tex_emi=shibakouen_RKJ_u_light
@@ -714,9 +818,9 @@ ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_shinano_tnl_top,Masr_ImpBase,
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_shingou_light_00,Masr_ImpAnim_add,17,Anim_speed=1; koma_tate=2; koma_yoko=1,"mul_emi=(100, 100, 0, 1)",tex_emi=Tan_shingou_light; tex_color=Tan_shingou_light
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_shlgta_00,Masr_ImpAnim,9,Anim_speed=-1; koma_tate=4,"mul_emi=(100, 100, 0.5, 1)",tex_emi=Tan_shlgta_00_e; tex_color=Tan_shlgta
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_shock_rw,Masr_ImpBase,1,normal_intensity=2; mul_rough=1,,tex_color=shock_rw; tex_normal=shock_rw_nml; tex_other=Tdf_liner_100
-ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_shock_rwyb,Masr_ImpBase,57,normal_intensity=1; mul_rough=1,,tex_color=shock_rwyb; tex_normal=shock_rwyb_nml; tex_other=Tsr_shock_rwyb_m
-ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_shock_shingou,Masr_ImpMask,93,mul_metal=1; mul_rough=1,,tex_color=shock_shingou; tex_other=Tsr_shock_shingou_m
-ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_shock_shingou_00,Masr_ImpAnim_add,92,Anim_speed=1; koma_tate=1; koma_yoko=4,"mul_emi=(500, 375, 0, 1)",tex_emi=Tan_shock_shingou; tex_color=Tan_shock_shingou
+ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_shock_rwyb,Masr_ImpBase,58,normal_intensity=1; mul_rough=1,,tex_color=shock_rwyb; tex_normal=shock_rwyb_nml; tex_other=Tsr_shock_rwyb_m
+ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_shock_shingou,Masr_ImpMask,95,mul_metal=1; mul_rough=1,,tex_color=shock_shingou; tex_other=Tsr_shock_shingou_m
+ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_shock_shingou_00,Masr_ImpAnim_add,93,Anim_speed=1; koma_tate=1; koma_yoko=4,"mul_emi=(500, 375, 0, 1)",tex_emi=Tan_shock_shingou; tex_color=Tan_shock_shingou
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_shock_yb,Masr_ImpBase,48,mul_rough=1,,tex_color=shock_yb; tex_normal=shock_yb_nml; tex_other=Tsr_shock_rwyb_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_singou_a,Masr_ImpBase,5,,,tex_color=singou_a
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_singou_b,Masr_ImpMask,6,,"mul_emi=(0, 50, 50, 1)",tex_emi=singou_b_e; tex_color=singou_b
@@ -734,24 +838,24 @@ ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_takarabashi_br_light,Masr_Imp
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_takarabashi_br_wall00,Masr_ImpBase,3,normal_intensity=2; mul_rough=1,,tex_color=takarabashi_br_wall00; tex_normal=takarabashi_br_wall00_nml; tex_other=Tsr_com_concB_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_takarabashi_br_wall01,Masr_ImpBase,2,normal_intensity=2; mul_metal=1; mul_rough=1,,tex_color=takarabashi_br_wall01; tex_normal=takarabashi_br_wall01_nml; tex_other=Tsr_com_concB_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_takarabashi_br_wall02,Masr_ImpBase,1,normal_intensity=5; mul_rough=1,,tex_color=takarabashi_br_wall02; tex_normal=takarabashi_br_wall02_nml; tex_other=Tsr_com_concB_m
-ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_wal_01,Masr_ImpBase,1026,mul_rough=1,"mul_color=(0.7, 0.7, 0.7, 1)",tex_color=Tsr_wal_01_c; tex_normal=Tsr_wal_01_n; tex_other=Tsr_wal_01_m
+ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_wal_01,Masr_ImpBase,1030,mul_rough=1,"mul_color=(0.7, 0.7, 0.7, 1)",tex_color=Tsr_wal_01_c; tex_normal=Tsr_wal_01_n; tex_other=Tsr_wal_01_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_wal_02,Masr_ImpBase,44,normal_intensity=2; mul_rough=1.1,,tex_color=wal_02; tex_normal=Tsr_wal_08_n; tex_other=Tsr_wal_02_m
-ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_wal_03,Masr_ImpBase,209,normal_intensity=2; mul_rough=0.8,,tex_color=Tsr_wal_03_c; tex_normal=Tsr_wal_03_n; tex_other=Tsr_wal_03_m
+ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_wal_03,Masr_ImpBase,210,normal_intensity=2; mul_rough=0.8,,tex_color=Tsr_wal_03_c; tex_normal=Tsr_wal_03_n; tex_other=Tsr_wal_03_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_wal_03d,Masr_ImpBase,31,normal_intensity=2; mul_rough=0.8,,tex_color=Tsr_wal_03d_c; tex_normal=Tsr_wal_03_n; tex_other=Tsr_wal_03_m
-ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_wal_04,Masr_ImpBase,462,normal_intensity=0.05; mul_rough=1,,tex_color=Tsr_wal_04_c; tex_normal=Tsr_com_wall_n; tex_other=Tsr_wal_04_m
+ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_wal_04,Masr_ImpBase,464,normal_intensity=0.05; mul_rough=1,,tex_color=Tsr_wal_04_c; tex_normal=Tsr_com_wall_n; tex_other=Tsr_wal_04_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_wal_05,Masr_ImpBase,10,normal_intensity=0.5; mul_rough=1.32,,tex_color=Tsr_wal_05_c; tex_normal=wal_05_nml; tex_other=Tsr_wal_05_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_wal_06,Masr_ImpBase,5,normal_intensity=4; mul_rough=1,,tex_color=wal_06; tex_normal=wal_06_nml; tex_other=Tsr_com_concB_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_wal_07,Masr_ImpBase,24,normal_intensity=2; mul_rough=1,,tex_color=wal_07; tex_normal=Tsr_wal_07_n; tex_other=Tsr_wal_07_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_wal_08,Masr_ImpBase,20,normal_intensity=3; mul_rough=0.5,,tex_color=wal_08; tex_normal=Tsr_wal_08_n; tex_other=Tsr_wal_08_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_wal_09,Masr_ImpBase,2,mul_rough=1,,tex_color=wal_09; tex_other=Tsr_com_concB_m
-ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_wal_4go_01,Masr_ImpBase,37,mul_metal=1; mul_rough=1,,tex_color=wal_4go_01; tex_other=Tsr_com_concB_m
+ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_wal_4go_01,Masr_ImpBase,38,mul_metal=1; mul_rough=1,,tex_color=wal_4go_01; tex_other=Tsr_com_concB_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_wal_4go_02,Masr_ImpBase,8,normal_intensity=0.1; mul_rough=1,,tex_color=wal_4go_02; tex_normal=Tsr_com_wall_n; tex_other=Tsr_com_concB_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_wal_block_01,Masr_ImpBase,53,mul_metal=0; mul_rough=1,"mul_emi=(0.2, 0.2, 0.2, 1)",tex_color=Tsr_wal_block_01_c; tex_emi=Tsr_wal_block_01_e; tex_other=Tsr_wal_block_01_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_wal_block_02,Masr_ImpBase,39,mul_metal=0; mul_rough=1.2,"mul_emi=(0.2, 0.2, 0.2, 1)",tex_color=Tsr_wal_block_02_c; tex_emi=Tsr_wal_block_02_e; tex_other=Tsr_wal_block_02_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_wal_c1_01,Masr_ImpBase,3,normal_intensity=2; mul_rough=0.4,,tex_color=wal_c1_01; tex_normal=wal_c1_01_nml; tex_other=Tsr_com_concB_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_wal_c1_02,Masr_ImpBase,1,normal_intensity=3; mul_rough=1,,tex_color=wal_c1_02; tex_normal=wal_c1_02_nml; tex_other=Tsr_wal_08_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_wal_chidori_01,Masr_ImpBase,2,mul_metal=1; mul_rough=1,,tex_color=wal_chidori_01; tex_other=Tsr_com_concB_m
-ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_wal_dan_01,Masr_ImpBase,30,normal_intensity=0.2; mul_rough=1,,tex_color=wal_dan_01; tex_normal=Tsr_com_wall_n; tex_other=Tsr_com_concB_m
+ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_wal_dan_01,Masr_ImpBase,31,normal_intensity=0.2; mul_rough=1,,tex_color=wal_dan_01; tex_normal=Tsr_com_wall_n; tex_other=Tsr_com_concB_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_wal_dan_03,Masr_ImpBase,116,normal_intensity=1.2; mul_rough=0.7,,tex_color=wal_dan_03; tex_normal=Tsr_wal_dan_03_n; tex_other=Tsr_wal_dan_03_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_wal_dan_04,Masr_ImpBase,8,normal_intensity=0.2; mul_rough=1,,tex_color=wal_dan_04; tex_normal=Tsr_com_wall_n; tex_other=Tsr_com_concB_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_wal_dan_06,Masr_ImpBase,12,normal_intensity=1.5; mul_rough=0.8,,tex_color=Tsr_wal_dan_06; tex_normal=Tsr_wal_dan_06_n; tex_other=Tsr_wal_dan_06_m
@@ -760,7 +864,7 @@ ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_wal_dan_08,Masr_ImpBase,3,nor
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_wal_en_tnl_1,Masr_ImpBase,47,normal_intensity=2; mul_metal=1; mul_rough=0.6,,tex_color=wal_en_tnl_1; tex_normal=Tsr_wal_en_tnl_1_n; tex_other=Tsr_wal_en_tnl_1_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_wal_entop,MaPA_ImpBase,242,normal_intensity=1; mul_metal=0; mul_rough=0.7,"mul_color=(0.7, 0.7, 0.7, 1)",tex_color=Tsr_wal_entop_c; tex_normal=Tsr_wal_entop_n; tex_other=Tsr_wal_entop_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_wal_obj_02,Masr_ImpMask,8,mul_metal=1; mul_rough=1,,tex_color=wal_obj_02; tex_other=Tsr_wal_obj_02_m
-ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_wal_pan_01,Masr_ImpBase,378,mul_metal=1; mul_rough=1,,tex_color=wal_pan_01; tex_other=Tsr_com_metalB_m
+ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_wal_pan_01,Masr_ImpBase,379,mul_metal=1; mul_rough=1,,tex_color=wal_pan_01; tex_other=Tsr_com_metalB_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_wal_pole_01,Masr_ImpBase,38,mul_rough=0.2,"mul_emi=(30, 30, 30, 1)",tex_color=wal_pole_01; tex_emi=Tsr_wal_pole_01_e
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_wal_s_01,Masr_ImpBase,8,normal_intensity=0.1; mul_rough=0.3,,tex_color=wal_s_01; tex_normal=Tsr_com_wall_n; tex_other=Tsr_com_concB_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_wal_shio,Masr_ImpBase,2,normal_intensity=0.1; mul_rough=0.8,"mul_color=(0.8, 0.8, 0.8, 1)",tex_color=wal_dan_04; tex_normal=Tsr_com_wall_n; tex_other=Tsr_wn_tokyoko_wall_m
@@ -771,7 +875,7 @@ ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_wal_tnl_01_02,Masr_ImpBase,6,
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_wal_tnl_01_03,Masr_ImpBase,6,mul_metal=1; mul_rough=1,,tex_color=wal_tnl_01_03; tex_normal=Tsr_wal_tnl_01_03_nml; tex_other=Tsr_wal_tnl_01_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_wal_tnl_01_04,Masr_ImpBase,5,mul_metal=1; mul_rough=1,,tex_color=wal_tnl_01_04; tex_normal=Tsr_wal_tnl_01_04_nml; tex_other=Tsr_wal_tnl_01_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_wal_tnl_01_05,Masr_ImpBase,4,mul_metal=1; mul_rough=1,,tex_color=wal_tnl_01_05; tex_normal=Tsr_wal_tnl_01_05_nml; tex_other=Tsr_wal_tnl_01_m
-ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_wal_tnl_01_06,Masr_ImpBase,65,normal_intensity=2; mul_metal=1; mul_rough=1.08,,tex_color=Tsr_wal_tnl_01_06w_c; tex_normal=Tsr_wal_tnl_01_06_n; tex_other=Tsr_wal_tnl_01_06_m
+ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_wal_tnl_01_06,Masr_ImpBase,66,normal_intensity=2; mul_metal=1; mul_rough=1.08,,tex_color=Tsr_wal_tnl_01_06w_c; tex_normal=Tsr_wal_tnl_01_06_n; tex_other=Tsr_wal_tnl_01_06_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_wal_tnl_01_06y,Masr_ImpBase,24,normal_intensity=2; mul_metal=1; mul_rough=1.08,,tex_color=Tsr_wal_tnl_01_06_c; tex_normal=Tsr_wal_tnl_01_06_n; tex_other=Tsr_wal_tnl_01_06_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_wal_tnl_01_07,Masr_ImpBase,9,normal_intensity=0.1; mul_metal=0; mul_rough=0.4,"mul_color=(0.8, 0.8, 0.8, 1)",tex_color=wal_tnl_01_07; tex_normal=Tsr_com_wall_n; tex_other=Tsr_wal_tnl_01_07_08_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_wal_tnl_01_08,Masr_ImpBase,4,normal_intensity=0.1; mul_rough=1.3,,tex_color=wal_tnl_01_08; tex_normal=Tsr_com_wall_n; tex_other=Tsr_wal_tnl_01_07_08_m
@@ -795,18 +899,18 @@ ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_wal_yaji_c,Masr_ImpMask,15,mu
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_wal_yaji_c_ura,Masr_ImpMask,11,mul_metal=0.7; mul_rough=0.72,,tex_color=wal_yaji_c_ura; tex_other=Tsr_com_metalB_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_wal_yaji_e,Masr_ImpBase,54,normal_intensity=10; mul_metal=0; mul_rough=1,"mul_emi=(0.1, 0.1, 0.1, 1)",tex_color=Tsr_wal_yaji_e_c; tex_emi=Tsr_wal_yaji_e_c; tex_normal=Tsr_wal_yaji_e_n; tex_other=Tsr_wal_yaji_e_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_wal_yaji_ura,Masr_ImpBase,110,mul_metal=0.7; mul_rough=0.72,,tex_color=wal_yaji_ura; tex_other=Tsr_com_metalB_m
-ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_wall_aka4,Masr_ImpBase,2,normal_intensity=2; mul_metal=1; mul_rough=1.1,,tex_color=wall_aka4; tex_normal=Tsr_wall_aka4_n; tex_other=Tsr_wall_aka4_m
+ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_wall_aka4,Masr_ImpBase,14,normal_intensity=2; mul_metal=1; mul_rough=1.1,,tex_color=wall_aka4; tex_normal=Tsr_wall_aka4_n; tex_other=Tsr_wall_aka4_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_wall_gray7_sh,Masr_ImpBase,1,normal_intensity=0.1; mul_rough=1,,tex_color=wall_gray7; tex_normal=Tsr_com_wall_n; tex_other=Tsr_com_concB_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_wall_gray_sh,Masr_ImpBase,3,normal_intensity=1; mul_rough=1,,tex_color=wall_gray; tex_normal=Tsr_wal_08_n; tex_other=Tsr_wal_08_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_wall_kuro4_sh,Masr_ImpBase,1,mul_rough=1,,tex_color=wall_kuro4; tex_normal=Tsr_wal_08_n; tex_other=Tsr_wal_08_m
 ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_wall_siro_sh,Masr_ImpBase,3,mul_rough=1,,tex_color=wall_siro; tex_normal=Tsr_wal_08_n; tex_other=Tsr_wal_08_m
-ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_zeb_b,MaPA_joint,265,mul_rough=0.8,"mul_color=(0.55, 0.55, 0.55, 1)",tex_color=Tsr_zeb_b_c; tex_other=Tsr_zeb_b_m
-ITSB/ArtAssets/Models/Course/AREA_wn_i1_BUIL/Mat/Misb_wcb22_sh,Masb_ImpBase,1,,,tex_color=wcb22
+ITSB/ArtAssets/Models/Course/AREA_c1_ROAD/Mat/Misr_zeb_b,MaPA_joint,269,mul_rough=0.8,"mul_color=(0.55, 0.55, 0.55, 1)",tex_color=Tsr_zeb_b_c; tex_other=Tsr_zeb_b_m
+ITSB/ArtAssets/Models/Course/AREA_wn_i1_BUIL/Mat/Misb_wcb22_sh,Masb_ImpBase,2,,,tex_color=wcb22
 ITSB/ArtAssets/Models/Course/AREA_wn_i1_ROAD/Mat/Mi01_Wan_Tubasa_b1_nn1,Masr_ImpMask,1,,,tex_color=Wan_Tubasa_b1_nn1
 ITSB/ArtAssets/Models/Course/AREA_wn_i1_ROAD/Mat/Mi01_Wan_kabe01_nn1,Masr_ImpBase,5,,,tex_color=wcb18
 ITSB/ArtAssets/Models/Course/AREA_wn_i1_ROAD/Mat/Mi01_btm_air_nn1,Masr_ImpBase,8,,,tex_color=btm_air_nn1
 ITSB/ArtAssets/Models/Course/AREA_wn_i1_ROAD/Mat/Mi01_btm_air_nn2,Masr_ImpBase,9,mul_metal=0.7; mul_rough=1,,tex_color=Tsr_btm_air_nn2; tex_other=Tsr_com_metalA_m
-ITSB/ArtAssets/Models/Course/AREA_wn_i1_ROAD/Mat/Mi01_btm_daikoku_nn1,Masr_ImpBase,9,mul_metal=0.5; mul_rough=1,,tex_color=btm_daikoku_nn1; tex_other=Tsb_btm_daikoku_nn1_m
+ITSB/ArtAssets/Models/Course/AREA_wn_i1_ROAD/Mat/Mi01_btm_daikoku_nn1,Masr_ImpBase,10,mul_metal=0.5; mul_rough=1,,tex_color=btm_daikoku_nn1; tex_other=Tsb_btm_daikoku_nn1_m
 ITSB/ArtAssets/Models/Course/AREA_wn_i1_ROAD/Mat/Mi01_btm_daikoku_nn2,Masr_ImpBase,16,,,tex_color=btm_daikoku_nn2
 ITSB/ArtAssets/Models/Course/AREA_wn_i1_ROAD/Mat/Mi01_d2_rbw_pype_b,Masr_ImpMask,4,mul_metal=0.5; mul_rough=0.5,,tex_color=d2_rbw_pype_b; tex_other=Tsr_com_metalA_m
 ITSB/ArtAssets/Models/Course/AREA_wn_i1_ROAD/Mat/Mi01_hashira_n1_b,Masr_ImpBase,2,normal_intensity=0.1; mul_rough=0.35,,tex_color=hashira_n1_b; tex_normal=Tsr_com_wall_n; tex_other=Tsr_com_concB_m
@@ -815,7 +919,7 @@ ITSB/ArtAssets/Models/Course/AREA_wn_i1_ROAD/Mat/Mi01_hs_i1_nn2,Masr_ImpBase,1,,
 ITSB/ArtAssets/Models/Course/AREA_wn_i1_ROAD/Mat/Mi01_kakiwari_nn1,Masb_ImpTree,8,,,tex_color=kakiwari_nn1
 ITSB/ArtAssets/Models/Course/AREA_wn_i1_ROAD/Mat/Mi01_light_00_nn1,Masr_Imptnl_mask,1,Light_Index=2,,tex_color=light_00_nn1; tex_emi=Tsr_light_00_nn1_e
 ITSB/ArtAssets/Models/Course/AREA_wn_i1_ROAD/Mat/Mi01_n1c_fence_a,Masr_ImpMask,1,,,tex_color=n1c_fence_a
-ITSB/ArtAssets/Models/Course/AREA_wn_i1_ROAD/Mat/Mi01_oc_truck_a,Masr_ImpMask,2,,,tex_color=oc_truck_a
+ITSB/ArtAssets/Models/Course/AREA_wn_i1_ROAD/Mat/Mi01_oc_truck_a,Masr_ImpMask,3,,,tex_color=oc_truck_a
 ITSB/ArtAssets/Models/Course/AREA_wn_i1_ROAD/Mat/Mi01_ryo_kuko_b_dkk_a,Masr_ImpBase,2,,,tex_color=ryo_kuko_b_dkk_a
 ITSB/ArtAssets/Models/Course/AREA_wn_i1_ROAD/Mat/Mi01_ryo_kuko_b_tt,Masr_ImpBase,2,,,tex_color=ryo_kuko_b_tt
 ITSB/ArtAssets/Models/Course/AREA_wn_i1_ROAD/Mat/Mi01_ryo_kuko_b_wal_a,Masr_ImpBase,2,,,tex_color=ryo_kuko_b_wal_a
@@ -867,8 +971,9 @@ ITSB/ArtAssets/Models/Course/AREA_wn_i1_ROAD/Mat/Mi01_uekomi_e,Masr_ImpMask,1,sp
 ITSB/ArtAssets/Models/Course/AREA_wn_i1_ROAD/Mat/Mi01_ukishima_wall_nn1,Masr_ImpBase,7,normal_intensity=2; mul_rough=1,,tex_color=ukishima_wall_nn1; tex_normal=ukishima_wall_nn1_nml; tex_other=Tsr_com_concB_m
 ITSB/ArtAssets/Models/Course/AREA_wn_i1_ROAD/Mat/Mi01_ukishima_wall_nn2,Masr_ImpBase,2,,,tex_color=ukishima_wall_nn2
 ITSB/ArtAssets/Models/Course/AREA_wn_i1_ROAD/Mat/Mi01_yellow_arrow_nn1,Masr_ImpBase,4,mul_metal=0.25; mul_rough=0.5,,tex_color=Tsr_yellow_arrow_nn1; tex_other=Tsr_yellow_arrow_nn1_m
-ITSB/ArtAssets/Models/Course/AREA_wn_i1_ROAD/Mat/Misr_com_pole,Masr_ImpBase,28,mul_metal=1; mul_rough=1.2,"mul_color=(1, 1, 1, 1)",tex_color=Tsr_com_pole_c; tex_other=Tsr_com_pole_m
+ITSB/ArtAssets/Models/Course/AREA_wn_i1_ROAD/Mat/Misr_com_pole,Masr_ImpBase,37,mul_metal=1; mul_rough=1.2,"mul_color=(1, 1, 1, 1)",tex_color=Tsr_com_pole_c; tex_other=Tsr_com_pole_m
 ITSB/ArtAssets/Models/Course/AREA_wn_i1_ROAD/Mat/Misr_com_pole2,Masr_ImpBase,23,mul_metal=1; mul_rough=1.2,"mul_color=(2, 2, 2, 1)",tex_color=Tsr_com_pole_c; tex_other=Tsr_com_pole_m
+ITSB/ArtAssets/Models/Course/AREA_wn_i1_ROAD/Mat/Misr_com_pole3,Masr_ImpBase,8,mul_metal=1; mul_rough=1.15,"mul_color=(1, 1, 1, 1)",tex_color=Tsr_com_pole_c; tex_other=Tsr_com_metalB_m
 ITSB/ArtAssets/Models/Course/AREA_wn_i1_ROAD/Mat/Misr_grd_y_01,Masr_ImpBase,5,normal_intensity=1; mul_metal=0; mul_rough=1,,tex_color=Tsr_grd_y_01; tex_normal=Tsr_grd_01_n; tex_other=Tsr_grd_01_m
 ITSB/ArtAssets/Models/Course/AREA_wn_i1_ROAD/Mat/Misr_hashira_daishi,Masr_ImpBase,2,normal_intensity=0.06,"mul_color=(1, 1, 1, 1)",tex_color=Tsr_hashira_tsubasa; tex_normal=Tsr_com_wall_n
 ITSB/ArtAssets/Models/Course/AREA_wn_i1_ROAD/Mat/Misr_hashira_n1_b,Masr_ImpBase,2,,"mul_emi=(10, 10, 10, 1)",tex_color=Tsr_hashira_tsubasa; tex_emi=Tsr_hashira_n1_b_e
@@ -1027,7 +1132,7 @@ ITSB/ArtAssets/Models/Course/AREA_wn_k1_ROAD/Mesh_test/Misb_k1_tank_wh,Masb_ImpB
 ITSB/ArtAssets/Models/Course/AREA_wn_k1_ROAD/Mesh_test/Misb_k1_tower_rw,Masb_ImpBase,2,,,tex_color=Tsb_k1_tower_rw; nml=Tdf_normal
 ITSB/ArtAssets/Models/Course/AREA_wn_k1_ROAD/Mesh_test/Misb_k1_tower_w,Masb_ImpBase,1,,,tex_color=Tsb_k1_tower_w
 ITSB/ArtAssets/Models/Course/AREA_wn_k1_ROAD/Mesh_test/Misb_k1_tower_wh,Masb_ImpBase,1,,,tex_color=Tsb_k1_tower_wh; nml=Tdf_normal
-ITSB/ArtAssets/Models/Course/AREA_wn_k2_ROAD/Mat/Misr_com_tekkotsu,Masr_ImpMask,5,mul_metal=1; mul_rough=1.5,,tex_color=Tsr_com_tekkotsu_c; tex_other=Tsr_com_tekkotsu_m
+ITSB/ArtAssets/Models/Course/AREA_wn_k2_ROAD/Mat/Misr_com_tekkotsu,Masr_ImpMask,18,mul_metal=1; mul_rough=1.5,,tex_color=Tsr_com_tekkotsu_c; tex_other=Tsr_com_tekkotsu_m
 ITSB/ArtAssets/Models/Course/AREA_wn_k2_ROAD/Mat/Misr_kbk02_001_1,Masr_ImpKanban,2,,,tex_color=kbk02_001_1
 ITSB/ArtAssets/Models/Course/AREA_wn_k2_ROAD/Mat/Misr_kbk02_002,Masr_ImpKanbanMask,1,,,tex_color=kbk02_002
 ITSB/ArtAssets/Models/Course/AREA_wn_k2_ROAD/Mat/Misr_kbk02_003,Masr_ImpKanban,2,,,tex_color=kbk02_003
@@ -1041,10 +1146,13 @@ ITSB/ArtAssets/Models/Course/AREA_wn_k2_ROAD/Mat/Misr_kbk02_006_5,Masr_ImpKanban
 ITSB/ArtAssets/Models/Course/AREA_wn_k2_ROAD/Mat/Misr_kbk02_007,Masr_ImpKanban,1,,"mul_emi=(0.5, 0.5, 0.5, 1)",tex_emi=kbk02_007; tex_color=kbk02_007; tex_normal=Tdf_normal
 ITSB/ArtAssets/Models/Course/AREA_wn_k2_ROAD/Mat/Misr_kbk02_008,Masr_ImpKanban,1,,"mul_emi=(0.5, 0.5, 0.5, 1)",tex_emi=kbk02_008; tex_color=kbk02_008; tex_normal=Tdf_normal
 ITSB/ArtAssets/Models/Course/AREA_wn_k2_ROAD/Mat/Misr_kbk02_100,Masr_ImpBase,1,,,tex_color=kbk02_100
-ITSB/ArtAssets/Models/Course/Colli/Ma_ColliRoad,Ma_ColliRoad,8,,,
-ITSB/ArtAssets/Models/Course/Colli/Ma_ColliWall,Ma_ColliWall,8,,,
+ITSB/ArtAssets/Models/Course/AREA_yh_l0_BUIL/Mat/Misb_tree04_sh,Masb_ImpMask,1,,,tex_color=tree04
+ITSB/ArtAssets/Models/Course/Colli/Ma_ColliWall,Ma_ColliWall,5,,,
+ITSB/ArtAssets/Models/Course/Landmark/Mat/Misb_TokyoSkyTree,Masb_UnLit,1,,"mul_color=(5, 5, 5, 1)",tex_color=tokyo_sky_tree_diffuse
+ITSB/ArtAssets/Models/Course/Objects/car/tex/Misr_COM_YbusB,Masr_ImpBase,1,mul_rough=0.3,,tex_color=Tsr_COM_YbusB
 ITSB/ArtAssets/Models/Course/Objects/car/tex/Misr_COM_YtruckA,Masr_ImpBase,4,mul_rough=0.3,"mul_emi=(0, 0, 0, 1)",tex_color=Tsr_COM_YtruckA; tex_emi=Tsr_COM_Ytruck_e
 ITSB/ArtAssets/Models/Course/Objects/car/tex/Misr_COM_YtruckB,Masr_ImpBase,4,mul_rough=0.3,"mul_emi=(0, 0, 0, 1)",tex_color=Tsr_COM_YtruckB; tex_emi=Tsr_COM_Ytruck_e
+ITSB/ArtAssets/Models/Course/Objects/tower/tex/Misr_tokyo_tower_summer,Masr_ImpBase,1,,"mul_emi=(2, 2, 2, 1)",tex_color=tokyo_tower_summer_diffuse; tex_emi=tokyo_tower_summer_emissive
 ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_Wab01p_sh,Masb_ImpMask,4,,"mul_emi=(5000, 7500, 7500, 1)",tex_color=Wab01p; tex_emi=Tsb_Wab01p_e
 ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_Wab06p_sh,Masb_ImpMask,1,,,tex_color=Wab06p
 ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_Wab09_sh,Masb_ImpBase,1,,,tex_color=Wab09
@@ -1066,7 +1174,7 @@ ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_Ydb00_sh,Masb_ImpBase,1,,,tex_
 ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_Ydb01_sh,Masb_ImpBase,4,,,tex_color=Ydb01
 ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_Yfb01_sh,Masb_ImpBase,2,,,tex_color=Yfb01
 ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_Yfb_in00r_sh,Masb_ImpBase,1,,"mul_emi=(1, 1, 1, 1)",tex_color=Yfb_in00r; tex_emi=Yfb_in00r
-ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_asfa00_sh,Masr_MSRoad,217,Base Specular=0.2; Tiling/Offset=5,,Albedo=asfa00; Wadachi=Tsr_road_02_m
+ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_asfa00_sh,Masr_MSRoad,218,Base Specular=0.2; Tiling/Offset=5,,Albedo=asfa00; Wadachi=Tsr_road_02_m
 ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_asfa01_sh,Masb_ImpBase,50,,,tex_color=asfa01
 ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_asfa02_sh,Masb_ImpBase,5,,"mul_color=(0.6, 0.6, 0.6, 1)",tex_color=br_kameibashi_top01
 ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_atabashi_br_fence_sh,Masb_ImpMask,3,,"mul_color=(0.3, 0.3, 0.3, 1)",tex_color=matuhatabashi_br_fence
@@ -1096,7 +1204,7 @@ ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_hodoukyou00_sh,Masb_ImpMask,5,
 ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_hodoukyou_sh,Masb_ImpMask,3,,,tex_color=hodoukyou
 ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_ikegaki_3_sh,Masb_ImpTree,4,,,tex_color=ikegaki_3
 ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_inner_side_sh,Masb_ImpBase,1,,,tex_color=inner_side
-ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_jimen_01_sh,Masb_ImpBase,184,,,tex_color=jimen_01
+ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_jimen_01_sh,Masb_ImpBase,185,,,tex_color=jimen_01
 ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_jimen_02_sh,Masb_ImpBase,42,,,tex_color=jimen_02
 ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_kanban3go_a_sh,Masb_ImpMask,1,,,tex_color=Tsb_kanban3go_a; tex_emi=Tsb_kanban3go_a_e
 ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_kanban4go_a_sh,Masb_ImpMask,1,,,tex_color=Tsb_kanban4go_a; tex_emi=Tsb_kanban4go_a
@@ -1138,8 +1246,8 @@ ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_parts4_sh,Masb_ImpBase,65,,,te
 ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_parts5_sh,Masb_ImpMask,16,rough=15,,tex_color=parts5
 ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_parts8_sh,Masb_ImpMask,15,rough=3,,tex_color=parts8
 ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_parts9_sh,Masb_ImpBase,21,,,tex_color=parts9
-ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_parts_ripu00_sh,Masb_ImpMask,54,,"mul_emi=(500, 500, 500, 1)",tex_color=parts_ripu00; tex_emi=Tsb_parts_ripu00_e
-ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_parts_sh,Masb_ImpMask,576,Rough=14,"mul_color=(0.5, 0.5, 0.5, 1); mul_emi=(50, 50, 50, 1)",tex_color=Tsr_parts; tex_emi=Tsr_parts_e
+ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_parts_ripu00_sh,Masb_ImpMask,55,,"mul_emi=(500, 500, 500, 1)",tex_color=parts_ripu00; tex_emi=Tsb_parts_ripu00_e
+ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_parts_sh,Masb_ImpMask,577,Rough=14,"mul_color=(0.5, 0.5, 0.5, 1); mul_emi=(50, 50, 50, 1)",tex_color=Tsr_parts; tex_emi=Tsr_parts_e
 ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_pentax_00_sh,Masr_ImpAnim,1,koma_tate=1; koma_yoko=2,,tex_emi=Tan_pentax; tex_color=Tan_pentax
 ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_road_01_sh,Masb_ImpBase,1,,,tex_color=road_01
 ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_sato_anim_00_sh,Masr_ImpAnim,1,Anim_speed=1; koma_tate=2,,tex_emi=Tan_sato_anim; tex_color=Tan_sato_anim
@@ -1153,8 +1261,8 @@ ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_tdk_00_sh,Masr_ImpAnim,2,koma_
 ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_toshiba_00_sh,Masr_ImpAnim,1,koma_tate=2,,tex_emi=Tan_toshiba; tex_color=Tan_toshiba
 ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_tower_emi_sh,Masr_ImpAnim_add,1,koma_tate=1,"mul_emi=(500, 500, 500, 1)",tex_emi=Tsr_tnl_light; tex_color=Tsr_tnl_light
 ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_tree03_sh,Masb_ImpTree,5,,,tex_color=tree03
-ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_tree04_sh,Masb_ImpTree,169,,,tex_color=tree04
-ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_tree_02_sh,Masb_ImpTree,211,,,tex_color=tree_02
+ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_tree04_sh,Masb_ImpTree,170,,,tex_color=tree04
+ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_tree_02_sh,Masb_ImpTree,212,,,tex_color=tree_02
 ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_tree_03_sh,Masb_ImpTree,40,,,tex_color=tree03
 ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_u_window_sh,Masb_ImpWin,24,,,tex_color=u_wall; tex_emi=u_window
 ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_u_window_wall_sh,Masb_ImpWin,13,,"mul_emi=(0.35, 0.35, 0.35, 1)",tex_color=u_wall; tex_emi=u_window_auto
@@ -1168,14 +1276,14 @@ ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_wall_aka3_sh,Masb_ImpBase,7,,,
 ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_wall_aka4_sh,Masb_ImpBase,9,,,tex_color=wall_aka4
 ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_wall_aka5_sh,Masb_ImpBase,1,,,tex_color=wall_aka5
 ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_wall_aka_sh,Masb_ImpBase,321,,,tex_color=wall_aka
-ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_wall_ao2_sh,Masb_ImpBase,46,,,tex_color=wall_ao2
+ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_wall_ao2_sh,Masb_ImpBase,47,,,tex_color=wall_ao2
 ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_wall_ao3_sh,Masb_ImpBase,10,,,tex_color=wall_ao3
 ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_wall_ao4_sh,Masb_ImpBase,6,,,tex_color=wall_ao4
 ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_wall_ao5_sh,Masb_ImpBase,2,,,tex_color=wall_ao5
-ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_wall_ao_sh,Masb_ImpBase,359,,,tex_color=wall_ao
+ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_wall_ao_sh,Masb_ImpBase,360,,,tex_color=wall_ao
 ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_wall_block_sh,Masb_ImpBase,10,,,tex_color=wall_block
 ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_wall_bunka_sh,Masb_ImpBase,1,,,tex_color=wall_bunka
-ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_wall_cha2_sh,Masb_ImpBase,31,,,tex_color=wall_cha2
+ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_wall_cha2_sh,Masb_ImpBase,33,,,tex_color=wall_cha2
 ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_wall_cha3_sh,Masb_ImpBase,13,,,tex_color=wall_cha3
 ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_wall_cha4_sh,Masb_ImpBase,13,,,tex_color=wall_cha4
 ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_wall_cha5_sh,Masb_ImpBase,1,,,tex_color=wall_cha5
@@ -1191,7 +1299,7 @@ ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_wall_gray6_sh,Masb_ImpBase,48,
 ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_wall_gray7_sh,Masb_ImpBase,27,,,tex_color=wall_gray7
 ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_wall_gray8_sh,Masb_ImpBase,3,,,tex_color=wall_gray8
 ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_wall_gray9_sh,Masb_ImpBase,24,,,tex_color=wall_gray9
-ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_wall_gray_sh,Masb_ImpBase,470,,,tex_color=wall_gray
+ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_wall_gray_sh,Masb_ImpBase,471,,,tex_color=wall_gray
 ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_wall_ki_sh,Masb_ImpBase,1,,,tex_color=wall_ki
 ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_wall_kuro2_sh,Masb_ImpBase,90,,,tex_color=wall_kuro2
 ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_wall_kuro3_sh,Masb_ImpBase,4,,,tex_color=wall_kuro3
@@ -1201,7 +1309,7 @@ ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_wall_kuro_sh,Masb_ImpBase,312,
 ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_wall_logi2_sh,Masb_ImpBase,1,,,tex_color=Tsb_wallw_logi2
 ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_wall_logi3_sh,Masr_ImpMask,1,,,tex_color=Tsb_wallw_logi3
 ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_wall_midori_sh,Masb_ImpBase,2,,,tex_color=wall_midori
-ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_wall_siro2_sh,Masb_ImpBase,140,,,tex_color=wall_siro2
+ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_wall_siro2_sh,Masb_ImpBase,142,,,tex_color=wall_siro2
 ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_wall_siro3_sh,Masb_ImpBase,40,,,tex_color=wall_siro3
 ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_wall_siro4_sh,Masb_ImpBase,11,,,tex_color=wall_siro4
 ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_wall_siro5_sh,Masb_ImpBase,20,,,tex_color=wall_siro5
@@ -1246,7 +1354,7 @@ ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_window2_aka6_sh,Masb_ImpWin,5,
 ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_window2_aka7_sh,Masb_ImpWin,4,,,tex_color=wallw_aka7; tex_emi=Tsr_window2
 ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_window2_aka8_zsh,Masb_ImpWin,21,,,tex_color=wallw_aka8; tex_emi=Tsr_window2
 ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_window2_aka_sh,Masb_ImpWin,4,,,tex_color=wallw_aka; tex_emi=Tsr_window2
-ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_window2_ao2_sh,Masb_ImpWin,86,,,tex_color=wallw_ao2; tex_emi=Tsr_window2
+ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_window2_ao2_sh,Masb_ImpWin,87,,,tex_color=wallw_ao2; tex_emi=Tsr_window2
 ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_window2_ao4_sh,Masb_ImpWin,1,,,tex_color=wallw_ao4; tex_emi=Tsr_window2
 ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_window2_ao5_sh,Masb_ImpWin,4,,,tex_color=wallw_ao5; tex_emi=Tsr_window2
 ITSB/ArtAssets/Models/Course/ps3_C1_BUIL/Mat/Mi3b_window2_ao6_sh,Masb_ImpWin,1,,,tex_color=wallw_ao6; tex_emi=Tsr_window2
@@ -1420,7 +1528,7 @@ ITSB/ArtAssets/Models/Course/ps3_M2_ROAD/Mat/Misr_daisi_u02,Masr_ImpBase,1,mul_m
 ITSB/ArtAssets/Models/Course/ps3_M2_ROAD/Mat/Misr_daisi_u03,Masr_Imptnl_mask,1,Light_Index=6; mul_metal=1; mul_rough=1,,tex_color=RKJ_daisi_u03; tex_emi=RKJ_daisi_u03_e; tex_other=Tsr_com_concB_m
 ITSB/ArtAssets/Models/Course/ps3_M2_ROAD/Mat/Misr_daisi_u04,Masr_ImpBase,1,mul_metal=0.7; mul_rough=1,,tex_color=RKJ_daisi_u04; tex_other=Tsr_com_metalB_m
 ITSB/ArtAssets/Models/Course/ps3_M2_ROAD/Mat/Misr_daisi_window_etc,Masr_Imptnl,1,Light_Index=9,,tex_color=PA_daisi_window_etc; tex_emi=PA_daisi_window_etc_e
-ITSB/ArtAssets/Models/Course/ps3_M2_ROAD/Mat/Misr_fence_b,Masr_ImpMask,67,mul_metal=0.8; mul_rough=0.8,,tex_color=fence_b; tex_other=Tsr_com_metalA_m
+ITSB/ArtAssets/Models/Course/ps3_M2_ROAD/Mat/Misr_fence_b,Masr_ImpMask,68,mul_metal=0.8; mul_rough=0.8,,tex_color=fence_b; tex_other=Tsr_com_metalA_m
 ITSB/ArtAssets/Models/Course/ps3_M2_ROAD/Mat/Misr_hashira_tetsu_02,Masr_ImpBase,1,mul_metal=0.6; mul_rough=1,,tex_color=hashira_tetsu_02; tex_other=Tsr_com_metalB_m
 ITSB/ArtAssets/Models/Course/ps3_M2_ROAD/Mat/Misr_heiwa01,Masr_ImpBase,5,mul_metal=1; mul_rough=1,,tex_color=RKJ_heiwa01; tex_other=Tsr_com_concB_m
 ITSB/ArtAssets/Models/Course/ps3_M2_ROAD/Mat/Misr_heiwa02,Masr_ImpBase,2,mul_metal=1; mul_rough=1,,tex_color=RKJ_heiwa02; tex_other=Tsr_com_concB_m
@@ -1428,17 +1536,17 @@ ITSB/ArtAssets/Models/Course/ps3_M2_ROAD/Mat/Misr_heiwa03,Masr_ImpBase,2,mul_met
 ITSB/ArtAssets/Models/Course/ps3_M2_ROAD/Mat/Misr_heiwa04,Masr_ImpMask,11,mul_metal=1; mul_rough=1,,tex_color=RKJ_heiwa04; tex_other=Tsr_com_concB_m
 ITSB/ArtAssets/Models/Course/ps3_M2_ROAD/Mat/Misr_heiwajima_2F_etc,Masr_Imptnl,1,Light_Index=5; mul_metal=1; mul_rough=1,,tex_color=PA_heiwajima_2F_etc; tex_emi=PA_heiwajima_2F_etc_e; tex_other=Tsr_com_concB_m
 ITSB/ArtAssets/Models/Course/ps3_M2_ROAD/Mat/Misr_heiwajima_all_komono,Masr_Imptnl,2,Light_Index=7,,tex_color=PA_all_komono; tex_emi=PA_all_komono_e
-ITSB/ArtAssets/Models/Course/ps3_M2_ROAD/Mat/Misr_heiwajima_alpha01,Masr_Imptnl_mask,1,Light_Index=7,,tex_color=PA_heiwajima_alpha01; tex_emi=PA_heiwajima_alpha01_e
+ITSB/ArtAssets/Models/Course/ps3_M2_ROAD/Mat/Misr_heiwajima_alpha01,Masr_Imptnl_mask,4,Light_Index=7,,tex_color=PA_heiwajima_alpha01; tex_emi=PA_heiwajima_alpha01_e
 ITSB/ArtAssets/Models/Course/ps3_M2_ROAD/Mat/Misr_heiwajima_base01,MaPA_ImpBase,1,mul_rough=1.3,,tex_color=Tsr_PA_heiwajima_base01; tex_normal=Tsr_PA_heiwajima_base01_n; tex_other=Tsr_PA_heiwajima_base01_m
 ITSB/ArtAssets/Models/Course/ps3_M2_ROAD/Mat/Misr_heiwajima_komono_etc,Masr_Imptnl,1,Light_Index=5; mul_metal=1; mul_rough=1,,tex_color=PA_heiwajima_komono_etc; tex_emi=PA_heiwajima_komono_etc_e; tex_other=Tsr_com_concB_m
-ITSB/ArtAssets/Models/Course/ps3_M2_ROAD/Mat/Misr_heiwajima_romen01,Masr_MSRoad,1,,,Albedo=PA_heiwajima_romen01; Wadachi=Tsr_road_02_m
+ITSB/ArtAssets/Models/Course/ps3_M2_ROAD/Mat/Misr_heiwajima_romen01,Masr_MSRoad,2,,,Albedo=PA_heiwajima_romen01; Wadachi=Tsr_road_02_m
 ITSB/ArtAssets/Models/Course/ps3_M2_ROAD/Mat/Misr_heiwajima_tent01,Masr_ImpBase,1,mul_metal=1; mul_rough=1,"mul_color=(1, 1, 1, 1); mul_emi=(10, 10, 10, 1)",tex_color=PA_heiwajima_tent01; tex_emi=PA_heiwajima_tent01_e; tex_other=Tsr_com_concB_m
 ITSB/ArtAssets/Models/Course/ps3_M2_ROAD/Mat/Misr_heiwajima_tent02,Masr_Imptnl,1,Light_Index=8; mul_metal=1; mul_rough=1,,tex_color=Tsr_PA_heiwajima_tent02; tex_emi=Tsr_PA_heiwajima_tent02_e; tex_other=Tsr_com_concB_m
 ITSB/ArtAssets/Models/Course/ps3_M2_ROAD/Mat/Misr_heiwajima_u_base,Masr_ImpBase,2,normal_intensity=2; mul_rough=0.4,,tex_color=PA_heiwajima_u_base; tex_normal=Tsr_wal_08_n; tex_other=Tsr_wal_08_m
 ITSB/ArtAssets/Models/Course/ps3_M2_ROAD/Mat/Misr_heiwajima_u_parts01,Masr_ImpBase,1,,"mul_emi=(50, 50, 50, 1)",tex_color=PA_heiwajima_u_parts01; tex_emi=PA_heiwajima_u_parts01_e
 ITSB/ArtAssets/Models/Course/ps3_M2_ROAD/Mat/Misr_heiwajima_u_parts02,Masr_Imptnl,1,Light_Index=4; mul_metal=1; mul_rough=1,,tex_color=PA_heiwajima_u_parts02; tex_emi=PA_heiwajima_u_parts02_e; tex_other=Tsr_com_concB_m
 ITSB/ArtAssets/Models/Course/ps3_M2_ROAD/Mat/Misr_heiwajima_u_pillar01,Masr_ImpBase,1,normal_intensity=0.2; mul_rough=0.4096,"mul_color=(0.17584, 0.39845, 0.44271, 1)",tex_color=PA_heiwajima_u_pillar01; tex_normal=Tsr_com_wall_n; tex_other=Tsr_wal_08_m
-ITSB/ArtAssets/Models/Course/ps3_M2_ROAD/Mat/Misr_heiwajima_u_saku,Masb_ImpMask_s,1,Rough=10,"mul_emi=(0.15, 0.15, 0.15, 1)",tex_color=PA_heiwajima_u_saku; tex_emi=PA_heiwajima_u_saku
+ITSB/ArtAssets/Models/Course/ps3_M2_ROAD/Mat/Misr_heiwajima_u_saku,Masb_ImpMask_s,2,Rough=10,"mul_emi=(0.15, 0.15, 0.15, 1)",tex_color=PA_heiwajima_u_saku; tex_emi=PA_heiwajima_u_saku
 ITSB/ArtAssets/Models/Course/ps3_M2_ROAD/Mat/Misr_heiwajima_u_top_01,Masr_ImpBase,1,mul_metal=1; mul_rough=0.8,,tex_color=PA_heiwajima_u_top_01; tex_other=Tsr_com_metalB_m
 ITSB/ArtAssets/Models/Course/ps3_M2_ROAD/Mat/Misr_heiwajima_u_top_02,Masr_ImpBase,1,mul_metal=1; mul_rough=1,,tex_color=PA_heiwajima_u_top_02; tex_other=Tsr_com_concB_m
 ITSB/ArtAssets/Models/Course/ps3_M2_ROAD/Mat/Misr_heiwajima_u_top_03,Masr_ImpBase,1,mul_metal=1; mul_rough=1,,tex_color=PA_heiwajima_u_top_03; tex_other=Tsr_com_concB_m
@@ -1448,7 +1556,7 @@ ITSB/ArtAssets/Models/Course/ps3_M2_ROAD/Mat/Misr_heiwajima_u_wall03,Masr_ImpBas
 ITSB/ArtAssets/Models/Course/ps3_M2_ROAD/Mat/Misr_heiwajima_wall01,Masr_ImpBase,1,,,tex_color=PA_heiwajima_wall01
 ITSB/ArtAssets/Models/Course/ps3_M2_ROAD/Mat/Misr_heiwajima_window_etc,Masr_Imptnl,2,Light_Index=8,,tex_color=PA_heiwajima_window_etc; tex_emi=PA_heiwajima_window_etc_e
 ITSB/ArtAssets/Models/Course/ps3_M2_ROAD/Mat/Misr_honsen_daisi01,Masr_Imptnl_mask,1,Light_Index=8,,tex_color=RKJ_honsen_daisi01; tex_emi=RKJ_honsen_daisi01_e
-ITSB/ArtAssets/Models/Course/ps3_M2_ROAD/Mat/Misr_honsen_daisi02,Masr_ImpBase,1,mul_metal=1; mul_rough=1,,tex_color=RKJ_honsen_daisi02; tex_other=Tsr_com_concB_m
+ITSB/ArtAssets/Models/Course/ps3_M2_ROAD/Mat/Misr_honsen_daisi02,Masr_ImpBase,2,mul_metal=1; mul_rough=1,,tex_color=RKJ_honsen_daisi02; tex_other=Tsr_com_concB_m
 ITSB/ArtAssets/Models/Course/ps3_M2_ROAD/Mat/Misr_honsen_daisi03,Masr_Imptnl_mask,1,Light_Index=7,,tex_color=RKJ_honsen_daisi03; tex_emi=RKJ_honsen_daisi03_e
 ITSB/ArtAssets/Models/Course/ps3_M2_ROAD/Mat/Misr_honsen_daisi04,Masr_ImpBase,1,mul_metal=0.7; mul_rough=1,,tex_color=RKJ_honsen_daisi04; tex_other=Tsr_com_metalB_m
 ITSB/ArtAssets/Models/Course/ps3_M2_ROAD/Mat/Misr_honsen_daisi05,Masr_Imptnl_mask,1,Light_Index=8,,tex_color=RKJ_honsen_daisi05; tex_emi=RKJ_honsen_daisi05_e
@@ -1460,8 +1568,8 @@ ITSB/ArtAssets/Models/Course/ps3_M2_ROAD/Mat/Misr_honsen_heiwa05,Masr_ImpBase,1,
 ITSB/ArtAssets/Models/Course/ps3_M2_ROAD/Mat/Misr_honsen_heiwa06,Masr_ImpMask,1,mul_metal=1; mul_rough=1,,tex_color=RKJ_honsen_heiwa06; tex_other=Tsr_com_concB_m
 ITSB/ArtAssets/Models/Course/ps3_M2_ROAD/Mat/Misr_honsen_heiwa07,Masr_Imptnl,1,Light_Index=7; mul_metal=1; mul_rough=1,,tex_color=RKJ_honsen_heiwa07; tex_emi=RKJ_honsen_heiwa07_e; tex_other=Tsr_com_concB_m
 ITSB/ArtAssets/Models/Course/ps3_M2_ROAD/Mat/Misr_ikegaki_inner,Masr_ImpMask_w,5,spe=0; mul_metal=1; mul_rough=1,,tex_color=ikegaki_inner; tex_other=Tsr_com_green_m
-ITSB/ArtAssets/Models/Course/ps3_M2_ROAD/Mat/Misr_ikegaki_side,Masr_ImpMask_w,5,spe=0; mul_metal=1; mul_rough=1,,tex_color=ikegaki_side; tex_other=Tsr_com_green_m
-ITSB/ArtAssets/Models/Course/ps3_M2_ROAD/Mat/Misr_ikegaki_top,Masr_ImpMask_w,5,spe=0; mul_metal=1; mul_rough=1,,tex_color=ikegaki_top; tex_other=Tsr_com_green_m
+ITSB/ArtAssets/Models/Course/ps3_M2_ROAD/Mat/Misr_ikegaki_side,Masr_ImpMask_w,9,spe=0; mul_metal=1; mul_rough=1,,tex_color=ikegaki_side; tex_other=Tsr_com_green_m
+ITSB/ArtAssets/Models/Course/ps3_M2_ROAD/Mat/Misr_ikegaki_top,Masr_ImpMask_w,8,spe=0; mul_metal=1; mul_rough=1,,tex_color=ikegaki_top; tex_other=Tsr_com_green_m
 ITSB/ArtAssets/Models/Course/ps3_M2_ROAD/Mat/Misr_kb_cr_owari,Masr_ImpKanban,2,,,tex_color=kb_cr_owari
 ITSB/ArtAssets/Models/Course/ps3_M2_ROAD/Mat/Misr_kbd02_012,Masr_ImpKanbanMask,1,,,tex_color=kbd02_012
 ITSB/ArtAssets/Models/Course/ps3_M2_ROAD/Mat/Misr_kbd02_998,Masr_ImpKanban,1,,,tex_color=kbd02_998
@@ -1566,26 +1674,169 @@ ITSB/ArtAssets/Models/Course/ps3_M2_ROAD/Mat/Misr_tree_2a,Masr_ImpMask,3,spe=0; 
 ITSB/ArtAssets/Models/Course/ps3_M2_ROAD/Mat/Misr_tree_2b,Masr_ImpMask,3,spe=0; mul_metal=1; mul_rough=1,,tex_color=tree_2b; tex_other=Tsr_com_green_m
 ITSB/ArtAssets/Models/Course/ps3_M2_ROAD/Mat/Misr_wal_dan_05,Masr_ImpBase,13,mul_metal=1; mul_rough=1,,tex_color=wal_dan_05; tex_other=Tsr_com_concB_m
 ITSB/ArtAssets/Models/Course/ps3_M2_ROAD/Mat/Misr_wal_obj_01,Masr_ImpBase,4,mul_metal=1; mul_rough=1,,tex_color=wal_obj_01; tex_other=Tsr_com_concB_m
-ITSB/ArtAssets/Models/PA/Mat/Misr_PA_car_BK,MaPA_car_col,1,Param_shadow=0.12; mul_metal=0.85; mul_rough=0.3,"body_color=(0.24479, 0.24479, 0.24479, 1)",
+ITSB/ArtAssets/Models/PA/Mat/MiPA_grass01,MaPA_ImpGrass,3,Ushift=0.456; Vshift=0.144,,
+ITSB/ArtAssets/Models/PA/Mat/MiPA_line,MaPA_line,1,,"mul_color=(0.35, 0.35, 0.35, 1)",tex_color=Tsr_line_c; tex_other=Tsr_line_m
+ITSB/ArtAssets/Models/PA/Mat/MiPA_mj_honsen,MaPA_mj,1,,"mul_color=(0.6, 0.6, 0.6, 1)",tex_color=Tsr_mj_honsen
+ITSB/ArtAssets/Models/PA/Mat/MiPA_mj_honsen_y,MaPA_mj,2,,"mul_color=(0.4, 0.4, 0.4, 1)",tex_color=Tsr_mj_honsen_y
+ITSB/ArtAssets/Models/PA/Mat/MiPA_mj_oogata,MaPA_mj,1,,,tex_color=Tsr_mj_oogata
+ITSB/ArtAssets/Models/PA/Mat/MiPA_mj_ya_l,MaPA_mj,2,,,tex_color=Tsr_mj_ya_l
+ITSB/ArtAssets/Models/PA/Mat/MiPA_mj_ya_s,MaPA_mj,2,,,tex_color=Tsr_mj_ya_s
+ITSB/ArtAssets/Models/PA/Mat/Mi_Tire_daikoku,M_Tire_Pit,1,,,
+ITSB/ArtAssets/Models/PA/Mat/Mi_xNPlate_DHT_L152S_,Ma_xNPlate,1,em_intensity=0.4; is_BackCap=0; ID_Place=51; ID_dS=5; ID_Chara=11; ID_dL=7,"emi_color=(0, 0, 0, 1)",BaseTex=Tnp_Plate_Light_Bg; Tex_Place=Tnp_Light_Place; Tex_Num_S=Tnp_Light_Num_S; Tex_Chara=Tnp_Light_Character; Tex_Num_L=Tnp_Light_Num_L
+ITSB/ArtAssets/Models/PA/Mat/Mi_xNPlate_MZD_BPFJ3R_1,Ma_xNPlate,1,is_BackCap=1; ID_Place=52; ID_dS=0; ID_Chara=21; ID_dL=9,,BaseTex=Tnp_Commercial_Light_Bg; Tex_Place=Tnp_Normal_Place; Tex_Num_S=Tnp_Normal_Num_S; Tex_Chara=Tnp_Normal_Character; Tex_Num_L=Tnp_Normal_Num_L
+ITSB/ArtAssets/Models/PA/Mat/Mi_xNPlate_MZD_GG3S_,Ma_xNPlate,1,is_BackCap=1; ID_Place=54; ID_dS=6; ID_Chara=27; ID_dL=8,,BaseTex=Tnp_Commercial_Light_Bg; Tex_Place=Tnp_Normal_Place; Tex_Num_S=Tnp_Normal_Num_S; Tex_Chara=Tnp_Normal_Character; Tex_Num_L=Tnp_Normal_Num_L
+ITSB/ArtAssets/Models/PA/Mat/Mi_xNPlate_SBR_VMG_1,Ma_xNPlate,1,is_BackCap=1; ID_Place=55; ID_dS=9; ID_Chara=15; ID_dL=5,,BaseTex=Tnp_Commercial_Light_Bg; Tex_Place=Tnp_Normal_Place; Tex_Num_S=Tnp_Normal_Num_S; Tex_Chara=Tnp_Normal_Character; Tex_Num_L=Tnp_Normal_Num_L
+ITSB/ArtAssets/Models/PA/Mat/Mi_xNPlate_SZK_HA36S_,Ma_xNPlate,1,em_intensity=0.4; is_BackCap=0; ID_Place=57; ID_dS=2; ID_Chara=14; ID_dL=4,"emi_color=(0, 0, 0, 1)",BaseTex=Tnp_Plate_Light_Bg; Tex_Place=Tnp_Light_Place; Tex_Num_S=Tnp_Light_Num_S; Tex_Chara=Tnp_Light_Character; Tex_Num_L=Tnp_Light_Num_L
+ITSB/ArtAssets/Models/PA/Mat/Mi_xNPlate_TYT_GRS184_1,Ma_xNPlate,1,is_BackCap=1; ID_Place=59; ID_dS=1; ID_Chara=25; ID_dL=2,,BaseTex=Tnp_Commercial_Light_Bg; Tex_Place=Tnp_Normal_Place; Tex_Num_S=Tnp_Normal_Num_S; Tex_Chara=Tnp_Normal_Character; Tex_Num_L=Tnp_Normal_Num_L
+ITSB/ArtAssets/Models/PA/Mat/Mi_xNPlate_TYT_NCP31_,Ma_xNPlate,1,is_BackCap=1; ID_Place=53; ID_dS=9; ID_Chara=33; ID_dL=4,,BaseTex=Tnp_Commercial_Light_Bg; Tex_Place=Tnp_Normal_Place; Tex_Num_S=Tnp_Normal_Num_S; Tex_Chara=Tnp_Normal_Character; Tex_Num_L=Tnp_Normal_Num_L
+ITSB/ArtAssets/Models/PA/Mat/Misr_PA_car_BK,MaPA_car_col,2,Param_shadow=0.12; mul_metal=0.85; mul_rough=0.3,"body_color=(0.24479, 0.24479, 0.24479, 1)",
+ITSB/ArtAssets/Models/PA/Mat/Misr_PA_car_BL,MaPA_car_col,1,Param_shadow=0.12; mul_metal=0.85; mul_rough=0.3,"body_color=(0, 0, 1, 1)",
 ITSB/ArtAssets/Models/PA/Mat/Misr_PA_car_RD,MaPA_car_col,1,Param_light=3.2; mul_metal=0.85; mul_rough=1,"body_color=(1, 0, 0.08382, 1)",tex_other=Tsr_COM_car_m
-ITSB/ArtAssets/Models/PA/Mat/Misr_PA_car_WH,MaPA_car_col,1,Param_light=0.6; Param_shadow=0.4; mul_metal=0.85; mul_rough=0.5,"body_color=(1, 1, 1, 1)",
-ITSB/ArtAssets/Models/PA/Mat/Misr_PA_com_jihanki,Masr_Imptnl,5,Light_Index=8,,tex_color=Tsr_PA_com_jihankiA; tex_emi=Tsr_PA_com_jihankiA_e; tex_other=Tsr_PA_com_jihankiA_m
-ITSB/ArtAssets/Models/PA/Mat/Misr_PA_com_jihankiB,Masr_ImpBase,1,mul_metal=0.9; mul_rough=1,,tex_color=Tsr_PA_com_jihankiB; tex_normal=Tsr_PA_com_jihankiB_n; tex_other=Tsr_PA_com_jihankiB_m
-ITSB/ArtAssets/Models/PA/Mat/Misr_PA_com_kurumadome,MaPA_ImpBase,2,mul_rough=1,,tex_color=Tsr_PA_com_kurumadome; tex_other=Tsr_com_concB_m
-ITSB/ArtAssets/Models/PA/Mat/Misr_PA_hako_obj,Masr_ImpBase,1,mul_metal=0.5; mul_rough=1.1,"mul_emi=(500, 462.5, 381.25, 1)",tex_color=Tsr_PAhako_obj; tex_emi=Tsr_PAhako_obj_e; tex_other=Tsr_PAhako_obj_m
-ITSB/ArtAssets/Models/PA/Mat/Misr_PA_shiba_kanban,Masr_ImpBase,1,mul_metal=0.8; mul_rough=1,,tex_color=Tsr_PA_shiba_kanban; tex_other=Tsr_PA_shiba_kanban_m
-ITSB/ArtAssets/Models/PA/Mat/Misr_PAconc_01,Masr_ImpBase,2,mul_metal=1; mul_rough=1,"mul_color=(0.5, 0.5, 0.5, 1)",tex_color=br_sintomi_wall; tex_other=Tsr_com_concB_m
+ITSB/ArtAssets/Models/PA/Mat/Misr_PA_car_WH,MaPA_car_col,2,Param_light=0.6; Param_shadow=0.4; mul_metal=0.85; mul_rough=0.5,"body_color=(1, 1, 1, 1)",
+ITSB/ArtAssets/Models/PA/Mat/Misr_PA_com_jihanki,Masr_Imptnl,9,Light_Index=8,,tex_color=Tsr_PA_com_jihankiA; tex_emi=Tsr_PA_com_jihankiA_e; tex_other=Tsr_PA_com_jihankiA_m
+ITSB/ArtAssets/Models/PA/Mat/Misr_PA_com_jihankiB,Masr_ImpBase,3,mul_metal=0.9; mul_rough=1,,tex_color=Tsr_PA_com_jihankiB; tex_normal=Tsr_PA_com_jihankiB_n; tex_other=Tsr_PA_com_jihankiB_m
+ITSB/ArtAssets/Models/PA/Mat/Misr_PA_com_kadan,Masr_ImpBase,2,mul_rough=2,,tex_color=Tsr_PA_com_kadan
+ITSB/ArtAssets/Models/PA/Mat/Misr_PA_com_kurumadome,MaPA_ImpBase,6,mul_rough=1,,tex_color=Tsr_PA_com_kurumadome; tex_other=Tsr_com_concB_m
+ITSB/ArtAssets/Models/PA/Mat/Misr_PA_hako_lord01,Masr_ImpBase,1,mul_metal=0; mul_rough=1,,tex_color=Tsr_PA_hako_lord01; tex_other=Tsr_PA_hako_lord01_m
+ITSB/ArtAssets/Models/PA/Mat/Misr_PA_hako_obj,Masr_ImpBase,12,mul_metal=0.5; mul_rough=1.1,"mul_emi=(500, 462.5, 381.25, 1)",tex_color=Tsr_PAhako_obj; tex_emi=Tsr_PAhako_obj_e; tex_other=Tsr_PAhako_obj_m
+ITSB/ArtAssets/Models/PA/Mat/Misr_PA_shiba_kanban,Masr_ImpBase,3,mul_metal=0.8; mul_rough=1,,tex_color=Tsr_PA_shiba_kanban; tex_other=Tsr_PA_shiba_kanban_m
+ITSB/ArtAssets/Models/PA/Mat/Misr_PAceiling01,Masr_ImpBase,1,mul_metal=0; mul_rough=1,"mul_emi=(50, 50, 50, 1)",tex_color=ceiling01; tex_emi=Tsr_ceiling01_e; tex_other=Tsr_com_concB_m
+ITSB/ArtAssets/Models/PA/Mat/Misr_PAceiling_01,Masr_ImpBase,1,mul_metal=1; mul_rough=1,"mul_color=(0.4, 0.4, 0.4, 1)",tex_color=Tsr_PAceiling_01; tex_other=Tsr_com_concB_m
+ITSB/ArtAssets/Models/PA/Mat/Misr_PAconc_01,Masr_ImpBase,17,mul_metal=1; mul_rough=1,"mul_color=(0.5, 0.5, 0.5, 1)",tex_color=br_sintomi_wall; tex_other=Tsr_com_concB_m
+ITSB/ArtAssets/Models/PA/Mat/Misr_PAdaikoku_kanban,Masr_ImpBase,6,mul_metal=0.5; mul_rough=0.5,"mul_emi=(20, 20, 20, 1)",tex_color=Tsr_PAdaikoku_kanban; tex_emi=Tsr_PAdaikoku_kanban_e; tex_other=Tsr_PAdaikoku_kanban_m
+ITSB/ArtAssets/Models/PA/Mat/Misr_PAdaikoku_kanbanB,Masr_Imptnl,1,Light_Index=5; mul_metal=1; mul_rough=1,"mul_color=(0.5, 0.5, 0.5, 1)",tex_color=Tsr_PAdaikoku_kanban; tex_emi=Tsr_PAdaikoku_kanban_e; tex_other=Tsr_PAdaikoku_kanban_m
 ITSB/ArtAssets/Models/PA/Mat/Misr_PAdaikoku_obj,Masr_ImpBase,1,mul_rough=0.15,,tex_color=Tsr_PAdaikoku_obj; tex_normal=Tsr_PAdaikoku_obj_n; tex_other=Tsr_wal_08_m
+ITSB/ArtAssets/Models/PA/Mat/Misr_PAdaikoku_road,MaPA_ImpBase,1,normal_intensity=2; mul_rough=1,"mul_color=(0.5, 0.5, 0.5, 1)",tex_color=Tsr_PAdaikoku_road_c; tex_normal=Tsr_PAdaikoku_road_n; tex_other=Tsr_PAdaikoku_road_m
 ITSB/ArtAssets/Models/PA/Mat/Misr_PAdaikoku_tower,Masr_ImpBase,1,mul_metal=1; mul_rough=1,"mul_emi=(2.5, 5, 5, 1)",tex_color=Tsr_PAdaikoku_tower; tex_normal=Tdf_normal; tex_other=Tsr_PAdaikoku_tower_m
-ITSB/ArtAssets/Models/PA/Mat/Misr_PAground_01,Masr_MSRoad,1,,,Wadachi=Tsr_road_02_m
+ITSB/ArtAssets/Models/PA/Mat/Misr_PAdaikoku_wall,Masr_ImpBase,3,mul_metal=0.5; mul_rough=1,"mul_emi=(10, 10, 10, 1)",tex_color=Tsr_PAdaikoku_wall; tex_emi=Tsr_PAdaikoku_wall_e; tex_other=Tsr_PAdaikoku_wall_m
+ITSB/ArtAssets/Models/PA/Mat/Misr_PAdaikokuwin,Masr_ImpBase,3,,"mul_emi=(50, 50, 50, 1)",tex_color=window; tex_emi=window
+ITSB/ArtAssets/Models/PA/Mat/Misr_PAground_01,Masr_MSRoad,5,,,Wadachi=Tsr_road_02_m
+ITSB/ArtAssets/Models/PA/Mat/Misr_PAhako_tile,Masr_ImpBase,6,normal_intensity=1; mul_metal=1; mul_rough=1.08,"mul_color=(0.5, 0.5, 0.5, 1)",tex_color=Tsr_PAhako_tile; tex_normal=Tsr_PAhako_tile_n; tex_other=Tsr_PAhako_tile_m
+ITSB/ArtAssets/Models/PA/Mat/Misr_PAhako_tile_BK,Masr_ImpBase,1,normal_intensity=1; mul_metal=1; mul_rough=1.08,"mul_color=(0.0931, 0.11165, 0.13542, 1)",tex_color=Tsr_PAhako_tile; tex_normal=Tsr_PAhako_tile_n; tex_other=Tsr_PAhako_tile_m
+ITSB/ArtAssets/Models/PA/Mat/Misr_PAhako_tile_BR,MaPA_ImpBase,2,mul_metal=0; mul_rough=1.3,"mul_color=(0.06771, 0.05177, 0.0469, 1)",tex_color=Tsr_PAhako_tile; tex_normal=Tsr_PAhako_tileB_n; tex_other=Tsr_PAhako_tile_m
+ITSB/ArtAssets/Models/PA/Mat/Misr_PAhako_tile_OR,MaPA_ImpBase,1,mul_metal=0; mul_rough=1.3,"mul_color=(0.11979, 0.10054, 0.0861, 1)",tex_color=Tsr_PAhako_tile; tex_normal=Tsr_PAhako_tileB_n; tex_other=Tsr_PAhako_tile_m
 ITSB/ArtAssets/Models/PA/Mat/Misr_PAheiwaDN_fenceA,Masr_ImpBase,1,mul_metal=0.4; mul_rough=0.23,,tex_color=Tsr_PAheiwaDN_fenceA
-ITSB/ArtAssets/Models/PA/Mat/Misr_mj_PAtanjikan,MaPA_joint,1,mul_rough=0.85,"mul_color=(0.4, 0.4, 0.4, 1)",tex_color=Tsr_mj_PAtanjikan; tex_normal=T_Rough_Asphalt_vewncdffw_2K_N; tex_other=Tsr_com_concB_m
-ITSB/ArtAssets/Models/PA/Mat/Misr_road_red_01,Masr_MSRoad_Wet,2,Param_Col=1,,
+ITSB/ArtAssets/Models/PA/Mat/Misr_PAheiwaUP_build,Masr_ImpBase,1,mul_metal=1; mul_rough=1,"mul_emi=(20, 16.667, 10, 1)",tex_color=Tsr_PAheiwaUP_build; tex_emi=Tsr_PAheiwaUP_build_e; tex_other=Tsr_PAheiwaUP_build_m
+ITSB/ArtAssets/Models/PA/Mat/Misr_PAheiwaUP_obj,Masr_ImpBase,5,mul_metal=0.8; mul_rough=1.25,"mul_emi=(50, 100, 50, 1)",tex_color=Tsr_PAheiwaUP_obj; tex_emi=Tsr_PAheiwaUP_obj_e; tex_other=Tsr_PAheiwaUP_obj_m
+ITSB/ArtAssets/Models/PA/Mat/Misr_mj_PAtanjikan,MaPA_joint,4,mul_rough=0.85,"mul_color=(0.4, 0.4, 0.4, 1)",tex_color=Tsr_mj_PAtanjikan; tex_normal=T_Rough_Asphalt_vewncdffw_2K_N; tex_other=Tsr_com_concB_m
+ITSB/ArtAssets/Models/PA/Mat/Misr_road_red_01,Masr_MSRoad_Wet,6,Param_Col=1,,
+ITSB/ArtAssets/Models/PA/Mat/Misr_wall_siro5,Masr_ImpBase,1,mul_metal=0; mul_rough=1,,tex_color=wall_siro5; tex_other=Tsr_PA_hako_lord01_m
 ITSB/ArtAssets/Models/PA/Mesh/PA_heiwa/Misb_M1_PAheiwaSideMTkeihin_c,Masr_ImpBase,2,,"mul_color=(0.8, 0.8, 0.8, 1); mul_emi=(4.2, 4.8, 6, 1)",tex_color=Tsb_M1_PAheiwaSideMTkeihin_c; tex_emi=Tsb_M1_PAheiwaSideMTkeihin_e
 ITSB/ArtAssets/Models/PA/Mesh/PA_heiwa/Misr_M1_PAheiwaSideMTkeihin_ground,Masr_ImpBase,1,,,tex_color=Tsb_M1_PAheiwaSideMTkeihin_ground
 ITSB/ArtAssets/Models/PA/Mesh/PA_heiwa/Misr_T_COM_Car1,Masr_ImpBase,1,,,tex_color=T_COM_Car
+ITSB/Maps/Course/Prototype/BP_stop/Mief_stparrow,Maef_stparrow,5,shift_U=2; shift_V=0,"mul_color=(100, 50, 8.3333, 1)",tex_color=stop_arrow_00
+ITSB/Maps/Course/Prototype/BP_stop/Mief_stpback,Maef_stpback,2,cycle=1,"mul_color=(10, 20, 50, 1)",tex_color=stop_back_00
 MS_AsphaltPatchV1/06_Asphalt_Patch_tjtmba1cw/Misr_asppatch_06,Standard_MasterMaterial,1,,,Albedo=tjtmba1cw_8K_Albedo; mask=tjtmba1cw_8K_Opacity; Normal=tjtmba1cw_8K_Normal; Roughness=tjtmba1cw_8K_Roughness
 MS_AsphaltPatchV1/39_Asphalt_Patch_tjfoygh/Misr_asppatch_39,Standard_MasterMaterial,1,,"Color Overlay=(0.2, 0.2, 0.2, 1)",Albedo=tjfoygh_8K_Albedo; Displacement=tjfoygh_8K_Displacement; mask=tjfoygh_8K_Opacity; Normal=tjfoygh_8K_Normal; Roughness=tjfoygh_8K_Roughness
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_01_01_Mat,MA_Grass,1,Bending Height=25,,Position and Index Texture=grass_01_01_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_01_01_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_01_02_Mat,MA_Grass,1,Bending Height=25,,Position and Index Texture=grass_01_02_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_01_02_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_01_03_Mat,MA_Grass,1,Bending Height=25,,Position and Index Texture=grass_01_03_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_01_03_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_01_04_Mat,MA_Grass,1,Bending Height=25,,Position and Index Texture=grass_01_04_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_01_04_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_01_05_Mat,MA_Grass,1,Bending Height=25,,Position and Index Texture=grass_01_05_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_01_05_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_01_06_Mat,MA_Grass,1,Bending Height=25,,Position and Index Texture=grass_01_06_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_01_06_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_01_07_Mat,MA_Grass,1,Bending Height=25,,Position and Index Texture=grass_01_07_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_01_07_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_01_08_Mat,MA_Grass,1,Bending Height=25,,Position and Index Texture=grass_01_08_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_01_08_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_01_09_Mat,MA_Grass,1,Bending Height=25,,Position and Index Texture=grass_01_09_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_01_09_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_02_01_Mat,MA_Grass,1,,,Position and Index Texture=grass_02_01_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_02_01_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_02_02_Mat,MA_Grass,1,,,Position and Index Texture=grass_02_02_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_02_02_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_02_03_Mat,MA_Grass,1,,,Position and Index Texture=grass_02_03_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_02_03_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_02_04_Mat,MA_Grass,1,,,Position and Index Texture=grass_02_04_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_02_04_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_02_05_Mat,MA_Grass,1,,,Position and Index Texture=grass_02_05_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_02_05_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_02_06_Mat,MA_Grass,1,,,Position and Index Texture=grass_02_06_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_02_06_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_02_07_Mat,MA_Grass,1,,,Position and Index Texture=grass_02_07_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_02_07_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_02_08_Mat,MA_Grass,1,,,Position and Index Texture=grass_02_08_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_02_08_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_02_09_Mat,MA_Grass,1,,,Position and Index Texture=grass_02_09_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_02_09_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_03_01_Mat,MA_Grass,1,,,Position and Index Texture=grass_03_01_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_03_01_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_03_02_Mat,MA_Grass,1,,,Position and Index Texture=grass_03_02_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_03_02_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_03_03_Mat,MA_Grass,1,,,Position and Index Texture=grass_03_03_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_03_03_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_03_04_Mat,MA_Grass,1,,,Position and Index Texture=grass_03_04_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_03_04_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_03_05_Mat,MA_Grass,1,,,Position and Index Texture=grass_03_05_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_03_05_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_03_06_Mat,MA_Grass,1,,,Position and Index Texture=grass_03_06_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_03_06_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_03_07_Mat,MA_Grass,1,,,Position and Index Texture=grass_03_07_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_03_07_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_03_08_Mat,MA_Grass,1,,,Position and Index Texture=grass_03_08_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_03_08_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_03_09_Mat,MA_Grass,1,,,Position and Index Texture=grass_03_09_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_03_09_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_04_01_Mat,MA_Grass,1,,,Position and Index Texture=grass_04_01_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_04_01_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_04_02_Mat,MA_Grass,1,,,Position and Index Texture=grass_04_02_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_04_02_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_04_03_Mat,MA_Grass,1,,,Position and Index Texture=grass_04_03_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_04_03_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_04_04_Mat,MA_Grass,1,,,Position and Index Texture=grass_04_04_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_04_04_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_05_01_Mat,MA_Grass,1,,,Position and Index Texture=grass_05_01_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_05_01_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_05_02_Mat,MA_Grass,1,,,Position and Index Texture=grass_05_02_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_05_02_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_05_03_Mat,MA_Grass,1,,,Position and Index Texture=grass_05_03_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_05_03_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_05_04_Mat,MA_Grass,1,,,Position and Index Texture=grass_05_04_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_05_04_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_05_05_Mat,MA_Grass,1,,,Position and Index Texture=grass_05_05_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_05_05_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_05_06_Mat,MA_Grass,1,,,Position and Index Texture=grass_05_06_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_05_06_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_05_07_Mat,MA_Grass,1,,,Position and Index Texture=grass_05_07_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_05_07_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_06_01_Mat,MA_Grass,1,,,Position and Index Texture=grass_06_01_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_06_01_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_06_02_Mat,MA_Grass,1,,,Position and Index Texture=grass_06_02_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_06_02_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_06_03_Mat,MA_Grass,1,,,Position and Index Texture=grass_06_03_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_06_03_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_06_04_Mat,MA_Grass,1,,,Position and Index Texture=grass_06_04_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_06_04_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_06_05_Mat,MA_Grass,1,,,Position and Index Texture=grass_06_05_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_06_05_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_06_06_Mat,MA_Grass,1,,,Position and Index Texture=grass_06_06_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_06_06_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_07_01_Mat,MA_Grass,1,Bending Height=80,,Position and Index Texture=grass_07_01_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_07_01_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_07_02_Mat,MA_Grass,1,Bending Height=80,,Position and Index Texture=grass_07_02_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_07_02_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_07_03_Mat,MA_Grass,1,Bending Height=80,,Position and Index Texture=grass_07_03_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_07_03_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_07_04_Mat,MA_Grass,1,Bending Height=80,,Position and Index Texture=grass_07_04_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_07_04_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_08_01_Mat,MA_Grass,1,Bending Height=50,,Position and Index Texture=grass_08_01_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_08_01_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_08_02_Mat,MA_Grass,1,Bending Height=80,,Position and Index Texture=grass_08_02_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_08_02_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_08_03_Mat,MA_Grass,1,,,Position and Index Texture=grass_08_03_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_08_03_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_08_04_Mat,MA_Grass,1,,,Position and Index Texture=grass_08_04_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_08_04_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_09_01_Mat,MA_Grass,1,,,Position and Index Texture=grass_09_01_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_09_01_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_09_02_Mat,MA_Grass,1,,,Position and Index Texture=grass_09_02_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_09_02_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_09_03_Mat,MA_Grass,1,,,Position and Index Texture=grass_09_03_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_09_03_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_09_04_Mat,MA_Grass,1,,,Position and Index Texture=grass_09_04_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_09_04_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_09_05_Mat,MA_Grass,1,,,Position and Index Texture=grass_09_05_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_09_05_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_09_06_Mat,MA_Grass,1,,,Position and Index Texture=grass_09_06_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_09_06_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_09_07_Mat,MA_Grass,1,,,Position and Index Texture=grass_09_07_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_09_07_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_09_08_Mat,MA_Grass,1,,,Position and Index Texture=grass_09_08_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_09_08_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_09_09_Mat,MA_Grass,1,,,Position and Index Texture=grass_09_09_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_09_09_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_09_10_Mat,MA_Grass,1,,,Position and Index Texture=grass_09_10_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_09_10_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_10_01_Mat,MA_Grass,1,Bending Height=70,,Position and Index Texture=grass_10_01_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_10_01_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_10_02_Mat,MA_Grass,1,Bending Height=80,,Position and Index Texture=grass_10_02_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_10_02_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_10_03_Mat,MA_Grass,1,Bending Height=80,,Position and Index Texture=grass_10_03_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_10_03_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_10_04_Mat,MA_Grass,1,Bending Height=80,,Position and Index Texture=grass_10_04_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_10_04_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_11_01_Mat,MA_Grass,1,,,Position and Index Texture=grass_11_01_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_11_01_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_11_02_Mat,MA_Grass,1,,,Position and Index Texture=grass_11_02_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_11_02_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_11_03_Mat,MA_Grass,1,,,Position and Index Texture=grass_11_03_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_11_03_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_11_04_Mat,MA_Grass,1,,,Position and Index Texture=grass_11_04_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_11_04_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_11_05_Mat,MA_Grass,1,,,Position and Index Texture=grass_11_05_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_11_05_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_12_01_Mat,MA_Grass,1,,,Position and Index Texture=grass_12_01_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_12_01_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_12_02_Mat,MA_Grass,1,,,Position and Index Texture=grass_12_02_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_12_02_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_12_03_Mat,MA_Grass,1,,,Position and Index Texture=grass_12_03_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_12_03_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_12_04_Mat,MA_Grass,1,,,Position and Index Texture=grass_12_04_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_12_04_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_12_05_Mat,MA_Grass,1,,,Position and Index Texture=grass_12_05_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_12_05_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_12_06_Mat,MA_Grass,1,,,Position and Index Texture=grass_12_06_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_12_06_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_12_07_Mat,MA_Grass,1,,,Position and Index Texture=grass_12_07_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_12_07_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_12_08_Mat,MA_Grass,1,,,Position and Index Texture=grass_12_08_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_12_08_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_12_09_Mat,MA_Grass,1,,,Position and Index Texture=grass_12_09_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_12_09_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_12_10_Mat,MA_Grass,1,,,Position and Index Texture=grass_12_10_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_12_10_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_12_11_Mat,MA_Grass,1,,,Position and Index Texture=grass_12_11_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_12_11_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/grass_12_12_Mat,MA_Grass,1,,,Position and Index Texture=grass_12_12_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=grass_12_12_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/lowGrass_01_02_Mat,MA_Grass,2,Bending Height=20; Bending Strength 1=0.4,,Position and Index Texture=lowGrass_01_02_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=lowGrass_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/lowGrass_02_01_Mat,MA_Grass,1,Bending Height=70; Bending Strength 1=0.4,,Position and Index Texture=lowGrass_02_01_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=lowGrass_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/lowGrass_02_02_Mat,MA_Grass,1,Bending Height=70; Bending Strength 1=0.4,,Position and Index Texture=lowGrass_02_02_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=lowGrass_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/lowGrass_03_01_Mat,MA_Grass,1,,,Position and Index Texture=lowGrass_03_01_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=lowGrass_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/lowGrass_03_02_Mat,MA_Grass,1,,,Position and Index Texture=lowGrass_03_02_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=lowGrass_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/lowGrass_03_03_Mat,MA_Grass,1,Bending Height=60,,Position and Index Texture=lowGrass_03_03_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=lowGrass_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/lowGrass_04_01_Mat,MA_Grass,1,Bending Height=80,,Position and Index Texture=lowGrass_04_01_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=lowGrass_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/lowGrass_04_02_Mat,MA_Grass,1,Bending Height=80,,Position and Index Texture=lowGrass_04_02_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=lowGrass_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/lowGrass_04_03_Mat,MA_Grass,1,Bending Height=80,,Position and Index Texture=lowGrass_04_03_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=lowGrass_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/lowGrass_04_04_Mat,MA_Grass,1,Bending Height=80,,Position and Index Texture=lowGrass_04_04_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=lowGrass_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/lowGrass_04_05_Mat,MA_Grass,1,Bending Height=80,,Position and Index Texture=lowGrass_04_05_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=lowGrass_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/lowGrass_04_06_Mat,MA_Grass,1,Bending Height=80,,Position and Index Texture=lowGrass_04_06_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=lowGrass_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/lowGrass_04_07_Mat,MA_Grass,1,Bending Height=80,,Position and Index Texture=lowGrass_04_07_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=lowGrass_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/lowGrass_05_01_Mat,MA_Grass,1,Bending Height=50,,Position and Index Texture=lowGrass_05_01_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=lowGrass_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/lowGrass_05_02_Mat,MA_Grass,1,Bending Height=50,,Position and Index Texture=lowGrass_05_02_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=lowGrass_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/lowGrass_06_01_Mat,MA_Grass,1,Bending Height=80; Bending Strength 1=0.3,,Position and Index Texture=lowGrass_06_01_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=lowGrass_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/lowGrass_06_02_Mat,MA_Grass,1,Bending Height=80; Bending Strength 1=0.3,,Position and Index Texture=lowGrass_06_02_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=lowGrass_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/lowGrass_07_01_Mat,MA_Grass,1,Bending Height=80; Bending Strength 1=0.3,,Position and Index Texture=lowGrass_07_01_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=lowGrass_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/lowGrass_07_02_Mat,MA_Grass,1,Bending Height=80; Bending Strength 1=0.3,,Position and Index Texture=lowGrass_07_02_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=lowGrass_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/lowGrass_07_03_Mat,MA_Grass,1,Bending Height=80; Bending Strength 1=0.3,,Position and Index Texture=lowGrass_07_03_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=lowGrass_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/lowGrass_08_01_Mat,MA_Grass,1,,,Position and Index Texture=lowGrass_08_01_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=lowGrass_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/lowGrass_08_02_Mat,MA_Grass,1,,,Position and Index Texture=lowGrass_08_02_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=lowGrass_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/lowGrass_09_01_Mat,MA_Grass,1,,,Position and Index Texture=lowGrass_09_01_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=lowGrass_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/lowGrass_09_02_Mat,MA_Grass,1,,,Position and Index Texture=lowGrass_09_02_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=lowGrass_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/lowGrass_10_01_Mat,MA_Grass,1,,,Position and Index Texture=lowGrass_10_01_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=lowGrass_VEC
+PN_GrassLibrary/Materials/grassMaterials/grassMaterials/lowGrass_10_02_Mat,MA_Grass,1,,,Position and Index Texture=lowGrass_10_02_PIV; WindTurbulenceVectorAndGustMagnitude=WindTurblenceVectorAndGustMagnitude; X-Vector And X-Extent Texture=lowGrass_VEC
 Parallax_Night_Building_Material/Materials/Building_Office/Miim_C1aka000_Rtcube1,M_NightBuildingA,1,Glass Metallic=0.7; Storey Height=400; Storey Mask Offset=0.088; Lighting Mask Random Offest=0.304; Fix UV Index=2,"Glass Color=(0.11241, 0.14026, 0.14583, 1)",Window Mask=T_182_2_2_Tex; Building Tex=T_181_2_3_Tex
 Parallax_Night_Building_Material/Materials/Building_Office/Miim_C1aka000_Rtcube2,M_NightBuildingA,1,Glass Metallic=0.7; Storey Height=400; Storey Mask Offset=0.088; Fix UV Index=2; emi_keikoutou=1,"Glass Color=(0.11241, 0.14026, 0.14583, 1)",Window Mask=T_22_2_3_Tex; Building Tex=T_181_2_2_Tex
 Parallax_Night_Building_Material/Materials/Building_Office/Miim_C1aka000_cTokyo1,M_NightBuildingA,1,Glass Metallic=0.7; Storey Height=400; Storey Mask Offset=-0.65193; Lighting Mask Random Offest=0.304; Fix UV Index=2,"Glass Color=(0.11241, 0.14026, 0.14583, 1)",Lighting Mask=T_LightingMask_09; Window Mask=Tsr_wallw_siro25_mask; Building Tex=wallw_siro25
@@ -1626,6 +1877,8 @@ Parallax_Night_Building_Material/Materials/Building_Office/Miim_C1siba004_residi
 Parallax_Night_Building_Material/Materials/Building_Office/Miim_M2_007A_TFT,M_NightBuildingA,1,Storey Height=330; Storey Mask Offset=-1.3237; Fix UV Index=2,"Glass Color=(0.11241, 0.14026, 0.14583, 1)",Window Mask=Tsr_wallw_gray_TFT_mask; Building Tex=Tsr_wallw_gray_TFT
 Parallax_Night_Building_Material/Materials/Building_Office/Miim_go9_SAbuil,M_NightBuildingA,1,Storey Height=416; Storey Mask Offset=-1.4403; Lighting Mask Random Offest=0.008; Fix UV Index=2,"Glass Color=(0.11241, 0.14026, 0.14583, 1)",Window Mask=Tsr_wallw_cha5_sabuild_mask; Building Tex=Tsb_wallw_cha5_sabuild
 Parallax_Night_Building_Material/Materials/Building_Office/Miim_m1_logi1,M_NightBuildingA,1,Storey Height=415; Storey Mask Offset=-1.4403; Lighting Mask Random Offest=0.008; Fix UV Index=2,"Glass Color=(0.11241, 0.14026, 0.14583, 1)",Window Mask=Tsr_wallw_cha5_sabuild_mask; Building Tex=Tsb_wallw_logi1
+Parallax_Night_Building_Material/Materials/Building_Office/Miim_wallw_PAdk01,M_NightBuildingA,1,Storey Height=300; Storey Mask Offset=5.7295; Fix UV Index=2,"Glass Color=(0.11241, 0.14026, 0.14583, 1)",Lighting Mask=T_LightingMask_09; Window Mask=Tsr_wallw_mask; Building Tex=wallw_ao5
+Parallax_Night_Building_Material/Materials/Building_Office/Miim_wallw_PAdk02,M_NightBuildingA,1,Storey Height=350; Storey Mask Offset=-1.147; Fix UV Index=2,"Glass Color=(0.11241, 0.14026, 0.14583, 1)",Lighting Mask=T_LightingMask_09; Window Mask=Tsr_wallw_mask; Building Tex=wallw_ao5
 Parallax_Night_Building_Material/Materials/Building_Office/Miim_wallw_Wab06p_355A,M_NightBuildingA,1,Storey Height=355; Storey Mask Offset=-0.064; Lighting Mask Random Offest=0.008; Fix UV Index=2,"Glass Color=(0.11241, 0.14026, 0.14583, 1)",Window Mask=Tsr_Wab06p_mask; Building Tex=Wab06p
 Parallax_Night_Building_Material/Materials/Building_Office/Miim_wallw_Wab07p_295A,M_NightBuildingA,1,Glass Metallic=0; Storey Height=295; Storey Mask Offset=-1.2864; Lighting Mask Random Offest=0.216; Fix UV Index=2,"Glass Color=(0.11241, 0.14026, 0.14583, 1)",Window Mask=Tsr_Wab07p_mask; Building Tex=Wab07p
 Parallax_Night_Building_Material/Materials/Building_Office/Miim_wallw_Yfb00p_360A,M_NightBuildingA,1,Storey Height=360; Storey Mask Offset=-1.0377; Lighting Mask Random Offest=0.008; Fix UV Index=2,"Glass Color=(0.11241, 0.14026, 0.14583, 1)",Window Mask=Tsr_Yfb00p_mask; Building Tex=Yfb00p
@@ -1634,14 +1887,17 @@ Parallax_Night_Building_Material/Materials/Building_Office/Miim_wallw_aka10_333B
 Parallax_Night_Building_Material/Materials/Building_Office/Miim_wallw_aka10_354A,M_NightBuildingA,1,Storey Height=354; Storey Mask Offset=0.544; Lighting Mask Random Offest=0.088; Fix UV Index=2,"Glass Color=(0.11241, 0.14026, 0.14583, 1)",Lighting Mask=T_LightingMask_09; Window Mask=Tsr_wallw_aka10_mask; Building Tex=wallw_aka10
 Parallax_Night_Building_Material/Materials/Building_Office/Miim_wallw_aka10_365A,M_NightBuildingA,1,Storey Height=365; Storey Mask Offset=-0.152; Lighting Mask Random Offest=0.088; Fix UV Index=2,"Glass Color=(0.11241, 0.14026, 0.14583, 1)",Window Mask=Tsr_wallw_aka10_mask; Building Tex=wallw_aka10
 Parallax_Night_Building_Material/Materials/Building_Office/Miim_wallw_aka10_415A,M_NightBuildingA,1,Storey Height=415; Storey Mask Offset=-0.008; Lighting Mask Random Offest=0.072; Fix UV Index=2,"Glass Color=(0.11241, 0.14026, 0.14583, 1)",Lighting Mask=T_LightingMask_09; Window Mask=Tsr_wallw_aka10_mask; Building Tex=wallw_aka10
+Parallax_Night_Building_Material/Materials/Building_Office/Miim_wallw_aka12_270A,M_NightBuildingA,1,Storey Height=270; Storey Mask Offset=-0.216; Lighting Mask Random Offest=-0.288; Fix UV Index=2,"Glass Color=(0.11241, 0.14026, 0.14583, 1)",Lighting Mask=T_LightingMask_09; Window Mask=Tsr_wallw_siro28_mask; Building Tex=wallw_aka12
 Parallax_Night_Building_Material/Materials/Building_Office/Miim_wallw_aka12_360A,M_NightBuildingA,1,Storey Height=360; Storey Mask Offset=-0.79155; Lighting Mask Random Offest=-0.288; Fix UV Index=2,"Glass Color=(0.11241, 0.14026, 0.14583, 1)",Lighting Mask=T_LightingMask_09; Window Mask=Tsr_wallw_siro28_mask; Building Tex=wallw_aka12
 Parallax_Night_Building_Material/Materials/Building_Office/Miim_wallw_aka12_415A,M_NightBuildingA,3,Storey Height=415; Storey Mask Offset=-0.528; Lighting Mask Random Offest=-0.112; Fix UV Index=2,"Glass Color=(0.11241, 0.14026, 0.14583, 1)",Lighting Mask=T_LightingMask_09; Window Mask=Tsr_wallw_siro28_mask; Building Tex=wallw_aka12
 Parallax_Night_Building_Material/Materials/Building_Office/Miim_wallw_aka13_300A,M_NightBuildingA,1,Storey Height=300; Storey Mask Offset=0.08; Lighting Mask Random Offest=0.28; Fix UV Index=2,"Glass Color=(0.11241, 0.14026, 0.14583, 1)",Window Mask=Tsr_wallw_aka13_mask; Building Tex=wallw_aka13
 Parallax_Night_Building_Material/Materials/Building_Office/Miim_wallw_aka13_400A,M_NightBuildingA,1,Storey Height=400; Storey Mask Offset=-0.24; Lighting Mask Random Offest=-0.112; Fix UV Index=2,"Glass Color=(0.11241, 0.14026, 0.14583, 1)",Window Mask=Tsr_wallw_aka13_mask; Building Tex=wallw_aka13
 Parallax_Night_Building_Material/Materials/Building_Office/Miim_wallw_aka13_415A,M_NightBuildingA,1,Storey Height=415; Storey Mask Offset=-0.89442; Lighting Mask Random Offest=0.224; Fix UV Index=2,"Glass Color=(0.11241, 0.14026, 0.14583, 1)",Lighting Mask=T_LightingMask_09; Window Mask=Tsr_wallw_aka13_mask; Building Tex=wallw_aka13
 Parallax_Night_Building_Material/Materials/Building_Office/Miim_wallw_aka15_165A,M_NightBuildingA,1,Storey Height=165; Storey Mask Offset=-0.464; Lighting Mask Random Offest=-0.112; Fix UV Index=2,"Glass Color=(0.11241, 0.14026, 0.14583, 1)",Window Mask=Tsr_wallw_aka_mask; Building Tex=wallw_aka15
+Parallax_Night_Building_Material/Materials/Building_Office/Miim_wallw_aka2_270A,M_NightBuildingA,1,Storey Height=270; Storey Mask Offset=-0.008; Lighting Mask Random Offest=-0.112; Fix UV Index=2,"Glass Color=(0.11241, 0.14026, 0.14583, 1)",Lighting Mask=T_LightingMask_09; Window Mask=Tsr_wallw_aka2_mask; Building Tex=wallw_aka2
 Parallax_Night_Building_Material/Materials/Building_Office/Miim_wallw_aka2_335A,M_NightBuildingA,1,Storey Height=335; Storey Mask Offset=-0.152; Lighting Mask Random Offest=0.256; Fix UV Index=2,"Glass Color=(0.11241, 0.14026, 0.14583, 1)",Lighting Mask=T_LightingMask_09; Window Mask=Tsr_wallw_aka2_mask; Building Tex=wallw_aka2
 Parallax_Night_Building_Material/Materials/Building_Office/Miim_wallw_aka2_360A,M_NightBuildingA,5,Storey Height=360; Storey Mask Offset=-0.008; Lighting Mask Random Offest=-0.112; Fix UV Index=2,"Glass Color=(0.11241, 0.14026, 0.14583, 1)",Lighting Mask=T_LightingMask_09; Window Mask=Tsr_wallw_aka2_mask; Building Tex=wallw_aka2
+Parallax_Night_Building_Material/Materials/Building_Office/Miim_wallw_aka2_360B,M_NightBuildingA,1,Storey Height=360; Storey Mask Offset=-0.752; Lighting Mask Random Offest=-0.112; Fix UV Index=2,"Glass Color=(0.11241, 0.14026, 0.14583, 1)",Lighting Mask=T_LightingMask_09; Window Mask=Tsr_wallw_aka2_mask; Building Tex=wallw_aka2
 Parallax_Night_Building_Material/Materials/Building_Office/Miim_wallw_aka2_375A,M_NightBuildingA,2,Storey Height=375; Storey Mask Offset=-0.008; Lighting Mask Random Offest=-0.112; Fix UV Index=2,"Glass Color=(0.11241, 0.14026, 0.14583, 1)",Lighting Mask=T_LightingMask_09; Window Mask=Tsr_wallw_aka2_mask; Building Tex=wallw_aka2
 Parallax_Night_Building_Material/Materials/Building_Office/Miim_wallw_aka2_415A,M_NightBuildingA,3,Storey Height=415; Storey Mask Offset=-0.61523; Lighting Mask Random Offest=0.224; Fix UV Index=2,"Glass Color=(0.11241, 0.14026, 0.14583, 1)",Lighting Mask=T_LightingMask_09; Window Mask=Tsr_wallw_aka2_mask; Building Tex=wallw_aka2
 Parallax_Night_Building_Material/Materials/Building_Office/Miim_wallw_aka2_415B,M_NightBuildingA,1,Storey Height=415; Storey Mask Offset=-0.83123; Lighting Mask Random Offest=0.224; Fix UV Index=2,"Glass Color=(0.11241, 0.14026, 0.14583, 1)",Lighting Mask=T_LightingMask_09; Window Mask=Tsr_wallw_aka2_mask; Building Tex=wallw_aka2
@@ -1696,7 +1952,7 @@ Parallax_Night_Building_Material/Materials/Building_Office/Miim_wallw_aka_390A,M
 Parallax_Night_Building_Material/Materials/Building_Office/Miim_wallw_aka_425A,M_NightBuildingA,1,Storey Height=425; Storey Mask Offset=-0.304; Lighting Mask Random Offest=0.208; Fix UV Index=2,"Glass Color=(0.11241, 0.14026, 0.14583, 1)",Lighting Mask=T_LightingMask_09; Window Mask=Tsr_wallw_aka_mask; Building Tex=wallw_aka
 Parallax_Night_Building_Material/Materials/Building_Office/Miim_wallw_aka_470A,M_NightBuildingA,1,Storey Height=470; Storey Mask Offset=0; Lighting Mask Random Offest=-0.296; Fix UV Index=2,"Glass Color=(0.11241, 0.14026, 0.14583, 1)",Lighting Mask=T_LightingMask_09; Window Mask=Tsr_wallw_aka_mask; Building Tex=wallw_aka
 Parallax_Night_Building_Material/Materials/Building_Office/Miim_wallw_aka_485A,M_NightBuildingA,1,Storey Height=485; Storey Mask Offset=0.192; Lighting Mask Random Offest=-0.296; Fix UV Index=2,"Glass Color=(0.11241, 0.14026, 0.14583, 1)",Lighting Mask=T_LightingMask_09; Window Mask=Tsr_wallw_aka_mask; Building Tex=wallw_aka
-Parallax_Night_Building_Material/Materials/Building_Office/Miim_wallw_ao2_355A,M_NightBuildingA,4,Storey Height=355; Storey Mask Offset=0.152; Fix UV Index=2,"Glass Color=(0.11241, 0.14026, 0.14583, 1)",Window Mask=Tsr_wallw_gray4_mask; Building Tex=wallw_ao2
+Parallax_Night_Building_Material/Materials/Building_Office/Miim_wallw_ao2_355A,M_NightBuildingA,5,Storey Height=355; Storey Mask Offset=0.152; Fix UV Index=2,"Glass Color=(0.11241, 0.14026, 0.14583, 1)",Window Mask=Tsr_wallw_gray4_mask; Building Tex=wallw_ao2
 Parallax_Night_Building_Material/Materials/Building_Office/Miim_wallw_ao2_360A,M_NightBuildingA,5,Storey Height=360; Storey Mask Offset=0.32; Fix UV Index=2,"Glass Color=(0.11241, 0.14026, 0.14583, 1)",Window Mask=Tsr_wallw_siro3_mask; Building Tex=wallw_ao2
 Parallax_Night_Building_Material/Materials/Building_Office/Miim_wallw_ao2_360B,M_NightBuildingA,2,Storey Height=360; Storey Mask Offset=0; Fix UV Index=2,"Glass Color=(0.11241, 0.14026, 0.14583, 1)",Window Mask=Tsr_wallw_siro3_mask; Building Tex=wallw_ao2
 Parallax_Night_Building_Material/Materials/Building_Office/Miim_wallw_ao2_375A,M_NightBuildingA,1,Storey Height=375; Storey Mask Offset=-0.744; Lighting Mask Random Offest=-0.056; Fix UV Index=2,"Glass Color=(0.11241, 0.14026, 0.14583, 1)",Window Mask=Tsr_wallw_gray4_mask; Building Tex=wallw_ao2
@@ -1744,6 +2000,7 @@ Parallax_Night_Building_Material/Materials/Building_Office/Miim_wallw_ao_405A,M_
 Parallax_Night_Building_Material/Materials/Building_Office/Miim_wallw_ao_415A,M_NightBuildingA,1,Storey Height=415; Storey Mask Offset=-0.86317; Lighting Mask Random Offest=-0.152; Fix UV Index=2,"Glass Color=(0.11241, 0.14026, 0.14583, 1)",Lighting Mask=T_LightingMask_09; Window Mask=Tsr_wallw_ao_mask; Building Tex=wallw_ao
 Parallax_Night_Building_Material/Materials/Building_Office/Miim_wallw_ao_485A,M_NightBuildingA,1,Storey Height=485; Storey Mask Offset=0.272; Lighting Mask Random Offest=-0.152; Fix UV Index=2,"Glass Color=(0.11241, 0.14026, 0.14583, 1)",Lighting Mask=T_LightingMask_09; Window Mask=Tsr_wallw_ao_mask; Building Tex=wallw_ao
 Parallax_Night_Building_Material/Materials/Building_Office/Miim_wallw_ao_510A,M_NightBuildingA,1,Storey Height=510; Storey Mask Offset=-0.86317; Lighting Mask Random Offest=-0.152; Fix UV Index=2,"Glass Color=(0.11241, 0.14026, 0.14583, 1)",Window Mask=Tsr_wallw_ao_mask; Building Tex=wallw_ao
+Parallax_Night_Building_Material/Materials/Building_Office/Miim_wallw_cha10_260A,M_NightBuildingA,2,Storey Height=260; Storey Mask Offset=-0.208; Lighting Mask Random Offest=-0.128; Fix UV Index=2,,Lighting Mask=T_LightingMask_09; Window Mask=Tsr_wallw_aka_mask; Building Tex=wallw_cha10
 Parallax_Night_Building_Material/Materials/Building_Office/Miim_wallw_cha10_280A,M_NightBuildingA,1,Storey Height=280; Storey Mask Offset=0.176; Lighting Mask Random Offest=-0.128; Fix UV Index=2,,Lighting Mask=T_LightingMask_09; Window Mask=Tsr_wallw_aka_mask; Building Tex=wallw_cha10
 Parallax_Night_Building_Material/Materials/Building_Office/Miim_wallw_cha10_320A,M_NightBuildingA,1,Storey Height=320; Storey Mask Offset=-0.304; Lighting Mask Random Offest=-0.08; Fix UV Index=2,,Lighting Mask=T_LightingMask_09; Window Mask=Tsr_wallw_aka_mask; Building Tex=wallw_cha10
 Parallax_Night_Building_Material/Materials/Building_Office/Miim_wallw_cha10_325A,M_NightBuildingA,1,Storey Height=325; Storey Mask Offset=-0.16; Lighting Mask Random Offest=-0.128; Fix UV Index=2,,Window Mask=Tsr_wallw_aka_mask; Building Tex=wallw_cha10
@@ -1999,6 +2256,7 @@ Parallax_Night_Building_Material/Materials/Building_Office/Miim_wallw_siro9_460A
 Parallax_Night_Building_Material/Materials/Building_Office/Miim_wallw_siro9_480A,M_NightBuildingA,1,Glass Metallic=0; Storey Height=480; Storey Mask Offset=-0; Lighting Mask Random Offest=-0.704; Fix UV Index=2,"Glass Color=(0.11241, 0.14026, 0.14583, 1)",Window Mask=Tsr_wallw_siro9_mask; Building Tex=wallw_siro9
 Parallax_Night_Building_Material/Materials/Building_Office/Miim_wallw_siro_250A,M_NightBuildingA,1,Glass Metallic=0; Storey Height=250; Storey Mask Offset=0.048; Lighting Mask Random Offest=0.008; Fix UV Index=2,"Glass Color=(0.11241, 0.14026, 0.14583, 1)",Window Mask=Tsr_wallw_mask; Building Tex=wallw_siro
 Parallax_Night_Building_Material/Materials/Building_Office/Miim_wallw_siro_260A,M_NightBuildingA,1,Glass Metallic=0; Storey Height=260; Storey Mask Offset=0.472; Lighting Mask Random Offest=0.008; Fix UV Index=2,"Glass Color=(0.11241, 0.14026, 0.14583, 1)",Window Mask=Tsr_wallw_mask; Building Tex=wallw_siro
+Parallax_Night_Building_Material/Materials/Building_Office/Miim_wallw_siro_260B,M_NightBuildingA,2,Glass Metallic=0; Storey Height=260; Storey Mask Offset=-0.08; Lighting Mask Random Offest=0.008; Fix UV Index=2,"Glass Color=(0.11241, 0.14026, 0.14583, 1)",Window Mask=Tsr_wallw_mask; Building Tex=wallw_siro
 Parallax_Night_Building_Material/Materials/Building_Office/Miim_wallw_siro_270A,M_NightBuildingA,1,Glass Metallic=0; Storey Height=270; Storey Mask Offset=0.28; Lighting Mask Random Offest=0.008; Fix UV Index=2,"Glass Color=(0.11241, 0.14026, 0.14583, 1)",Window Mask=Tsr_wallw_mask; Building Tex=wallw_siro
 Parallax_Night_Building_Material/Materials/Building_Office/Miim_wallw_siro_270B,M_NightBuildingA,1,Glass Metallic=0; Storey Height=270; Storey Mask Offset=-0.136; Lighting Mask Random Offest=0.008; Fix UV Index=2,"Glass Color=(0.11241, 0.14026, 0.14583, 1)",Window Mask=Tsr_wallw_mask; Building Tex=wallw_siro
 Parallax_Night_Building_Material/Materials/Building_Office/Miim_wallw_siro_285A,M_NightBuildingA,2,Glass Metallic=0; Storey Height=285; Storey Mask Offset=-0.152; Lighting Mask Random Offest=0.008; Fix UV Index=2,"Glass Color=(0.11241, 0.14026, 0.14583, 1)",Window Mask=Tsr_wallw_mask; Building Tex=wallw_siro
@@ -2028,7 +2286,7 @@ Parallax_Night_Building_Material/Materials/Building_Office/Miim_wallw_siro_350C,
 Parallax_Night_Building_Material/Materials/Building_Office/Miim_wallw_siro_355A,M_NightBuildingA,14,Storey Height=355; Storey Mask Offset=0; Lighting Mask Random Offest=0.184; Fix UV Index=2,,Window Mask=Tsr_wallw_mask; Building Tex=wallw_siro
 Parallax_Night_Building_Material/Materials/Building_Office/Miim_wallw_siro_355B,M_NightBuildingA,3,Storey Height=355; Storey Mask Offset=0.16; Lighting Mask Random Offest=0.184; Fix UV Index=2,,Window Mask=Tsr_wallw_mask; Building Tex=wallw_siro
 Parallax_Night_Building_Material/Materials/Building_Office/Miim_wallw_siro_355C,M_NightBuildingA,2,Storey Height=355; Storey Mask Offset=0.36; Lighting Mask Random Offest=0.184; Fix UV Index=2,,Window Mask=Tsr_wallw_mask; Building Tex=wallw_siro
-Parallax_Night_Building_Material/Materials/Building_Office/Miim_wallw_siro_360A,M_NightBuildingA,19,Storey Height=360; Storey Mask Offset=-0.16; Lighting Mask Random Offest=0.008; Fix UV Index=2,,Window Mask=Tsr_wallw_mask; Building Tex=wallw_siro
+Parallax_Night_Building_Material/Materials/Building_Office/Miim_wallw_siro_360A,M_NightBuildingA,21,Storey Height=360; Storey Mask Offset=-0.16; Lighting Mask Random Offest=0.008; Fix UV Index=2,,Window Mask=Tsr_wallw_mask; Building Tex=wallw_siro
 Parallax_Night_Building_Material/Materials/Building_Office/Miim_wallw_siro_360B,M_NightBuildingA,10,Storey Height=360; Storey Mask Offset=-0.48; Lighting Mask Random Offest=0.008; Fix UV Index=2,,Window Mask=Tsr_wallw_mask; Building Tex=wallw_siro
 Parallax_Night_Building_Material/Materials/Building_Office/Miim_wallw_siro_360C,M_NightBuildingA,9,Storey Height=360; Storey Mask Offset=0.2; Lighting Mask Random Offest=0.008; Fix UV Index=2,,Window Mask=Tsr_wallw_mask; Building Tex=wallw_siro
 Parallax_Night_Building_Material/Materials/Building_Office/Miim_wallw_siro_370A,M_NightBuildingA,3,Storey Height=370; Storey Mask Offset=0; Lighting Mask Random Offest=0.008; Fix UV Index=2,,Window Mask=Tsr_wallw_mask; Building Tex=wallw_siro

@@ -59,7 +59,7 @@ Um guia à parte mostra passo a passo como extrair do jogo, em PNG, as pinturas 
 
 [![A C1 remontada, à noite](docs/map/images/01-c1-night-buildings.jpg)](docs/mapa/README.md)
 
-Lemos o mapa inteiro nos arquivos do jogo: pistas, cenário, texturas, materiais, placas e 11.774 luzes. [A seção do mapa](docs/mapa/README.md) tem as explicações, as tabelas, um modelo 3D das pistas e os programas que extraem e remontam o mapa. A imagem foi desenhada por um programa nosso com esses dados. Não é uma captura do jogo.
+Lemos o mapa inteiro nos arquivos do jogo: pistas, cenário, texturas, materiais, placas e 11.796 luzes. [A seção do mapa](docs/mapa/README.md) tem as explicações, as tabelas, um modelo 3D das pistas e os programas que extraem e remontam o mapa. A imagem foi desenhada por um programa nosso com esses dados. Não é uma captura do jogo.
 
 ## De onde veio
 
