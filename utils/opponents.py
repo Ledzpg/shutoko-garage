@@ -9,6 +9,7 @@ from __future__ import annotations
 import functools
 import json
 import os
+import statistics
 
 from . import car_colors, car_looks, car_names, plates
 from . import speed_metric as sm
@@ -268,7 +269,73 @@ def beaten_logos(save) -> list[str]:
         if logo in sheet["teams"]:
             return all(wins.get(m, 0) > 0 for m in members[sheet["teams"][logo]])
         return wins.get(logo_owner(logo), 0) > 0
-    return sorted((n for n in sheet["names"] if n in have and beaten(n)), key=lambda n: ("Team", "Boss", "Wand").index(n[:4]))
+    return sorted((n for n in sheet["names"] if n in have and beaten(n)), key=logo_order)
+
+
+# Who has to be beaten for each part of the story to open, as the conditions of the opponents say.
+_CHAPTERS = {"Wan_0012": 1, "Boss_0012": 1, "Boss_0030": 1, "Boss_0002": 2, "Boss_0013": 2, "Boss_0021": 2, "Boss_0022": 2, "Wan_0001": 3,
+             "Boss_0007": 4, "Boss_0014_2": 4, "Boss_0027": 4, "Boss_0010": 5, "Boss_0019": 5, "Boss_0029": 5, "Boss_0031": 6}
+_AFTER_REMATCHES = {"Boss_0028": 4, "Boss_0031": 5}      # they wait for rematches, which are not opponents of their own here
+
+
+@functools.lru_cache(maxsize=1)
+def _chapters() -> dict:
+    """The part of the story where each opponent can show up: the latest one among who has to be beaten before."""
+    found, before = dict.fromkeys(everyone(), 0) | _AFTER_REMATCHES, {}
+    for rival, r in everyone().items():
+        lines = [line for line in r.get("when", []) if isinstance(line, list) and all(c[0] in ("beat", "beat_n") for c in line)]
+        # any one of a line will do. The data has an id with a wrong letter, which is left out
+        before[rival] = [known for known in ([c[1] for c in line if c[1] in found or c[1] in _CHAPTERS] for line in lines) if known]
+    while True:
+        new = {rival: max((min(_CHAPTERS.get(r) or found[r] for r in line) for line in lines), default=_AFTER_REMATCHES.get(rival, 0)) for rival, lines in before.items()}
+        if new == found:
+            break
+        found = new
+    # who waits for something else, such as money or distance, goes with the opponents as strong as they are
+    usual = [statistics.median(r["metric"][0] for k, r in everyone().items() if found[k] == n) for n in range(max(found.values()) + 1)]
+    for rival, r in everyone().items():
+        if not found[rival] and r.get("when") and not before[rival]:
+            found[rival] = max((n for n, m in enumerate(usual) if m <= r["metric"][0]), default=0)
+    return found
+
+
+@functools.lru_cache(maxsize=1)
+def _logo_places() -> dict:
+    """logo -> its place among all of them, as their owners show up in the game: by part of the story and, in each one, teams and
+    bosses in the order of the game's own table. Wanderers have no place in it (the table has them by number), so each one goes
+    before the first team or boss stronger than it. A team counts as its last and as its strongest member. Nobody comes before
+    someone who has to be beaten first."""
+    lines, sheet, parts, owners = {rival: i for i, rival in enumerate(everyone())}, car_looks.logo_sheet(), {}, {}
+    for logo in sheet["names"]:
+        team = sheet["teams"].get(logo)
+        who = [k for k, r in everyone().items() if r.get("team") == team] if team else [logo_owner(logo)]
+        owners |= dict.fromkeys(who, logo)
+        part = parts.setdefault(max(_chapters()[r] for r in who), ([], []))
+        part[logo.startswith("Wand")].append((max(lines[r] for r in who), max(get(r)["metric"][0] for r in who), logo))
+    order = []
+    for _, (told, free) in sorted(parts.items()):
+        free = sorted(free, key=lambda f: f[1])
+        for _, power, logo in sorted(told):
+            while free and free[0][1] < power:
+                order.append(free.pop(0)[2])
+            order.append(logo)
+        order += [logo for *_, logo in free]
+    needs: dict = {logo: [] for logo in order}               # any one of each line
+    for rival, logo in owners.items():
+        for line in get(rival).get("when", []):
+            if isinstance(line, list) and all(c[0] in ("beat", "beat_n") and c[1] in owners for c in line):
+                needs[logo].append({owners[c[1]] for c in line})
+    places: dict = {}
+    while order:
+        ready = (logo for logo in order if all(logo in line or line & places.keys() for line in needs[logo]))
+        logo = next(ready, order[0])
+        order.remove(logo)
+        places[logo] = len(places)
+    return places
+
+
+def logo_order(logo: str) -> int:
+    return _logo_places()[logo]
 
 
 def logo_owner(logo: str) -> str:

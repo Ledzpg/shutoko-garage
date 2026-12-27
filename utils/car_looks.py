@@ -116,7 +116,7 @@ _LEFT_DOWN = (0.48430329442136777, 0.515218646009224, 0.484303362371583, 0.51521
 _HOOD = (0.4710482885535645, 0.527364686294788, -0.5273646628463635, 0.47104830949797416)
 HOOD_BASE, HOOD_LEAN = (10.004696, 138.402676), (0.99368, -0.11226)
 _PLACES = {"left": (1, (0.0, -77.52, 54.8), (0.0, 0.0, 0.0), _LEFT, _LEFT_DOWN),
-           "right": (3, (0.0, 77.52, 54.8), (0.0, 0.0, 0.0), *((-y, x, w, -z) for x, y, z, w in (_LEFT, _LEFT_DOWN))),
+           "right": (3, (0.0, 77.52, 54.8), (0.0, 180.0, 0.0), *((-y, x, w, -z) for x, y, z, w in (_LEFT, _LEFT_DOWN))),
            "hood": (7, (HOOD_BASE[0], 0.0, HOOD_BASE[1]), (0.0, 90.0, 80.0), _HOOD, _HOOD)}
 # Exact rear wing decal quaternions and cameras confirmed against a real Z33 save (positions 9 to 12).
 _WING_TOP = (-0.5247856047549929, 0.4739198996744086, 0.4739199208093113, 0.5247855813516897)
@@ -272,13 +272,16 @@ def designs_for(code: str) -> list[str]:
     return [design for design, (_, _, splits) in DESIGNS.items() if not splits or rows_for(design, code)]
 
 
-def layout(design: str, logos: list[str], rows: int = 0, same: bool = False, code: str = "") -> list[tuple]:
+def layout(design: str, logos: list[str], rows: int = 0, same: bool = False, code: str = "", side: str = "left") -> list[tuple]:
     """[(logo, side, along, height)] of a design. Logos repeat, in order, when there are fewer of them than places.
-    ``code``: the car, for the free bodywork measured on it."""
+    Each row starts at the front of the car, so one side is the mirror of the other.
+    ``code``: the car, for the free bodywork measured on it. ``side``: for the designs that only use one."""
     sides, each, splits = DESIGNS[design]
+    sides = sides if len(sides) > 1 else (side,)
     known = (profile(code) or {}).get("side")
     if design == "stack":
-        return [(logos[0], "left", *(known["stack"] if known else (0.0, 22.0)))] * each
+        along, up = known["stack"] if known else (0.0, 22.0)
+        return [(logos[0], side, along if side == "left" else -along, up)] * each
     splits = rows_for(design, code)
     rows = rows if rows in splits else splits[0]
     free = known["logos"][f"{each}/{rows}"] if known else (0.0, STEP, ROWS[rows])
@@ -286,19 +289,83 @@ def layout(design: str, logos: list[str], rows: int = 0, same: bool = False, cod
     for r, height in enumerate(heights):
         columns = each // rows + (r < each % rows)
         spots += [((c - (columns - 1) / 2) * step, height) for c in range(columns)]
-    return [(logos[(i + (0 if same else s * each)) % len(logos)], side, along + (middle if side == "left" else -middle), up)
+    return [(logos[(i + (0 if same else s * each)) % len(logos)], side, along + middle if side == "left" else -along - middle, up)
             for s, side in enumerate(sides) for i, (along, up) in enumerate(spots)]
 
 
-def add_logos(car, spots: list[tuple], down: bool = False, replace: bool = False) -> bool:
-    """Put logos on the body. False, and nothing changed, when they do not fit in the layers the game has for it."""
+def lined_up(car) -> dict | None:
+    """The logos on the sides of the car, to change them, or None when there are none: {"design": "own" when they are not in one
+    of the arrangements, "rows", "side", "places": [(side, along, height)], "logos": {place: logo}, "turned": {place: upside down},
+    "same": both sides alike, "layers": the ones they are on}."""
+    found, layers, names = [], [], set(logo_sheet()["names"])
+    for e in sorted(_map(car, "BodyStickers_0"), key=lambda e: e["key"]["Int"]):
+        v = _inner(e)
+        name, side = v["StickerId_0"]["Name"], {1: "left", 3: "right"}.get(v["PositionType_0"]["Int"])
+        at, size, angle = v["UserPosition_0"]["Struct"]["Vector"], v["UserScale_0"]["Struct"]["Vector"], v["UserRotationAngle_0"]["Float"] % 360
+        turned = abs(angle - 180) < 1
+        if side and name in names and max(abs(size["z"] - SMALLEST), abs(size["y"] - SMALLEST)) < .002 and (turned or min(angle, 360 - angle) < 1):
+            found.append((name, side, at["z"], SIDE_HEIGHT - at["y"], turned))
+            layers.append(e["key"]["Int"])
+    if not found:
+        return None
+    best = _arrangement(car.code, found) if len({f[4] for f in found}) == 1 else None
+    if best:
+        turned = dict.fromkeys(range(len(best["places"])), found[0][4])
+    else:
+        best = {"design": "own", "rows": 0, "side": "left", "same": False, "places": [f[1:4] for f in found], "logos": {i: f[0] for i, f in enumerate(found)}}
+        turned = {i: f[4] for i, f in enumerate(found)}
+    return best | {"layers": layers, "turned": turned}
+
+
+def _arrangement(code: str, found: list) -> dict | None:
+    """Which design every one of the logos is a part of. Both sides alike wins, and then the design with fewer places."""
+    best = None
+    for design in designs_for(code):
+        sides, each, _ = DESIGNS[design]
+        for rows in rows_for(design, code) or (0,):
+            for side in ("left",) if len(sides) > 1 else ("left", "right"):
+                for known in (code, ""):                     # "": the places from before each car was measured
+                    places = [s[1:] for s in layout(design, ["x"], rows, False, known, side)]
+                    options = [(places, False)]
+                    if len(sides) > 1:                       # up to 1.0.13 both sides ran from left to right
+                        left = places[:each]
+                        middle = (min(a for _, a, _ in left) + max(a for _, a, _ in left)) / 2
+                        options.append(([*left, *(("right", a - 2 * middle, up) for _, a, up in left)], True))
+                    for tried, old in options:
+                        if design == "stack":
+                            one = len(found) > 1 and len({f[0] for f in found}) == 1 and all(_in_places([f], tried) for f in found)
+                            logos, same = {i: found[0][0] for i in range(len(found))} if one else {}, False
+                        else:
+                            logos = _in_places(found, tried)
+                            same = len(sides) > 1 and all(logos.get(i) == logos.get(i + each) for i in range(each))
+                        if len(logos) < len(found) or old and not same:
+                            continue
+                        if not best or (same, -len(places)) > (best["same"], -len(best["places"])):
+                            best = {"design": design, "rows": rows, "side": side, "places": places, "logos": logos, "same": same}
+    return best
+
+
+def _in_places(found, places) -> dict[int, str]:
+    """{place: logo} of the ones that are in one of the places."""
+    logos: dict = {}
+    for name, where, along, up, _ in found:
+        i = next((i for i, (side, a, u) in enumerate(places) if side == where and abs(a - along) < .6 and abs(u - up) < .6 and i not in logos), None)
+        if i is not None:
+            logos[i] = name
+    return logos
+
+
+def add_logos(car, spots: list[tuple], down=False, replace=()) -> bool:
+    """Put logos on the body. False, and nothing changed, when they do not fit in the layers the game has for it.
+    ``down``: upside down, for all of them or one by one. ``replace``: True to take off every vinyl that is there, or the layers of the ones to take off."""
     vinyls = car.s["BodyStickers_0"]["Map"]
-    kept = [] if replace else vinyls
+    kept = [] if replace is True else [e for e in vinyls if e["key"]["Int"] not in (replace or ())]
     taken = {e["key"]["Int"] for e in kept} | {_inner(e)["Layer_0"]["Int"] for e in kept}
     free = [i for i in range(BODY_SLOTS) if i not in taken]
     if len(spots) > len(free):
         return False
-    vinyls[:] = [*kept, *(_vinyl(name, i, side, along, SIDE_HEIGHT - height, down) for i, (name, side, along, height) in zip(free, spots))]
+    turned = [down] * len(spots) if isinstance(down, bool) else down
+    vinyls[:] = [*kept, *(_vinyl(name, i, side, along, SIDE_HEIGHT - height, turn) for i, (name, side, along, height), turn in zip(free, spots, turned))]
     return True
 
 
@@ -693,7 +760,7 @@ def body_stickers(car, known) -> tuple[list[tuple], int]:
         at, size, turn = (v[k]["Struct"][kind] for k, kind in (("UserPosition_0", "Vector"), ("UserScale_0", "Vector"), ("CameraMoveRotation_0", "Rotator")))
         angle = v["UserRotationAngle_0"]["Float"] % 360
         seen = _PLACES[place][2] if place else ()
-        if not place or not known(name) or min(angle, abs(angle - 180), 360 - angle) > 1 or any(abs(a - b) > 1 for a, b in zip(turn.values(), seen)) \
+        if not place or not known(name) or min(angle, abs(angle - 180), 360 - angle) > 1 or any(abs(a - b) > 1 for a, b in zip(turn.values(), seen)) and (place != "right" or any(turn.values())) \
                 or place == "hood" and not shape(car.code)["hood"]:
             missing += 1
             continue

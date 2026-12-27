@@ -12,13 +12,11 @@ import zipfile
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageStat, ImageTk
 
 from utils import car_colors, car_looks, car_views, paths
-from utils.i18n import tr
 
 from . import stickers, wheels
-from .kit import BODY, C, Paint, Tabs, Text, frame
+from .kit import Paint
 
 NO_PAINT = ("#8a9199", 0.0, 0.0)             # a car whose color is not known
-VIEWS = (("left", "Left side"), ("front", "From the front"), ("rear", "From behind"), ("right", "Right side"))
 Resampling = Image.Resampling
 
 
@@ -203,21 +201,26 @@ def render(code: str, view: str, k: float, paint, rims=None, body=(), windows=No
     return out
 
 
+def on_ground(im, k: float):
+    """With the shadow under the car. The picture grows round(6 * k) pixels on each side and round(9 * k) below."""
+    low, pad = round(9 * k), round(6 * k)
+    ground = Image.new("L", (im.width + 2 * pad, im.height + low), 0)
+    ImageDraw.Draw(ground).ellipse((pad + im.width * .02, im.height - low, pad + im.width * .98, im.height + low * .45), fill=125)
+    ground = ground.filter(ImageFilter.GaussianBlur(max(1, 2.6 * k)))
+    whole = Image.new("RGBA", ground.size, (0, 0, 0, 255))
+    whole.putalpha(ground)
+    whole.alpha_composite(im, (pad, 0))
+    return whole
+
+
 @functools.lru_cache(maxsize=24)
 def _shown(code, view, k, paint, rims, body, windows, parts, shadow, part, wing=()):
     im = render(code, view, k, paint, dict(rims), body, dict(windows), parts, wing)
     if part:
         left, top = car_views.corner(code, view)
         im = im.crop(tuple(round(v * k) for v in (part[0] - left, top - part[1], part[2] - left, top - part[3])))
-    elif shadow and view != "hood":                                  # on the ground, under the car
-        low, pad = round(9 * k), round(6 * k)
-        ground = Image.new("L", (im.width + 2 * pad, im.height + low), 0)
-        ImageDraw.Draw(ground).ellipse((pad + im.width * .02, im.height - low, pad + im.width * .98, im.height + low * .45), fill=125)
-        ground = ground.filter(ImageFilter.GaussianBlur(max(1, 2.6 * k)))
-        whole = Image.new("RGBA", ground.size, (0, 0, 0, 255))
-        whole.putalpha(ground)
-        whole.alpha_composite(im, (pad, 0))
-        im = whole
+    elif shadow and view != "hood":
+        im = on_ground(im, k)
     return ImageTk.PhotoImage(im)
 
 
@@ -400,55 +403,3 @@ class Dressed:
         real = round(k * canvas.k, 3)
         im = _shown_wing(self.code, view, real, self.paint, self.spoiler, tuple(self.wing if wing is None else wing), part)
         canvas.create_image(canvas.px(x), canvas.px(y), image=im, anchor="nw")
-
-
-class CarStage(Paint):
-    """The selected car, large. The height follows the width, so that what changes it still fits below."""
-
-    def __init__(self, master) -> None:
-        super().__init__(master, 800, 284, "pn")
-        self.dressed, self.view = None, "left"
-
-    def set(self, dressed, view) -> None:
-        self.dressed, self.view = dressed, view
-        self.redraw()
-
-    def draw(self) -> None:
-        high = max(200, min(350, round(self.w * .35)))
-        self.size(height=high)
-        if not self.dressed:
-            return
-        if not car_views.has(self.dressed.code, self.view):
-            self.text(self.w / 2, high / 2, tr("There is no picture of this car."), 16, "mu", BODY, "center")
-            return
-        wide, tall = car_views.measure(self.dressed.code, self.view)
-        k = min((self.w - 24) / wide, (high - 26) / tall, 2.6)
-        self.dressed.put(self, self.view, (self.w - wide * k) / 2, (high - 8 - tall * k) / 2 if tall * k < high * .7 else high - 18 - tall * k, k)
-
-
-class CarPreview:
-    """The car of the garage, with a choice of where to look from. ``unknown``: vinyls it cannot draw."""
-
-    def __init__(self, master) -> None:
-        self.frame = frame(master)
-        card = frame(self.frame, "pn", 14, border_width=1, border_color=C["ln"])
-        card.pack(fill="x")
-        self.tabs = Tabs(card, [(k, tr(name)) for k, name in VIEWS], lambda k: self.show(), True, "pn", 15, 38, column=True)
-        self.tabs.size(width=132)
-        self.tabs.pack(side="right", padx=(0, 16))
-        self.stage = CarStage(card)
-        self.stage.pack(side="left", fill="x", expand=True, padx=(12, 8), pady=8)
-        self.note = Text(self.frame, "", 14, "mu")
-        self.dressed = None
-
-    def set(self, car) -> None:
-        self.dressed = Dressed(car)
-        self.show()
-
-    def show(self) -> None:
-        self.stage.set(self.dressed, self.tabs.value)
-        if self.dressed.unknown:
-            self.note.set(tr("Vinyls made in the game are not drawn."))
-            self.note.pack(fill="x", pady=(8, 0))
-        else:
-            self.note.pack_forget()

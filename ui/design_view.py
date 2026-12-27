@@ -13,10 +13,10 @@ import zipfile
 from PIL import Image, ImageChops, ImageTk
 
 from utils import car_looks, car_views, look_fit, paths
-from utils.i18n import tr
+from utils.i18n import t, tr
 
 from . import car_view, stickers
-from .kit import BODY, Paint
+from .kit import BODY, C, Paint, Tabs, Text, frame
 
 SCALE = 1.6                                  # pixels for each cm in the files of the three planes
 SIDES = (("left", "Left side"), ("right", "Right side"), ("front", "Front"), ("rear", "Rear"), ("top", "From above"))
@@ -133,7 +133,8 @@ class Design:
         """At ``k`` pixels for each cm."""
         k = round(k, 3)
         if (side, k) not in self.kept:
-            self.kept[side, k] = ImageTk.PhotoImage(self.render(side, k))
+            im = self.render(side, k)
+            self.kept[side, k] = ImageTk.PhotoImage(car_view.on_ground(im, k) if side in ("left", "right") else im)
         return self.kept[side, k]
 
     def render(self, side: str, k: float):
@@ -144,6 +145,8 @@ class Design:
         else:
             color, alpha, first, second, glass, shine, where = _pieces(self.code, side, k, d.parts)
             corner = _about()[self.code]["views"][side][3:5]
+        if side in ("left", "right") and not look_fit.measured(self.code):       # only the ones this program puts on
+            return car_view.render(self.code, side, k, d.paint, d.rims, tuple(d.body), d.windows, d.parts, tuple(d.wing))
         layer = Image.new("RGBA", color.size)
         for one, ink in zip(self.vinyls, self.inks):
             if one.plane == side:
@@ -164,10 +167,12 @@ class Design:
 
 
 class DesignStage(Paint):
-    """One side of the car, as large as it fits. The one from above lies down, with the front to the left."""
+    """One side of the car, as large as it fits. The one from above lies down, with the front to the left.
+    ``raised``: front and rear from a little higher, where the stickers on the glass and on the rear wing show."""
 
-    def __init__(self, master) -> None:
+    def __init__(self, master, raised: bool = False) -> None:
         super().__init__(master, 800, 300, "pn")
+        self.raised = raised
         self.design, self.side, self.shown = None, "left", None
 
     def set(self, design, side: str) -> None:
@@ -179,16 +184,19 @@ class DesignStage(Paint):
         self.size(height=high)
         if not self.design:
             return
-        if self.side not in self.design.sides:
-            self.text(self.w / 2, high / 2, tr("There is no picture of this car."), 16, "mu", BODY, "center")
+        raised = self.raised and self.side in ("front", "rear")
+        if not (car_views.has(self.design.code, self.side) if raised else self.side in self.design.sides):
+            self.text(self.w / 2, high / 2, tr("There is no picture of this side of the car." if self.design.sides else "There is no picture of this car."), 16, "mu", BODY, "center")
             return
-        wide, tall = measure(self.design.code, self.side)
+        wide, tall = (car_views.measure if raised else measure)(self.design.code, self.side)
         lying = self.side == "top"
         if lying:
             wide, tall = tall, wide
         k = min((self.w - 24) / wide, (high - 24) / tall, 2.8)
         real = round(k * self.k, 3)
-        if lying:
+        if raised:
+            self.shown = self.design.dressed.picture(self.side, real)
+        elif lying:
             key = "lying", real
             if key not in self.design.kept:
                 self.design.kept[key] = ImageTk.PhotoImage(self.design.render("top", real).transpose(Image.Transpose.ROTATE_90))
@@ -196,3 +204,39 @@ class DesignStage(Paint):
         else:
             self.shown = self.design.picture(self.side, real)
         self.create_image(self.px(self.w / 2), self.px(high / 2), image=self.shown, anchor="center")
+
+
+class CarPreview:
+    """The car of the garage, with a choice of where to look from."""
+
+    def __init__(self, master) -> None:
+        self.frame = frame(master)
+        card = frame(self.frame, "pn", 14, border_width=1, border_color=C["ln"])
+        card.pack(fill="x")
+        self.tabs = Tabs(card, [(k, tr(name)) for k, name in SIDES], lambda k: self.show(), True, "pn", 15, 38, column=True)
+        self.tabs.size(width=132)
+        self.tabs.pack(side="right", padx=(0, 16))
+        self.stage = DesignStage(card, raised=True)
+        self.stage.pack(side="left", fill="x", expand=True, padx=(12, 8), pady=8)
+        self.note = Text(self.frame, "", 14, "mu")
+        self.design = None
+
+    def set(self, car) -> None:
+        self.design = Design(car)
+        self.show()
+
+    def show(self) -> None:
+        d, side = self.design, self.tabs.value
+        self.stage.set(d, side)
+        note = ""
+        if side in ("front", "rear") and d.on(side) + d.on("top"):
+            note = tr("The vinyls on the body do not show from here. They are in the Designs tab.")
+        else:
+            unknown = d.unknown if look_fit.measured(d.code) else d.dressed.unknown
+            if unknown:
+                note = t("Vinyls in a position that cannot be drawn: {n}.", n=unknown)
+        self.note.set(note)
+        if note:
+            self.note.pack(fill="x", pady=(8, 0))
+        else:
+            self.note.pack_forget()

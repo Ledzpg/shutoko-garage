@@ -139,7 +139,10 @@ def _camera(info: dict) -> tuple | None:
     turn = info["CameraMoveRotation_0"]["Struct"]["Rotator"]
     if abs(turn.get("x", 0.0)) > .5:
         return None
-    up, around = radians(turn["z"] + TILT), radians(turn["y"])
+    yaw = turn["y"]
+    if info["PositionType_0"]["Int"] == 3 and abs(yaw) < 1:            # up to 1.0.13 this program wrote the right side as seen from the left
+        yaw = 180.0
+    up, around = radians(turn["z"] + TILT), radians(yaw)
     ahead = (-sin(around), cos(around))      # from the left side of the car, level
     into = (ahead[0] * cos(up), ahead[1] * cos(up), -sin(up))
     right = (-ahead[1], ahead[0], 0.0)

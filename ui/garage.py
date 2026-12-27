@@ -15,7 +15,7 @@ from .dialogs import Message
 from .kit import (BODY, BOLD, C, NUM, TITLE, Btn, Check, Levels, Overlay, Paint, Scroll, Stepper, Tabs, Text, Tip, Toggle, col,
                   entry, frame, line, maker_logo, num, on_width, panel, popup)
 from .brands import BrandDesign, WindowDesign
-from .car_view import CarPreview
+from .design_view import CarPreview
 from .logos import choose_logos
 from .look_copy import CopyLook
 from .neon import NeonPicker
