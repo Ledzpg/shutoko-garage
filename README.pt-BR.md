@@ -65,6 +65,20 @@ Lemos o mapa inteiro nos arquivos do jogo: pistas, os seis estacionamentos, cen�
 
 O Shutoko Garage começou como um fork do [txr-use-py](https://github.com/rafliard23/txr-use-py), o editor de save de Muhammad Rafli Ardiansyah (rafliard23). Primeiro o fork passou a aceitar o formato atual do save. Depois vieram um simulador feito com os cálculos do próprio jogo, a busca de marchas, as sugestões de acerto, o catálogo de carros, os oponentes e uma interface toda nova. Ele deixou de ser só um editor de save simples e virou um projeto próprio. O histórico e a licença originais continuam aqui.
 
+## O que tem em cada pasta
+
+| Pasta ou arquivo | O que tem |
+| :--- | :--- |
+| [`docs`](docs) | [Manual](docs/manual.pt-BR.md), [a física do jogo](docs/fisica/README.md), [o mapa de Shutoko](docs/mapa/README.md) e [o guia das texturas dos carros](docs/extracting-car-textures.pt-BR.md), em português e inglês |
+| [`ui`](ui) | As telas do programa |
+| [`utils`](utils) | Leitura e gravação do save, cálculos, tabelas de dados do jogo e tradução |
+| [`img`](img) | Imagens que o programa mostra: carros, rodas, auras, pintura, logos e adesivos |
+| [`bin`](bin) | `uesave.exe`, que converte o save para poder ser lido e gravado |
+| [`ferramentas`](ferramentas) | O script que gera o `.exe` |
+| [`licencas`](licencas) | Licenças dos componentes de terceiros |
+| [`gui.py`](gui.py) | Abre o programa pelo código-fonte |
+| [`Abrir Shutoko Garage.bat`](Abrir%20Shutoko%20Garage.bat) | O mesmo com dois cliques, instalando as bibliotecas que faltarem |
+
 ## Créditos
 
 - [rafliard23](https://github.com/rafliard23/txr-use-py), pelo programa original.
