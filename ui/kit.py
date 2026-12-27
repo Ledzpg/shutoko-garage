@@ -116,7 +116,7 @@ class Paint(tk.Canvas):
         if focusable:
             self.bind("<FocusIn>", self._focus_in)
             self.bind("<FocusOut>", self._focus_out)
-        self._by_mouse = False
+        self._by_mouse = self._left_by_window = False
 
     # placing: paddings are scaled like customtkinter does for its own widgets
     def _pad(self, kw):
@@ -164,17 +164,24 @@ class Paint(tk.Canvas):
         self.redraw()
 
     def _focus_in(self, _e):
-        self.ring = not self._by_mouse
-        self._by_mouse = False
+        self.ring = not (self._by_mouse or self._left_by_window)
+        self._by_mouse = self._left_by_window = False
         self.redraw()
 
     def _focus_out(self, _e):
+        try:                                 # when it is the window that loses it, the mouse may bring it back: no ring then
+            self._left_by_window = not self.ring and self.focus_get() is None
+        except KeyError:                     # a list of the system, that customtkinter does not know
+            self._left_by_window = False
         self.ring = False
         self.redraw()
 
     def take_focus(self) -> None:
         self._by_mouse = True
         self.focus_set()
+        self.after(200, self._mouse_over)    # a window that was behind the others tells it a little later
+
+    def _mouse_over(self) -> None:
         self._by_mouse = False
 
     def redraw(self) -> None:
@@ -347,9 +354,10 @@ class Tabs(Paint):
 
     def _step(self, d):
         keys = [k for k, _ in self.options]
-        self.choose(keys[(keys.index(self.value) + d) % len(keys)])
+        self.choose(keys[(keys.index(self.value) + d) % len(keys)] if self.value in keys else keys[0])
 
     def choose(self, key, notify=True) -> None:
+        """``key``: None leaves every one of them off."""
         if key != self.value:
             self.value = key
             self.redraw()

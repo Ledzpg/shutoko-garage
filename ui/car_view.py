@@ -45,8 +45,7 @@ def _pieces(code: str, view: str, k: float, parts=()) -> tuple:
     size = max(1, round(wide / car_views.SCALE * k)), max(1, round(tall / car_views.SCALE * k))
     color, mask, shine = _layers(about["file"])
     box = (0, top, wide, top + tall)
-    half = lambda box: tuple(v // 2 for v in box)
-    whole = color.crop(box), mask.crop(box), shine.crop(half(box))
+    whole = color.crop(box), mask.crop(box), shine.crop(box)
     wing_mask, hood_mask = Image.new("L", (wide, tall), 0), Image.new("L", (wide, tall), 0)
     cuts = {name: rest for where, name, *rest in about.get("cuts", ()) if where == seen}
     ordered = tuple(p for p in parts if "_MF_" in p) + tuple(p for p in parts if "_MF_" not in p) if view in ("left", "right") else parts
@@ -58,13 +57,13 @@ def _pieces(code: str, view: str, k: float, parts=()) -> tuple:
             clear = over.getchannel("A")
             whole[0].alpha_composite(over, tuple(at))
             whole[1].paste(mask.crop(area), tuple(at), clear)
-            whole[2].paste(shine.crop(half(area)), half(at), clear.resize((w // 2, h // 2), Resampling.BOX))
+            whole[2].paste(shine.crop(area), tuple(at), clear)
             for kind, sheet in (("RS_", wing_mask), ("BN_", hood_mask)):
                 sheet.paste(255 if name.startswith(kind) else 0, tuple(at), clear)
     color, mask, shine = whole
     color = color.convert("RGBa").resize(size, Resampling.LANCZOS, reducing_gap=2).convert("RGBA")
     mask = mask.resize(size, Resampling.BILINEAR, reducing_gap=2)
-    shine = shine.resize(size, Resampling.BILINEAR)
+    shine = shine.resize(size, Resampling.BILINEAR, reducing_gap=2)
     wing_mask, hood_mask = (im.resize(size, Resampling.BILINEAR) for im in (wing_mask, hood_mask))
     parts = [color.convert("RGB"), color.getchannel("A"), *mask.split(), shine, wing_mask, hood_mask]
     return tuple(p.transpose(Image.Transpose.FLIP_LEFT_RIGHT) for p in parts) if view == "right" and seen != "right" else tuple(parts)
@@ -126,6 +125,14 @@ def _decal(layer, im, cx, cy, w, h, turned) -> None:
 
 def hood_of(parts) -> str:
     return next((name[-1] for name in parts if name.startswith("BN_")), "N")
+
+
+def lit(im, shine, painted, matte: float, k: float):
+    """The car with its reflections. A matte paint spreads them instead of showing where they come from; the glass and the rest stay as they are."""
+    if matte > .02:
+        dull = shine.filter(ImageFilter.GaussianBlur(max(.1, 9 * k * matte))).point(lambda v: round(v * (1 - .6 * matte)))
+        shine = Image.composite(dull, shine, painted)
+    return ImageChops.add(im, Image.merge("RGB", (shine,) * 3))
 
 
 def _dimmed(layer):
@@ -198,9 +205,7 @@ def render(code: str, view: str, k: float, paint, rims=None, body=(), windows=No
             _decal(layer, stickers.image(name), *spot(x, y), h * k if stickers.is_logo(name) else w * k, h * k, False)
         out.paste(layer.convert("RGB"), (0, 0), ImageChops.multiply(layer.getchannel("A"), clear))
 
-    matte = main[2]
-    light = shine.point(lambda v: round(v * (1 - .75 * matte)))
-    out = ImageChops.add(out, Image.merge("RGB", (light,) * 3))
+    out = lit(out, shine, painted, main[2], k)
 
     if view in ("left", "right"):
         free = ImageChops.multiply(ImageChops.invert(painted), alpha)
@@ -271,8 +276,7 @@ def _wing_pieces(code: str, view: str, k: float, spoiler: str) -> tuple:
     size = max(1, round(wide / sc * k)), max(1, round(tall / sc * k))
     color, mask, shine = _wing_layers(about["file"])
     box = (0, top_y, wide, top_y + tall)
-    half = lambda b: tuple(v // 2 for v in b)
-    whole = color.crop(box), mask.crop(box), shine.crop(half(box))
+    whole = color.crop(box), mask.crop(box), shine.crop(box)
     wing_mask = Image.new("L", (wide, tall), 0)
     target = f"RS_{spoiler}"
     for where, name, x, y, w, h, ax, ay in about.get("wing_cuts", ()):
@@ -282,12 +286,12 @@ def _wing_pieces(code: str, view: str, k: float, spoiler: str) -> tuple:
             clear = over.getchannel("A")
             whole[0].alpha_composite(over, (ax, ay))
             whole[1].paste(mask.crop(area), (ax, ay), clear)
-            whole[2].paste(shine.crop(half(area)), (ax // 2, ay // 2), clear.resize((w // 2, h // 2), Resampling.BOX))
+            whole[2].paste(shine.crop(area), (ax, ay), clear)
             wing_mask.paste(255, (ax, ay), clear)
     color, mask, shine = whole
     color = color.convert("RGBa").resize(size, Resampling.LANCZOS, reducing_gap=2).convert("RGBA")
     mask = mask.resize(size, Resampling.BILINEAR, reducing_gap=2)
-    shine = shine.resize(size, Resampling.BILINEAR)
+    shine = shine.resize(size, Resampling.BILINEAR, reducing_gap=2)
     wing_mask = wing_mask.resize(size, Resampling.BILINEAR)
     parts = [color.convert("RGB"), color.getchannel("A"), *mask.split(), shine, wing_mask]
     return tuple(p.transpose(Image.Transpose.FLIP_LEFT_RIGHT) for p in parts) if view == "right" and seen != "right" else tuple(parts)
@@ -320,9 +324,7 @@ def render_wing(code: str, view: str, k: float, paint, spoiler: str, wing=()):
     out = ImageChops.multiply(color, coat)
     if w_over:
         out.paste(w_over[0].convert("RGB"), (0, 0), w_over[1])
-    matte = main[2]
-    light = shine.point(lambda v: round(v * (1 - .75 * matte)))
-    out = ImageChops.add(out, Image.merge("RGB", (light,) * 3))
+    out = lit(out, shine, painted, main[2], k)
     out.putalpha(alpha)
     return out
 

@@ -14,3 +14,6 @@ perfis_setup.json
 
 # Interface language preference
 preferencias.json
+
+# Pictures of the cars from all around, downloaded when a car is opened
+/giro360/

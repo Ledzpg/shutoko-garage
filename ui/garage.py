@@ -1365,12 +1365,14 @@ class Garage:
         bar.grid(row=1, column=0, sticky="ew", padx=(30, 30), pady=(8, 0))
         bar.grid_columnconfigure(1, weight=1)
         self.tabs = Tabs(bar, [(k, tr(n)) for k, n, _ in self.TABS], self.show_tab)
-        self.tabs.grid(row=0, column=0, sticky="w")
+        self.tabs.grid(row=1, column=0, sticky="w")
         self.menu = Btn(bar, tr("Car options"), self.options, "ghost", 40, size=15, pad=8)
-        self.menu.grid(row=0, column=1, sticky="e")
-        line(bar).grid(row=1, column=0, columnspan=2, sticky="ew")
+        self.menu.grid(row=1, column=1, sticky="e")
+        self.bar = bar
+        on_width(bar, self._fit_bar)
+        line(bar).grid(row=2, column=0, columnspan=2, sticky="ew")
         self.lock_row = frame(bar)
-        self.lock_row.grid(row=2, column=0, columnspan=2, sticky="ew", pady=(12, 0))
+        self.lock_row.grid(row=3, column=0, columnspan=2, sticky="ew", pady=(12, 0))
         self.lock = Text(self.lock_row, "", 15, "wn", width=200)
         self.lock.pack(side="left", fill="x", expand=True, padx=(0, 16))
         self.original_btn = Btn(self.lock_row, tr("Restore original settings"), self.restore_original, "raised", 38, size=15)
@@ -1505,6 +1507,11 @@ class Garage:
 
     def _original(self, look: bool):
         return (self.app.save.with_original_look if look else self.app.save.with_original)(self.car.id)
+
+    def _fit_bar(self, _wide: float) -> None:
+        """The options of the car go over the tabs when there is no room beside them."""
+        room = self.bar.winfo_width() >= self.tabs.winfo_reqwidth() + self.menu.winfo_reqwidth()
+        self.menu.grid(row=1 if room else 0, column=1 if room else 0, columnspan=1 if room else 2, sticky="e")
 
     def _original_tip(self) -> str:
         if self.tab == "look":

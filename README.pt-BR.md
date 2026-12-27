@@ -13,9 +13,9 @@ O Shutoko Garage abre o seu save, mostra os carros como o jogo mostra e calcula 
 
 ![Peças de um carro com as curvas de potência e torque das peças instaladas](docs/img/parts.pt.png)
 
-**Cuida do visual.** Cores de fábrica e personalizadas, com metálico e fosco, placas conferidas com as regras do próprio jogo, e neon. Quando um carro fica do seu jeito, copie a cor, as rodas, o neon e os adesivos dele para os outros, dentro dos limites de cada um.
+**Cuida do visual.** O carro é desenhado a partir do modelo 3D do jogo, e você o gira com o mouse para ver de qualquer lado. Cores de fábrica e personalizadas, com metálico e fosco, placas conferidas com as regras do próprio jogo, e neon. Quando um carro fica do seu jeito, copie a cor, as rodas, o neon e os adesivos dele para os outros, dentro dos limites de cada um.
 
-![Aba Visual de um Skyline GT-R, com o carro visto de lado, a pintura e as rodas](docs/img/paint.pt.png)
+![Aba Visual de um Skyline GT-R, com o carro que gira com o mouse, a pintura e as rodas](docs/img/paint.pt.png)
 
 ![Neon com tipo e cor, e os botões de logos e de adesivos de marcas](docs/img/neon.pt.png)
 
