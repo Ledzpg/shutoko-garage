@@ -70,24 +70,7 @@ Name prefixes, from what we observed: `SMsr_` roads and structures, `SMsb_` buil
 
 ## The parking areas (PA)
 
-Each parking area is a small map of its own, with its own copy of the surroundings. [`parking_pieces.csv`](data/parking_pieces.csv) has the pieces and [`parking_lights.csv`](data/parking_lights.csv) the lights:
-
-| `area` | Pieces | Models | Lights | Coordinates |
-|---|---|---|---|---|
-| `daikoku` | 766 | 287 | 425 | The same as the expressway |
-| `tatsumi` | 213 | 177 | 198 | The same |
-| `shibaura` | 207 | 185 | 118 | The same |
-| `heiwa` | 4,277 | 294 | 76 | The same |
-| `heiwaUP` | 395 | 266 | 143 | The same |
-| `hakozaki` | 106 | 21 | 142 | **Its own origin** |
-
-Most of the pieces of `heiwa` are copies of grass and bushes. In Daikoku, 212 pieces are parked cars and their wheels.
-
-**Do not load a parking area on top of the expressway:** much of the scenery is the same in both and would be doubled. Set `AREA = "daikoku"` in [`rebuild_in_blender.py`](scripts/rebuild_in_blender.py), or use `--area daikoku` in [`render_preview.py`](scripts/render_preview.py), to see one by itself.
-
-Not included: the people, the cars that appear in cutscenes, 35 shadow stains under the cars of Daikoku, one plain cube and two trucks saved without a model.
-
-![Daikoku parking area](images/14-daikoku-parking-night.jpg)
+The six parking areas are separate maps, and must not be loaded on top of the expressway. They have [their own page](parking-areas.md).
 
 ## How to rebuild the map
 
@@ -200,7 +183,7 @@ Checked:
 - The rotations of the tunnel lights follow the direction of the road, which confirms the direction of `yaw`.
 - The Blender conversion was tested with 500 random rotations.
 - [`extract_models.py`](scripts/extract_models.py) was run from start to finish on the Steam version: 4,539 models and all their textures, with no failures. The models of the parking areas were converted later, also with no failures.
-- 18 pictures of the rebuilt map were drawn with the extracted models, [`placements.csv`](data/placements.csv) and [`lights.csv`](data/lights.csv). Roads, signs, buildings and trees were in place, and the signs were readable, not mirrored.
+- 21 pictures of the rebuilt map were drawn with the extracted models, [`placements.csv`](data/placements.csv) and [`lights.csv`](data/lights.csv). Roads, signs, buildings and trees were in place, and the signs were readable, not mirrored.
 - [`extract_map_data.py`](scripts/extract_map_data.py) was run from start to finish on the Steam version. It gave the same tables that are in the `data` folder.
 
 Missing or not tested:

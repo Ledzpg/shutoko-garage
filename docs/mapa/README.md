@@ -15,7 +15,7 @@ Tudo o que encontramos sobre o mapa do Tokyo Xtreme Racer 2025, lido dos arquivo
 
 ## Páginas
 
-1. [Como remontar o mapa](remontar.md): coordenadas, extração dos modelos, como colocar tudo no lugar, estacionamentos
+1. [Como remontar o mapa](remontar.md): coordenadas, extração dos modelos, como colocar tudo no lugar
 2. [Texturas e materiais](texturas-e-materiais.md): como uma superfície é montada, tipos de textura, materiais mestres
 3. [Pistas](pistas.md): asfalto, faixas, letras no chão, muros, túneis
 4. [Placas e anúncios](placas-e-anuncios.md): placas de trânsito, patrocinadores, painéis animados
@@ -24,6 +24,7 @@ Tudo o que encontramos sobre o mapa do Tokyo Xtreme Racer 2025, lido dos arquivo
 7. [Iluminação](iluminacao.md): cada lâmpada, com posição, força, cor, alcance e quando acende
 8. [Céu e clima](ceu-e-clima.md): horário, lua, exposição
 9. [Formato dos arquivos](formato-dos-arquivos.md): como ler os valores nos arquivos do jogo
+10. [Estacionamentos](estacionamentos.md): Daikoku, Tatsumi, Shibaura, Heiwajima (dois) e Hakozaki
 
 ## Resultados
 
@@ -36,6 +37,8 @@ Tudo o que encontramos sobre o mapa do Tokyo Xtreme Racer 2025, lido dos arquivo
 <tr><td width="50%"><a href="../map/images/12-wangan-dark-tunnel.jpg"><img src="../map/images/12-wangan-dark-tunnel.jpg" alt="Wangan leste, ponto 4650"></a><br>Wangan leste, ponto 4650</td><td width="50%"><a href="../map/images/13-c1-underpass-night.jpg"><img src="../map/images/13-c1-underpass-night.jpg" alt="C1 interno, ponto 700"></a><br>C1 interno, ponto 700</td></tr>
 <tr><td width="50%"><a href="../map/images/14-daikoku-parking-night.jpg"><img src="../map/images/14-daikoku-parking-night.jpg" alt="Estacionamento de Daikoku"></a><br>Estacionamento de Daikoku</td><td width="50%"><a href="../map/images/15-tatsumi-parking-night.jpg"><img src="../map/images/15-tatsumi-parking-night.jpg" alt="Estacionamento de Tatsumi"></a><br>Estacionamento de Tatsumi</td></tr>
 <tr><td width="50%"><a href="../map/images/16-hakozaki-parking-night.jpg"><img src="../map/images/16-hakozaki-parking-night.jpg" alt="Estacionamento de Hakozaki"></a><br>Estacionamento de Hakozaki</td><td width="50%"><a href="../map/images/17-tokyo-tower-night.jpg"><img src="../map/images/17-tokyo-tower-night.jpg" alt="Torre de Tóquio"></a><br>Torre de Tóquio</td></tr>
+<tr><td width="50%"><a href="../map/images/18-daikoku-cars-day.jpg"><img src="../map/images/18-daikoku-cars-day.jpg" alt="Carros parados em Daikoku"></a><br>Carros parados em Daikoku</td><td width="50%"><a href="../map/images/19-shibaura-parking-night.jpg"><img src="../map/images/19-shibaura-parking-night.jpg" alt="Estacionamento de Shibaura"></a><br>Estacionamento de Shibaura</td></tr>
+<tr><td width="50%"><a href="../map/images/20-heiwa-parking-night.jpg"><img src="../map/images/20-heiwa-parking-night.jpg" alt="Estacionamento de Heiwajima (inferior)"></a><br>Estacionamento de Heiwajima (inferior)</td><td width="50%"><a href="../map/images/21-heiwa-upper-parking-night.jpg"><img src="../map/images/21-heiwa-upper-parking-night.jpg" alt="Estacionamento de Heiwajima (superior)"></a><br>Estacionamento de Heiwajima (superior)</td></tr>
 </table>
 
 Formas, texturas, posições e lâmpadas vêm do jogo. Janelas acesas, céu, névoa, água, exposição e brilho são aproximação nossa. Faltam sombras, reflexos e carros em movimento. O jogo se passa só à noite; as imagens de dia servem para mostrar melhor o cenário. O número do ponto conta as linhas de cada percurso em [`routes.csv`](../map/data/routes.csv), a partir de 0.

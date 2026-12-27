@@ -59,7 +59,7 @@ A separate step-by-step guide shows how to get the liveries and other textures o
 
 [![The rebuilt C1 at night](docs/map/images/01-c1-night-buildings.jpg)](docs/map/README.md)
 
-We read the whole map from the game files: roads, scenery, textures, materials, signs and 11,796 lights. [The map section](docs/map/README.md) has the explanations, the tables, a 3D model of the roads and the programs that extract and rebuild it. The picture was drawn by our own program from that data. It is not a game screenshot.
+We read the whole map from the game files: roads, the six parking areas, scenery, textures, materials, signs and 11,796 lights. [The map section](docs/map/README.md) has the explanations, the tables, a 3D model of the roads and the programs that extract and rebuild it. The picture was drawn by our own program from that data. It is not a game screenshot.
 
 ## Where it came from
 

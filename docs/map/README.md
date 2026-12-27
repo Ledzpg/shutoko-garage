@@ -15,7 +15,7 @@ Everything we found about the map of Tokyo Xtreme Racer 2025, read from the game
 
 ## Pages
 
-1. [Rebuilding the map](rebuilding.md): coordinates, extracting the models, putting everything in place, parking areas
+1. [Rebuilding the map](rebuilding.md): coordinates, extracting the models, putting everything in place
 2. [Textures and materials](textures-and-materials.md): how a surface is built, texture types, master materials
 3. [Roads](roads.md): asphalt, lane lines, letters on the road, walls, tunnels
 4. [Signs and ads](signs-and-ads.md): road signs, sponsor ads, animated panels
@@ -24,6 +24,7 @@ Everything we found about the map of Tokyo Xtreme Racer 2025, read from the game
 7. [Lighting](lighting.md): every lamp, with position, strength, color, range and when it is on
 8. [Sky and weather](sky-and-weather.md): time of day, moon, exposure
 9. [File formats](file-formats.md): how to read the values in the game files
+10. [Parking areas](parking-areas.md): Daikoku, Tatsumi, Shibaura, Heiwajima (two) and Hakozaki
 
 ## Results
 
@@ -36,6 +37,8 @@ Everything we found about the map of Tokyo Xtreme Racer 2025, read from the game
 <tr><td width="50%"><a href="images/12-wangan-dark-tunnel.jpg"><img src="images/12-wangan-dark-tunnel.jpg" alt="Wangan east, point 4650"></a><br>Wangan east, point 4650</td><td width="50%"><a href="images/13-c1-underpass-night.jpg"><img src="images/13-c1-underpass-night.jpg" alt="C1 inner, point 700"></a><br>C1 inner, point 700</td></tr>
 <tr><td width="50%"><a href="images/14-daikoku-parking-night.jpg"><img src="images/14-daikoku-parking-night.jpg" alt="Daikoku parking area"></a><br>Daikoku parking area</td><td width="50%"><a href="images/15-tatsumi-parking-night.jpg"><img src="images/15-tatsumi-parking-night.jpg" alt="Tatsumi parking area"></a><br>Tatsumi parking area</td></tr>
 <tr><td width="50%"><a href="images/16-hakozaki-parking-night.jpg"><img src="images/16-hakozaki-parking-night.jpg" alt="Hakozaki parking area"></a><br>Hakozaki parking area</td><td width="50%"><a href="images/17-tokyo-tower-night.jpg"><img src="images/17-tokyo-tower-night.jpg" alt="Tokyo Tower"></a><br>Tokyo Tower</td></tr>
+<tr><td width="50%"><a href="images/18-daikoku-cars-day.jpg"><img src="images/18-daikoku-cars-day.jpg" alt="Cars parked at Daikoku"></a><br>Cars parked at Daikoku</td><td width="50%"><a href="images/19-shibaura-parking-night.jpg"><img src="images/19-shibaura-parking-night.jpg" alt="Shibaura parking area"></a><br>Shibaura parking area</td></tr>
+<tr><td width="50%"><a href="images/20-heiwa-parking-night.jpg"><img src="images/20-heiwa-parking-night.jpg" alt="Heiwajima parking area (lower)"></a><br>Heiwajima parking area (lower)</td><td width="50%"><a href="images/21-heiwa-upper-parking-night.jpg"><img src="images/21-heiwa-upper-parking-night.jpg" alt="Heiwajima parking area (upper)"></a><br>Heiwajima parking area (upper)</td></tr>
 </table>
 
 Shapes, textures, positions and lamps come from the game. Lit windows, sky, haze, water, exposure and glow are our approximation. Shadows, reflections and moving cars are missing. The game itself takes place only at night; the daytime pictures are there to show the scenery better. Point numbers count the rows of each route in [`routes.csv`](data/routes.csv), starting from 0.

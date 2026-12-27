@@ -70,24 +70,7 @@ Começo dos nomes, pelo que observamos: `SMsr_` pistas e estruturas, `SMsb_` pr�
 
 ## Os estacionamentos (PA)
 
-Cada estacionamento é um mapa pequeno, com a própria cópia dos arredores. [`parking_pieces.csv`](../map/data/parking_pieces.csv) traz as peças e [`parking_lights.csv`](../map/data/parking_lights.csv), as luzes:
-
-| `area` | Peças | Modelos | Luzes | Coordenadas |
-|---|---|---|---|---|
-| `daikoku` | 766 | 287 | 425 | As mesmas da via expressa |
-| `tatsumi` | 213 | 177 | 198 | As mesmas |
-| `shibaura` | 207 | 185 | 118 | As mesmas |
-| `heiwa` | 4.277 | 294 | 76 | As mesmas |
-| `heiwaUP` | 395 | 266 | 143 | As mesmas |
-| `hakozaki` | 106 | 21 | 142 | **Origem própria** |
-
-A maior parte das peças de `heiwa` são cópias de grama e arbustos. Em Daikoku, 212 peças são carros parados e as rodas deles.
-
-**Não carregue um estacionamento por cima da via expressa:** boa parte do cenário é igual nos dois e ficaria em dobro. Use `AREA = "daikoku"` no [`rebuild_in_blender.py`](../map/scripts/rebuild_in_blender.py), ou `--area daikoku` no [`render_preview.py`](../map/scripts/render_preview.py), para ver um deles sozinho.
-
-Ficaram de fora: as pessoas, os carros que aparecem nas cenas, 35 manchas de sombra sob os carros de Daikoku, um cubo simples e dois caminhões gravados sem modelo.
-
-![Estacionamento de Daikoku](../map/images/14-daikoku-parking-night.jpg)
+Os seis estacionamentos são mapas separados e não devem ser carregados por cima da via expressa. Eles têm [uma página própria](estacionamentos.md).
 
 ## Como remontar o mapa
 
@@ -200,7 +183,7 @@ Conferido:
 - Os giros das luzes de túnel acompanham a direção da pista, o que confirma o sentido do `yaw`.
 - A conta de conversão para o Blender foi testada com 500 giros sorteados.
 - O [`extract_models.py`](../map/scripts/extract_models.py) foi rodado do começo ao fim na versão Steam: 4.539 modelos e todas as suas texturas, sem falhas. Os modelos dos estacionamentos foram convertidos depois, também sem falhas.
-- 18 imagens do mapa remontado foram desenhadas com os modelos extraídos, [`placements.csv`](../map/data/placements.csv) e [`lights.csv`](../map/data/lights.csv). Pistas, placas, prédios e árvores ficaram no lugar, e as placas ficaram legíveis, sem espelhar.
+- 21 imagens do mapa remontado foram desenhadas com os modelos extraídos, [`placements.csv`](../map/data/placements.csv) e [`lights.csv`](../map/data/lights.csv). Pistas, placas, prédios e árvores ficaram no lugar, e as placas ficaram legíveis, sem espelhar.
 - [`extract_map_data.py`](../map/scripts/extract_map_data.py) rodou do começo ao fim na versão da Steam e deu as mesmas tabelas que estão na pasta `data`.
 
 Falta ou não foi testado:
