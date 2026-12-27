@@ -11,7 +11,7 @@ from tkinter import filedialog
 
 import customtkinter as ctk
 
-from utils import i18n, paths, updates
+from utils import i18n, orbit, paths, updates
 from utils.i18n import t, tr
 from utils.save_file import SaveChangedError, SaveError, SaveFile, find_saves, game_running
 
@@ -23,7 +23,7 @@ from .kit import BODY, BOLD, C, TITLE, Btn, Paint, Text, frame, line, popup
 from .opponents import Opponents
 from .player import Player, Unlocks
 
-NAME, VERSION = "Shutoko Garage", "1.1.0"
+NAME, VERSION = "Shutoko Garage", "1.1.1"
 AREAS = (("garage", "Garage", Garage), ("catalog", "Cars of the game", Catalog), ("opponents", "Opponents", Opponents),
          ("player", "Player", Player), ("unlocks", "Unlocks", Unlocks))
 
@@ -221,6 +221,14 @@ class App(ctk.CTk):
         i18n.set_pref("theme", mode)
         self._theme_text()
 
+    def switch_downloads(self) -> None:
+        """Whether the pictures that turn the cars are downloaded. The ones already in the folder go on working."""
+        orbit.allow(not orbit.allowed())
+        look = self.areas["garage"].pages.get("look") if "garage" in self.areas else None
+        if look is not None:
+            look.car_view.table.renew()
+        self.say(tr("360° downloads are on.") if orbit.allowed() else tr("360° downloads are off. The cars already downloaded still turn."))
+
     def switch_language(self) -> None:
         car = self.areas["garage"].car if "garage" in self.areas else None
         i18n.set_language(i18n.next_language(), remember=True)
@@ -263,6 +271,7 @@ class App(ctk.CTk):
         other = i18n.LANGUAGES[i18n.next_language()]
         if not self.theme.winfo_manager():
             items.append((self._theme_name(), self.switch_theme))
+        items.append((tr("Turn off 360° downloads") if orbit.allowed() else tr("Turn on 360° downloads"), self.switch_downloads))
         items += [(t("Language: {name}", name=other), self.switch_language), (tr("Credits"), lambda: Credits(self, VERSION))]
         popup(self.more, items, 280)
 

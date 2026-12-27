@@ -23,10 +23,11 @@ import zipfile
 import zlib
 from math import cos, hypot, radians, sin
 
-from . import car_views, paths
+from . import car_views, i18n, paths
 
 SITE = "https://github.com/Ledzpg/shutoko-garage/releases/download/360-v1/"
 FOLDER = "giro360"
+PREF = "download360"
 KEEP = 900_000_000                           # bytes of cars that stay in the folder: the ones not seen for longer go first
 AROUND = tuple(sorted({*range(0, 360, 12), 90, 270}))        # the angles there are pictures of: 0 is the left side, 90 the rear, 270 the front
 RISE, HIGHEST = 15, 75                       # degrees between the heights, and the last one before the one from above
@@ -71,6 +72,20 @@ def ready(code: str) -> bool:
         return offered(code) and os.path.getsize(path(code)) == files()[car_views.file_of(code)][0]
     except OSError:
         return False
+
+
+def megabytes(code: str) -> int:
+    """What there is to download for a car."""
+    return max(1, round(files()[car_views.file_of(code)][0] / 1e6))
+
+
+def allowed() -> bool:
+    """Whether the pictures may be downloaded: it can be turned off in the menu of the program."""
+    return i18n.get_pref(PREF) != "off"
+
+
+def allow(yes: bool) -> None:
+    i18n.set_pref(PREF, "on" if yes else "off")
 
 
 def _tidy(keep: str) -> None:

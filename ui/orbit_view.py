@@ -254,6 +254,9 @@ class Turntable(Paint):
                 self.ready, self.note = True, tr("Drag the car to turn it.")
             except (OSError, ValueError, KeyError, zipfile.BadZipFile):
                 pass
+        elif orbit.offered(code) and not orbit.allowed():
+            self.getting = None
+            self.note = t("To turn this car, turn on the 360° downloads in the More menu ({n} MB for this car).", n=orbit.megabytes(code))
         elif orbit.offered(code) and self.getting != code:
             self.getting, self.state = code, 0.0
             threading.Thread(target=self._fetch, args=(code,), daemon=True).start()
@@ -261,8 +264,14 @@ class Turntable(Paint):
             self.note = self._how()
             self._watch()
 
+    def renew(self) -> None:
+        """The downloads were turned on or off."""
+        if self.design is not None and self.car is None:
+            self._open()
+            self.told()
+
     def _how(self) -> str:
-        return t("Downloading the pictures to turn this car: {n}%", n=int(100 * self.state)) if self.state is not None else ""
+        return t("Downloading the pictures to turn this car ({size} MB): {n}%", size=orbit.megabytes(self.getting), n=int(100 * self.state)) if self.state is not None else ""
 
     def _fetch(self, code) -> None:
         def progress(share) -> None:
