@@ -235,7 +235,28 @@ def attached_to(b, is_mesh):
     return struct.unpack_from("<i", b, at)[0]
 
 
-def scenery(content, out):
+SLOTS = {}                                                    # original materials of each model
+
+
+def new_materials(p, b, package, files):
+    """Materials this piece uses instead of the ones of its model: "slot=material; ...", or "" when nothing changes."""
+    present, zero, at = read_header(b)
+    if 42 not in present or 42 in zero:
+        return ""
+    for s in (s for s in present if s < 42 and s not in zero):
+        if s not in (4, 22):
+            raise ValueError(f"property {s} before the materials")
+        at += 4 if s == 4 else 1
+    refs = struct.unpack_from(f"<{struct.unpack_from('<i', b, at)[0]}i", b, at + 4)
+    found = {i: p.imported(ref)[1] for i, ref in enumerate(refs) if ref < 0}
+    if found and package not in SLOTS:
+        base = files.get(package.lower())
+        SLOTS[package] = em.read_mesh(base)[5] if base else []
+    # a slot the model does not have, or that gets the material it already had, changes nothing
+    return "; ".join(f"{i}={m}" for i, m in found.items() if i < len(SLOTS[package]) and m != SLOTS[package][i])
+
+
+def scenery(content, out, files):
     """Returns the position of every actor, which the lights need."""
     pieces, points, actors, unread, hidden = [], [], {}, Counter(), 0
     for path in sorted(glob.glob(str(content / "ITSB/Maps/Course/**/*.umap"), recursive=True)):
@@ -263,7 +284,9 @@ def scenery(content, out):
                     if ref < 0 and not is_visible(b):
                         hidden += 1                          # old helper pieces the game never shows
                     elif ref < 0:
-                        pieces.append((p.ref(ref), p.imported(ref)[1], *r3(location), *r3(rotation), *r3(scale)))
+                        package = p.imported(ref)[1]
+                        pieces.append((p.ref(ref), package, *r3(location), *r3(rotation), *r3(scale),
+                                       new_materials(p, b, package, files)))
                 continue
             owner = p.exports[export[1] - 1] if export[1] > 0 else None
             actor = class_of(p, owner) if owner else ""
@@ -276,11 +299,11 @@ def scenery(content, out):
     print(f"  {hidden} pieces saved as invisible were left out")
     where = ["x_cm", "y_cm", "z_cm", "pitch", "yaw", "roll", "scale_x", "scale_y", "scale_z"]
     pieces = sorted(set(pieces))
-    write_csv(out, "placements.csv", ["model", "package", *where], pieces)
+    write_csv(out, "placements.csv", ["model", "package", *where, "materials"], pieces)
     count = defaultdict(lambda: [0, 0])
     for row in pieces:
         count[row[:2]][0] += 1
-        count[row[:2]][1] += row[2:] == (0, 0, 0, 0, 0, 0, 1, 1, 1)
+        count[row[:2]][1] += row[2:11] == (0, 0, 0, 0, 0, 0, 1, 1, 1)
     write_csv(out, "models.csv", ["model", "package", "count", "count_untransformed"], [[*k, *v] for k, v in sorted(count.items())])
     write_csv(out, "points.csv", ["class", "description", *where], sorted(set(points)))
     return actors
@@ -397,9 +420,10 @@ def object_pieces(content, out, files, actors):
             location, rotation, scale = actors[level, owner[2]]
             base = matrix(*rotation)
             rows.append([cls[:-2], when, name, package, *r3(np.array(location) + base @ (np.array(shift) * scale)),
-                         *r3(angles(base @ matrix(*turn))), *r3(np.array(scale) * size)])
+                         *r3(angles(base @ matrix(*turn))), *r3(np.array(scale) * size),
+                         new_materials(p, export[3], package, files)])
     write_csv(out, "object_pieces.csv", ["object", "shown", "model", "package", "x_cm", "y_cm", "z_cm", "pitch", "yaw", "roll",
-                                         "scale_x", "scale_y", "scale_z"], sorted(rows))
+                                         "scale_x", "scale_y", "scale_z", "materials"], sorted(rows))
     return sorted({row[3] for row in rows})
 
 
@@ -483,20 +507,21 @@ def parking(content, out, files):
                     hidden[area] += 1                        # invisible walls, and pieces turned off
                     continue
                 turn, location, scale = place(index)
-                pieces.append((area, *model, *r3(location), *r3(angles(turn)), *r3(scale)))
+                pieces.append((area, *model, *r3(location), *r3(angles(turn)), *r3(scale),
+                               new_materials(p, export[3], model[1], files)))
             elif kind == "FoliageInstancedStaticMeshComponent":
                 ref, copies = instances(p, export)
                 for m in copies:
                     scale = np.linalg.norm(m[:3, :3], axis=1)
                     turn = (m[:3, :3] / scale[:, None]).T
-                    pieces.append((area, p.ref(ref), p.imported(ref)[1], *r3(m[3, :3]), *r3(angles(turn)), *r3(scale)))
+                    pieces.append((area, p.ref(ref), p.imported(ref)[1], *r3(m[3, :3]), *r3(angles(turn)), *r3(scale), ""))
         nowhere = (0, 0, 0), (0, 0, 0), (1, 1, 1)
         rows += [[area, *row] for row in read(p, lambda name: actors.get(name, nowhere), skipped)]
     if skipped:
         print("  parking areas, left out:", dict(skipped))
     print("  parking areas, invisible pieces left out:", dict(hidden))
     write_csv(out, "parking_pieces.csv", ["area", "model", "package", "x_cm", "y_cm", "z_cm", "pitch", "yaw", "roll",
-                                          "scale_x", "scale_y", "scale_z"], sorted(set(pieces)))
+                                          "scale_x", "scale_y", "scale_z", "materials"], sorted(set(pieces)))
     write_csv(out, "parking_lights.csv", ["area", *LIGHT_COLUMNS], rows)
     return sorted({row[2] for row in pieces})
 
@@ -766,6 +791,11 @@ def surfaces(content, out, files, models):
             for i, x in enumerate(p.imports):
                 if x[0] in ("Material", "MaterialInstanceConstant"):
                     used[p.imported(-i - 1)[1]].add(model)
+    for name in ("placements.csv", "object_pieces.csv", "parking_pieces.csv"):       # materials changed on single pieces
+        with open(out / name, encoding="utf-8", newline="") as f:
+            for row in csv.DictReader(f):
+                for change in filter(None, row["materials"].split("; ")):
+                    used[change.split("=")[1]].add(row["package"])
     rows, uses = [], Counter()
     for package in sorted(used):
         if package.lower() not in files:
@@ -929,7 +959,7 @@ def main():
         raise SystemExit("Run extract_models.py first, with the same --out folder.")
     print("Step 2: reading the map", flush=True)
     roads(content, data)
-    actors = scenery(content, data)
+    actors = scenery(content, data, files)
     lights(content, data, files, actors)
     with open(data / "models.csv", encoding="utf-8", newline="") as f:
         models = [row["package"] for row in csv.DictReader(f)]

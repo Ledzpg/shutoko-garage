@@ -5,7 +5,7 @@
 | Item | Quantidade |
 |---|---|
 | Modelos | 4.667 (9,1 milhões de triângulos, 12,7 milhões de vértices) |
-| Materiais | 2.308, feitos sobre 61 materiais mestres (cerca de 20 deles só nos estacionamentos, quase todos dos carros parados em Daikoku) |
+| Materiais | 2.326, feitos sobre 63 materiais mestres (cerca de 20 deles só nos estacionamentos, quase todos dos carros parados em Daikoku) |
 | Texturas | 2.425 |
 
 O **material mestre** contém o shader. Cada material (instância) só preenche os valores: quais texturas, quais cores, quais números. Para refazer o visual, crie um shader por mestre e alimente com [`materials.csv`](../map/data/materials.csv).
@@ -81,7 +81,25 @@ Ou seja, um `mul_rough` acima de 1 leva a superfície em direção ao totalmente
 
 ## Valores padrão
 
-Um material só guarda o que é diferente do mestre. O [`masters.csv`](../map/data/masters.csv) tem o que vale para o resto: 556 valores iniciais de 41 mestres (os dos carros não entram). Os mais comuns são `mul_rough` 0,7, `mul_metal` 0, `normal_intensity` 1, `mul_color` branco e `mul_emi` 1. Quando falta a `tex_other`, o mestre usa branco liso. Os dois mestres de colisão e o do espelho não têm parâmetros.
+Um material só guarda o que é diferente do mestre. O [`masters.csv`](../map/data/masters.csv) tem o que vale para o resto: 571 valores iniciais de 42 mestres (os dos carros não entram). Os mais comuns são `mul_rough` 0,7, `mul_metal` 0, `normal_intensity` 1, `mul_color` branco e `mul_emi` 1. Quando falta a `tex_other`, o mestre usa branco liso. Os dois mestres de colisão e o do espelho não têm parâmetros.
+
+## Materiais trocados em peças específicas
+
+Uma peça do mapa pode usar materiais diferentes dos do modelo dela. A coluna `materials` de [`placements.csv`](../map/data/placements.csv), [`object_pieces.csv`](../map/data/object_pieces.csv) e [`parking_pieces.csv`](../map/data/parking_pieces.csv) lista essas trocas como `posição=material`, contando os materiais do modelo a partir de 0. Vazia quer dizer que nada muda.
+
+É raro. Na via expressa:
+
+| Peça | Quantidade | O que muda |
+|---|---|---|
+| `SM_COM_car_A` (carros parados) | 7 | Pintura: 5 brancos, 2 pretos |
+| `SM_stop_fL_10_`, `SM_stop_fR_10_` (bloqueios) | 5 | Seta 10 vezes mais fraca, para túneis |
+| `SM_PAdaikoku_tower` | 1 | A versão iluminada da torre |
+| `SMef_k2_009_lamps` | 1 | Cor do clarão em volta das lâmpadas |
+| `SMsb_ps3_C1_BUIL_aka_001A_Rtcube` | 1 | Outro desenho de janelas |
+
+Nos estacionamentos são 171: 140 rodas, 25 carros e a torre em Daikoku, duas janelas em Hakozaki, duas peças em Shibaura e uma em Heiwa. Outras 15 peças da via expressa gravam uma "troca" pelo material que já tinham, então ficaram de fora.
+
+O [`extract_models.py`](../map/scripts/extract_models.py) salva mais um `.glb` para cada combinação, com `@` e um código no fim do nome, e os outros programas escolhem o certo.
 
 ## Principais materiais mestres
 
@@ -95,7 +113,7 @@ Um material só guarda o que é diferente do mestre. O [`masters.csv`](../map/da
 | `Masr_ImpMask` | 125 | 1.926 | Cercas e outras partes recortadas |
 | `MaPA_ImpBase` | 26 | 1.776 | Acostamentos, meios-fios, chão dos estacionamentos |
 | `M_NightBuildingA` | 470 | 1.473 | Prédios com salas falsas |
-| `Masr_Imptnl` | 60 | 1.092 | Paredes e lâmpadas de túnel |
+| `Masr_Imptnl` | 61 | 1.093 | Paredes e lâmpadas de túnel |
 | `MaPA_line` | 5 | 1.072 | Faixas da pista |
 | `Masr_ImpKanban` | 392 | 868 | Placas |
 | `Masb_ImpMask` | 32 | 853 | Partes recortadas de prédios |

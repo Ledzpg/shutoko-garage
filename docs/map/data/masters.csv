@@ -433,6 +433,21 @@ Masr_ImpBase_shadow,texture,tex_other,Tdf_liner_100
 Masr_ImpBase_shadow,texture,tex_emi,Tdf_sRGB_black
 Masr_ImpBase_shadow,texture,tex_color,Tdf_sRGB_black
 Masr_ImpBase_shadow,texture,tex_shadow,Tdf_sRGB_alfa
+Masr_ImpBase_tower,number,mul_metal,0
+Masr_ImpBase_tower,number,mul_rough,0.7
+Masr_ImpBase_tower,number,normal_intensity,1
+Masr_ImpBase_tower,number,Uscale,1
+Masr_ImpBase_tower,number,Vscale,1
+Masr_ImpBase_tower,number,Ushift,0
+Masr_ImpBase_tower,number,Vshift,0
+Masr_ImpBase_tower,color,mul_emi,"(1, 1, 1, 1)"
+Masr_ImpBase_tower,color,mul_color,"(1, 1, 1, 1)"
+Masr_ImpBase_tower,color,Color_TowerLight,"(0, 0, 0, 1)"
+Masr_ImpBase_tower,texture,tex_color,Tdf_sRGB_alfa
+Masr_ImpBase_tower,texture,tex_normal,Tdf_normal
+Masr_ImpBase_tower,texture,tex_other,Tdf_liner_100
+Masr_ImpBase_tower,texture,tex_emi,Tdf_sRGB_black
+Masr_ImpBase_tower,texture,Tex_TowerLight,Black
 Masr_ImpKanban,number,Range,15000
 Masr_ImpKanban,number,FacingSharpness,4
 Masr_ImpKanban,number,ConeSharpness,100

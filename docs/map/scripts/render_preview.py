@@ -30,7 +30,7 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 from extract_models import SECOND_UV
-from rebuild_in_blender import blender_matrix
+from rebuild_in_blender import blender_matrix, variant
 
 DATA = Path(__file__).resolve().parent.parent / "data"
 NEAR = .1
@@ -301,10 +301,11 @@ def render(export, camera, target, day, output, width=1600, height=900, sharp=2,
         far = 15000 if r["model"].startswith("Tokyo_") else plants      # the two towers are seen from afar
         if moved and (np.linalg.norm(away) > far or away @ ahead < -15):
             continue
-        if r["package"] not in models:
-            path = export / "models" / (r["package"] + ".glb")
-            models[r["package"]] = Model(path) if path.exists() else None
-        model = models[r["package"]]
+        file = variant(r["package"], r["materials"])
+        if file not in models:
+            path = export / "models" / (file + ".glb")
+            models[file] = Model(path) if path.exists() else None
+        model = models[file]
         if model is None:
             continue
         if not moved:
@@ -333,11 +334,17 @@ def render(export, camera, target, day, output, width=1600, height=900, sharp=2,
             uv = np.concatenate([model.array(part["attributes"][f"TEXCOORD_{c}"])[index].astype("f8") for c in channels], -1)
             q, uv, flat = clip_near(q[keep], uv[keep], flat[keep])
             flat = flat / np.maximum(np.linalg.norm(flat, axis=1, keepdims=True), 1e-9)
-            base = picture(model, look["baseColorTexture"]) if "baseColorTexture" in look else plain
+            if "baseColorTexture" in look:
+                base = picture(model, look["baseColorTexture"])
+            elif master == "M_Car_BodyPaint":
+                paint = tuple(round(255 * v ** (1 / 2.2)) for v in look["baseColorFactor"][:3])
+                base = pictures.setdefault(paint, mipmaps(Image.new("RGBA", (1, 1), (*paint, 255))))
+            else:
+                base = plain
             light, strength = NO_PICTURE, 0.
             if "emissiveTexture" in material:
                 light = picture(model, material["emissiveTexture"])
-                strength = (1. if "Win" in master else 3. if "tnl" in master or "Anim" in master
+                strength = (.6 if "tower" in master else 1. if "Win" in master else 3. if "tnl" in master or "Anim" in master
                             else .8 if "Kanban" in master else 1.5)
             screen = np.stack([width / 2 + focal * q[..., 0] / q[..., 2], height / 2 - focal * q[..., 1] / q[..., 2]], -1)
             rooms = sum(map(ord, material["name"])) + 1 if master == "M_NightBuildingA" else 0

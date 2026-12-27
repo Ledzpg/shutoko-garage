@@ -40,7 +40,9 @@ Nas árvores, a cor é multiplicada por (1,2; 1,061; 0,678), o que deixa as folh
 
 `SM_COM_car_A` (9 peças, escala 0,9) e oito caminhões, `SM_COM_Ytruck_A` a `_H` (34 peças, escala de 1,0 a 1,2). São muito simples, menos de 5.000 triângulos somando os nove, com os detalhes desenhados na textura.
 
-No estacionamento de Daikoku há também 212 peças de carros detalhados: sete carros do próprio jogo, com as rodas em peças separadas. A pintura deles usa os shaders dos carros do jogador, que não convertemos, então saem em cinza.
+No estacionamento de Daikoku há também 212 peças de carros detalhados: sete carros do próprio jogo, com as rodas em peças separadas. A pintura deles usa os shaders dos carros do jogador. Nossos programas aproveitam só a cor (`BaseColor`), sem brilho nem flocos metálicos, e os vidros saem em cinza.
+
+![Carros parados em Daikoku](../map/images/18-daikoku-cars-day.jpg)
 
 Os carros simples usam `MaPA_car_col`:
 
@@ -48,7 +50,17 @@ Os carros simples usam `MaPA_car_col`:
 |---|---|---|---|
 | `Misr_PA_car_WH` | (1; 1; 1) | 0,85 | 0,5 |
 | `Misr_PA_car_BK` | (0,245; 0,245; 0,245) | 0,85 | 0,3 |
+| `Misr_PA_car_BL` | (0; 0; 1) | 0,85 | 0,3 |
 | `Misr_PA_car_RD` | (1; 0; 0,084) | 0,85 | 1,0 |
+
+A pintura, lida no shader compilado (`Param_light` vale 1 e `Param_shadow` 0 quando o material não diz outra coisa):
+
+```
+pintura = (mask.B + Param_shadow) * body_color * (mask.G * Param_light + body_color)
+cor = pintura + mask.R * (tex_color - pintura)
+```
+
+`mask` é a `Tsr_COM_car_c` e `tex_color` é a `Tsr_COM_car`: onde o vermelho da máscara é 1 (vidros, faróis, placas), a imagem aparece como é.
 
 ## Água
 

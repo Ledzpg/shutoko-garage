@@ -78,12 +78,12 @@ ITSB/ArtAssets/Models/Car/Body/Toyota/GRS184/Textures/T_GRS184_Glass_Color,PF_DX
 ITSB/ArtAssets/Models/Car/Body/Toyota/GRS184/Textures/T_GRS184_Glass_Normal,PF_BC5,1024,1024,1
 ITSB/ArtAssets/Models/Car/Body/Toyota/GRS184/Textures/T_GRS184_UnderShadow_Base,PF_DXT1,512,512,0
 ITSB/ArtAssets/Models/Car/Body/Toyota/GRS184/Textures/T_UnderShadowTmp,PF_DXT1,512,512,0
-ITSB/ArtAssets/Models/Car/Wheel/YOKOHAMA/GTBE/Textures/T_GTBE_Wheel_00_Base,PF_DXT5,512,512,1
-ITSB/ArtAssets/Models/Car/Wheel/YOKOHAMA/GTBE/Textures/T_GTBE_Wheel_00_Metal,PF_DXT1,256,256,1
-ITSB/ArtAssets/Models/Car/Wheel/YOKOHAMA/GTBE/Textures/T_GTBE_Wheel_01_Base,PF_DXT5,512,512,0
-ITSB/ArtAssets/Models/Car/Wheel/YOKOHAMA/GTBE/Textures/T_GTBE_Wheel_02_Base,PF_DXT5,512,512,0
-ITSB/ArtAssets/Models/Car/Wheel/YOKOHAMA/GTBE/Textures/T_GTBE_Wheel_03_Base,PF_DXT5,512,512,0
-ITSB/ArtAssets/Models/Car/Wheel/YOKOHAMA/GTBE/Textures/T_GTBE_Wheel_04_Base,PF_DXT5,512,512,0
+ITSB/ArtAssets/Models/Car/Wheel/YOKOHAMA/GTBE/Textures/T_GTBE_Wheel_00_Base,PF_DXT5,512,512,2
+ITSB/ArtAssets/Models/Car/Wheel/YOKOHAMA/GTBE/Textures/T_GTBE_Wheel_00_Metal,PF_DXT1,256,256,6
+ITSB/ArtAssets/Models/Car/Wheel/YOKOHAMA/GTBE/Textures/T_GTBE_Wheel_01_Base,PF_DXT5,512,512,1
+ITSB/ArtAssets/Models/Car/Wheel/YOKOHAMA/GTBE/Textures/T_GTBE_Wheel_02_Base,PF_DXT5,512,512,1
+ITSB/ArtAssets/Models/Car/Wheel/YOKOHAMA/GTBE/Textures/T_GTBE_Wheel_03_Base,PF_DXT5,512,512,1
+ITSB/ArtAssets/Models/Car/Wheel/YOKOHAMA/GTBE/Textures/T_GTBE_Wheel_04_Base,PF_DXT5,512,512,1
 ITSB/ArtAssets/Models/Course/ACOMMON/MK/tex/Tmk_5ZIGEN,PF_DXT1,2048,1516,1
 ITSB/ArtAssets/Models/Course/ACOMMON/MK/tex/Tmk_ARTISANSPIRITS,PF_DXT1,2048,512,1
 ITSB/ArtAssets/Models/Course/ACOMMON/MK/tex/Tmk_Abflug,PF_DXT1,2048,1024,1
@@ -152,7 +152,7 @@ ITSB/ArtAssets/Models/Course/ACOMMON/Tex_def/Tdf_liner_black,PF_DXT1,64,64,0
 ITSB/ArtAssets/Models/Course/ACOMMON/Tex_def/Tdf_liner_falloff_0,PF_DXT5,512,512,0
 ITSB/ArtAssets/Models/Course/ACOMMON/Tex_def/Tdf_liner_falloff_1,PF_DXT1,512,512,0
 ITSB/ArtAssets/Models/Course/ACOMMON/Tex_def/Tdf_liner_falloff_2,PF_DXT1,512,512,0
-ITSB/ArtAssets/Models/Course/ACOMMON/Tex_def/Tdf_normal,PF_BC5,64,64,89
+ITSB/ArtAssets/Models/Course/ACOMMON/Tex_def/Tdf_normal,PF_BC5,64,64,90
 ITSB/ArtAssets/Models/Course/ACOMMON/Tex_def/Tdf_sRGB_100,PF_DXT1,64,64,46
 ITSB/ArtAssets/Models/Course/ACOMMON/Tex_def/Tdf_sRGB_50,PF_DXT1,64,64,69
 ITSB/ArtAssets/Models/Course/ACOMMON/Tex_def/Tdf_sRGB_alfa,PF_DXT5,64,64,0
@@ -207,7 +207,7 @@ ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/tex/PA_tatsumi_yane04,PF_DXT1,128,12
 ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/tex/PA_tatsumi_yaneparts_huti,PF_DXT1,128,128,1
 ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/tex/PA_tatsumi_yuka01,PF_DXT1,64,64,1
 ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/tex/PA_tatsumi_zihan_ami,PF_DXT1,64,128,1
-ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/tex/Tsr_PA_siba_komono01_m,PF_DXT5,1024,1024,1
+ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/tex/Tsr_PA_siba_komono01_m,PF_DXT5,1024,1024,2
 ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/tex/Tsr_PA_tatsumi_toilet,PF_DXT1,1024,1024,1
 ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/tex/Tsr_PA_tatsumi_toilet_e,PF_DXT1,1024,1024,1
 ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/tex/ariake_RKJ_n_light,PF_DXT1,128,128,1
@@ -217,7 +217,7 @@ ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/tex/ariake_RKJ_o_parts,PF_BC7,1024,1
 ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/tex/ariake_RKJ_o_parts_e,PF_DXT1,1024,1024,1
 ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/tex/botom_s_02,PF_DXT1,512,256,2
 ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/tex/botom_s_04,PF_DXT1,256,256,2
-ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/tex/botom_u_09,PF_DXT1,256,256,2
+ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/tex/botom_u_09,PF_DXT1,256,256,3
 ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/tex/enseki_02,PF_DXT1,512,128,1
 ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/tex/enseki_03,PF_DXT1,512,128,1
 ITSB/ArtAssets/Models/Course/AREA_11go_ROAD/tex/enseki_04,PF_DXT1,2048,256,0
@@ -1440,8 +1440,8 @@ ITSB/ArtAssets/Models/Course/itsb_tex/ROAD/Tsr_PA_heiwajima_base01_n,PF_BC5,1024
 ITSB/ArtAssets/Models/Course/itsb_tex/ROAD/Tsr_PA_siba_kabe_out_m,PF_DXT1,512,1024,1
 ITSB/ArtAssets/Models/Course/itsb_tex/ROAD/Tsr_PA_siba_kabe_out_n,PF_BC5,512,1024,1
 ITSB/ArtAssets/Models/Course/itsb_tex/ROAD/Tsr_PA_siba_kanban,PF_DXT1,512,512,1
-ITSB/ArtAssets/Models/Course/itsb_tex/ROAD/Tsr_PA_siba_komono01,PF_BC7,1024,1024,1
-ITSB/ArtAssets/Models/Course/itsb_tex/ROAD/Tsr_PA_siba_komono01_e,PF_DXT1,512,512,1
+ITSB/ArtAssets/Models/Course/itsb_tex/ROAD/Tsr_PA_siba_komono01,PF_BC7,1024,1024,2
+ITSB/ArtAssets/Models/Course/itsb_tex/ROAD/Tsr_PA_siba_komono01_e,PF_DXT1,512,512,2
 ITSB/ArtAssets/Models/Course/itsb_tex/ROAD/Tsr_PA_siba_lord01,PF_DXT1,1024,1024,1
 ITSB/ArtAssets/Models/Course/itsb_tex/ROAD/Tsr_PA_siba_lord01_m,PF_DXT1,1024,1024,1
 ITSB/ArtAssets/Models/Course/itsb_tex/ROAD/Tsr_PA_siba_lord01_n,PF_BC5,1024,1024,1
@@ -1477,7 +1477,7 @@ ITSB/ArtAssets/Models/Course/itsb_tex/ROAD/Tsr_botom_u_02_m,PF_DXT1,256,512,1
 ITSB/ArtAssets/Models/Course/itsb_tex/ROAD/Tsr_botom_u_05_m,PF_DXT1,256,512,1
 ITSB/ArtAssets/Models/Course/itsb_tex/ROAD/Tsr_botom_u_06_m,PF_DXT1,256,512,1
 ITSB/ArtAssets/Models/Course/itsb_tex/ROAD/Tsr_botom_u_07_m,PF_DXT1,256,512,1
-ITSB/ArtAssets/Models/Course/itsb_tex/ROAD/Tsr_botom_u_09_e,PF_DXT1,256,256,2
+ITSB/ArtAssets/Models/Course/itsb_tex/ROAD/Tsr_botom_u_09_e,PF_DXT1,256,256,3
 ITSB/ArtAssets/Models/Course/itsb_tex/ROAD/Tsr_botom_u_10_m,PF_DXT1,256,256,1
 ITSB/ArtAssets/Models/Course/itsb_tex/ROAD/Tsr_br_iwaibashi_fence_01_m,PF_DXT1,512,512,1
 ITSB/ArtAssets/Models/Course/itsb_tex/ROAD/Tsr_br_kameibashi_top02_m,PF_DXT1,256,256,1
@@ -1492,7 +1492,7 @@ ITSB/ArtAssets/Models/Course/itsb_tex/ROAD/Tsr_com_concA_m,PF_DXT1,512,512,1
 ITSB/ArtAssets/Models/Course/itsb_tex/ROAD/Tsr_com_concB_m,PF_DXT1,512,512,123
 ITSB/ArtAssets/Models/Course/itsb_tex/ROAD/Tsr_com_green_m,PF_DXT1,128,128,14
 ITSB/ArtAssets/Models/Course/itsb_tex/ROAD/Tsr_com_metalA_m,PF_DXT1,256,256,46
-ITSB/ArtAssets/Models/Course/itsb_tex/ROAD/Tsr_com_metalB_m,PF_DXT1,256,256,39
+ITSB/ArtAssets/Models/Course/itsb_tex/ROAD/Tsr_com_metalB_m,PF_DXT1,256,256,40
 ITSB/ArtAssets/Models/Course/itsb_tex/ROAD/Tsr_com_tekkotsu_c,PF_DXT1,1024,1024,1
 ITSB/ArtAssets/Models/Course/itsb_tex/ROAD/Tsr_com_tekkotsu_m,PF_DXT1,1024,1024,1
 ITSB/ArtAssets/Models/Course/itsb_tex/ROAD/Tsr_com_wall_n,PF_BC5,4096,4096,47
@@ -2143,9 +2143,9 @@ ITSB/ArtAssets/Models/Pa/tex/Tsr_PAdaikoku_obj_n,PF_BC5,1024,1024,1
 ITSB/ArtAssets/Models/Pa/tex/Tsr_PAdaikoku_road_c,PF_DXT1,1024,1024,1
 ITSB/ArtAssets/Models/Pa/tex/Tsr_PAdaikoku_road_m,PF_DXT1,1024,1024,1
 ITSB/ArtAssets/Models/Pa/tex/Tsr_PAdaikoku_road_n,PF_BC5,1024,1024,1
-ITSB/ArtAssets/Models/Pa/tex/Tsr_PAdaikoku_tower,PF_DXT1,1024,2048,1
-ITSB/ArtAssets/Models/Pa/tex/Tsr_PAdaikoku_towerLgt_e,PF_B8G8R8A8,256,256,0
-ITSB/ArtAssets/Models/Pa/tex/Tsr_PAdaikoku_tower_m,PF_DXT1,1024,2048,1
+ITSB/ArtAssets/Models/Pa/tex/Tsr_PAdaikoku_tower,PF_DXT1,1024,2048,2
+ITSB/ArtAssets/Models/Pa/tex/Tsr_PAdaikoku_towerLgt_e,PF_B8G8R8A8,256,256,1
+ITSB/ArtAssets/Models/Pa/tex/Tsr_PAdaikoku_tower_m,PF_DXT1,1024,2048,2
 ITSB/ArtAssets/Models/Pa/tex/Tsr_PAdaikoku_wall,PF_DXT1,2048,2048,1
 ITSB/ArtAssets/Models/Pa/tex/Tsr_PAdaikoku_wall_e,PF_DXT1,2048,2048,1
 ITSB/ArtAssets/Models/Pa/tex/Tsr_PAdaikoku_wall_m,PF_DXT1,2048,2048,1
@@ -2175,7 +2175,7 @@ ITSB/ArtAssets/Models/Pa/tex/Tt_PAchat00,PF_DXT5,336,152,0
 ITSB/ArtAssets/Models/Pa/tex/Tt_PAchat01,PF_DXT5,336,152,0
 ITSB/ArtAssets/Models/Pa/tex/Tt_PAhuman_info01,PF_DXT5,480,216,0
 ITSB/Maps/Course/Prototype/BP_stop/T_ext_PA_00,PF_BC7,1024,512,0
-ITSB/Maps/Course/Prototype/BP_stop/stop_arrow_00,PF_DXT5,64,64,1
+ITSB/Maps/Course/Prototype/BP_stop/stop_arrow_00,PF_DXT5,64,64,2
 ITSB/Maps/Course/Prototype/BP_stop/stop_back_00,PF_DXT5,256,256,1
 MS_AsphaltPatchV1/06_Asphalt_Patch_tjtmba1cw/tjtmba1cw_8K_Albedo,PF_DXT1,8192,8192,1
 MS_AsphaltPatchV1/06_Asphalt_Patch_tjtmba1cw/tjtmba1cw_8K_Normal,PF_BC5,8192,8192,1

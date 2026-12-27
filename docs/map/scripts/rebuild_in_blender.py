@@ -7,6 +7,7 @@
 Expects models with Z up and 1 unit = 1 metre once imported.
 """
 import csv
+import hashlib
 import math
 import re
 from pathlib import Path
@@ -18,6 +19,11 @@ AREA = ""                                        # a parking area instead of the
                                                  # "heiwaUP", "shibaura" or "tatsumi" (set FILTER to "" too)
 SHOWN = {"always"}                               # roadwork barriers: see the "shown" column of object_pieces.csv
 SKIP = "Models/Course/Colli/"                    # invisible collision walls; "" = keep them
+
+
+def variant(package, changes):
+    """File name of a model whose materials were changed on some pieces (the "materials" column of the tables)."""
+    return package + ("@" + hashlib.md5(changes.encode()).hexdigest()[:8] if changes else "")
 
 
 def blender_matrix(x, y, z, pitch, yaw, roll, sx, sy, sz):
@@ -84,7 +90,7 @@ def main():
                 continue
             if SKIP and SKIP in r["package"]:
                 continue
-            col = load(r["model"], r["package"])
+            col = load(r["model"], variant(r["package"], r.get("materials", "")))
             if col is None:
                 continue
             ob = bpy.data.objects.new(r["model"], None)

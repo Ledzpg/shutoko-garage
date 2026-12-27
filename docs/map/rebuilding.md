@@ -109,7 +109,7 @@ Use the numbers in [`placements.csv`](data/placements.csv) without converting th
 
 ## Extracting the models and textures
 
-[`extract_models.py`](scripts/extract_models.py) does everything: it opens the game archives, converts the 4,667 models of the map to `.glb` (4,472 of the scenery, 9 barriers and cameras, and 186 only used in the parking areas) and saves the textures they use as `.png`. The game files are only read, never changed.
+[`extract_models.py`](scripts/extract_models.py) does everything: it opens the game archives, converts the 4,667 models of the map to `.glb` (4,472 of the scenery, 9 barriers and cameras, and 186 only used in the parking areas), plus 24 versions of them with [other materials](textures-and-materials.md#materials-changed-on-single-pieces), and saves the textures they use as `.png`. The game files are only read, never changed.
 
 ### What you need
 
@@ -200,12 +200,11 @@ Checked:
 - The rotations of the tunnel lights follow the direction of the road, which confirms the direction of `yaw`.
 - The Blender conversion was tested with 500 random rotations.
 - [`extract_models.py`](scripts/extract_models.py) was run from start to finish on the Steam version: 4,539 models and all their textures, with no failures. The models of the parking areas were converted later, also with no failures.
-- 17 pictures of the rebuilt map were drawn with the extracted models, [`placements.csv`](data/placements.csv) and [`lights.csv`](data/lights.csv). Roads, signs, buildings and trees were in place, and the signs were readable, not mirrored.
+- 18 pictures of the rebuilt map were drawn with the extracted models, [`placements.csv`](data/placements.csv) and [`lights.csv`](data/lights.csv). Roads, signs, buildings and trees were in place, and the signs were readable, not mirrored.
 - [`extract_map_data.py`](scripts/extract_map_data.py) was run from start to finish on the Steam version. It gave the same tables that are in the `data` folder.
 
 Missing or not tested:
 
 - **[`rebuild_in_blender.py`](scripts/rebuild_in_blender.py) has not been run inside Blender.** Its steps were tested with a stand-in for Blender, and the positions with our own viewer, so start with a small area.
-- Material changes on specific pieces were not extracted.
 
 The data comes from the December 2026 version of the game. An update may change the map. This is fan-made reference material; the game and its models belong to their owners.

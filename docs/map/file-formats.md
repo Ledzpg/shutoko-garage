@@ -88,7 +88,7 @@ The location is relative to the object the light is attached to, so follow the c
 
 ## Pieces in the map
 
-In a `StaticMeshComponent`, 4 is the model, 157 the object it is attached to, 161, 162 and 163 the location, rotation and scale, 169 "visible" and 175 "hidden in the game". Grass and bushes painted in the editor are `FoliageInstancedStaticMeshComponent`: the model is property 39, and all the copies are in one list, with the size of each item (128), the count and one 4 × 4 matrix of `double` per copy.
+In a `StaticMeshComponent`, 4 is the model, 42 the changed materials (how many, then one reference per slot, 0 where nothing changes), 157 the object it is attached to, 161, 162 and 163 the location, rotation and scale, 169 "visible" and 175 "hidden in the game". Grass and bushes painted in the editor are `FoliageInstancedStaticMeshComponent`: the model is property 39, and all the copies are in one list, with the size of each item (128), the count and one 4 × 4 matrix of `double` per copy.
 
 ## Textures
 

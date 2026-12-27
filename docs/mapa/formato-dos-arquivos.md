@@ -88,7 +88,7 @@ A posição é relativa ao objeto a que a luz está presa, então siga a cadeia 
 
 ## Peças no mapa
 
-Em um `StaticMeshComponent`, 4 é o modelo, 157 o objeto a que está preso, 161, 162 e 163 a posição, a rotação e a escala, 169 "visível" e 175 "oculto no jogo". A grama e os arbustos pintados no editor são `FoliageInstancedStaticMeshComponent`: o modelo é a propriedade 39, e todas as cópias ficam em uma lista, com o tamanho de cada item (128), a quantidade e uma matriz 4 × 4 de `double` por cópia.
+Em um `StaticMeshComponent`, 4 é o modelo, 42 os materiais trocados (quantidade e uma referência por posição, 0 onde nada muda), 157 o objeto a que está preso, 161, 162 e 163 a posição, a rotação e a escala, 169 "visível" e 175 "oculto no jogo". A grama e os arbustos pintados no editor são `FoliageInstancedStaticMeshComponent`: o modelo é a propriedade 39, e todas as cópias ficam em uma lista, com o tamanho de cada item (128), a quantidade e uma matriz 4 × 4 de `double` por cópia.
 
 ## Texturas
 

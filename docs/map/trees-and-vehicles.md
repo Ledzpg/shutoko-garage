@@ -40,7 +40,9 @@ On the trees, the color is multiplied by (1.2, 1.061, 0.678), which makes the le
 
 `SM_COM_car_A` (9 pieces, scale 0.9) and eight trucks, `SM_COM_Ytruck_A` to `_H` (34 pieces, scale 1.0 to 1.2). They are very simple, under 5,000 triangles for all nine together, with a drawn-on texture.
 
-In the Daikoku parking area there are also 212 pieces of detailed cars: seven of the game's own cars, with the wheels as separate pieces. Their paint uses the shaders of the player's cars, which we did not convert, so they come out gray.
+In the Daikoku parking area there are also 212 pieces of detailed cars: seven of the game's own cars, with the wheels as separate pieces. Their paint uses the shaders of the player's cars. Our programs only take the color from it (`BaseColor`), without shine or flakes, and the windows come out gray.
+
+![Cars parked at Daikoku](images/18-daikoku-cars-day.jpg)
 
 The simple cars use `MaPA_car_col`:
 
@@ -48,7 +50,17 @@ The simple cars use `MaPA_car_col`:
 |---|---|---|---|
 | `Misr_PA_car_WH` | (1, 1, 1) | 0.85 | 0.5 |
 | `Misr_PA_car_BK` | (0.245, 0.245, 0.245) | 0.85 | 0.3 |
+| `Misr_PA_car_BL` | (0, 0, 1) | 0.85 | 0.3 |
 | `Misr_PA_car_RD` | (1, 0, 0.084) | 0.85 | 1.0 |
+
+The paint, read from the compiled shader (`Param_light` is 1 and `Param_shadow` 0 unless the material says otherwise):
+
+```
+paint = (mask.B + Param_shadow) * body_color * (mask.G * Param_light + body_color)
+color = paint + mask.R * (tex_color - paint)
+```
+
+`mask` is `Tsr_COM_car_c` and `tex_color` is `Tsr_COM_car`: where the red of the mask is 1 (windows, lamps, plates), the picture shows as it is.
 
 ## Water
 

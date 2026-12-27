@@ -5,7 +5,7 @@
 | Item | Amount |
 |---|---|
 | Models | 4,667 (9.1 million triangles, 12.7 million vertices) |
-| Materials | 2,308, built on 61 master materials (about 20 of them only in the parking areas, nearly all for the cars parked at Daikoku) |
+| Materials | 2,326, built on 63 master materials (about 20 of them only in the parking areas, nearly all for the cars parked at Daikoku) |
 | Textures | 2,425 |
 
 A **master material** holds the shader. Each material (material instance) only fills in its values: which textures, which colors, which numbers. To rebuild the look, make one shader per master and feed it from [`materials.csv`](data/materials.csv).
@@ -81,7 +81,25 @@ So a `mul_rough` above 1 pushes the surface towards fully rough instead of passi
 
 ## Default values
 
-A material only stores what is different from its master. [`masters.csv`](data/masters.csv) has what applies to the rest: 556 starting values of 41 masters (the car ones are not in it). The most common ones are `mul_rough` 0.7, `mul_metal` 0, `normal_intensity` 1, `mul_color` white and `mul_emi` 1. When `tex_other` is missing, the master uses plain white. The two collision masters and the mirror have no parameters.
+A material only stores what is different from its master. [`masters.csv`](data/masters.csv) has what applies to the rest: 571 starting values of 42 masters (the car ones are not in it). The most common ones are `mul_rough` 0.7, `mul_metal` 0, `normal_intensity` 1, `mul_color` white and `mul_emi` 1. When `tex_other` is missing, the master uses plain white. The two collision masters and the mirror have no parameters.
+
+## Materials changed on single pieces
+
+A piece on the map can use other materials than the ones of its model. The `materials` column of [`placements.csv`](data/placements.csv), [`object_pieces.csv`](data/object_pieces.csv) and [`parking_pieces.csv`](data/parking_pieces.csv) lists them as `slot=material`, counting the slots of the model from 0. Empty means nothing changes.
+
+It is rare. On the expressway:
+
+| Piece | Amount | What changes |
+|---|---|---|
+| `SM_COM_car_A` (parked cars) | 7 | Paint: 5 white, 2 black |
+| `SM_stop_fL_10_`, `SM_stop_fR_10_` (barriers) | 5 | Arrow 10 times dimmer, for tunnels |
+| `SM_PAdaikoku_tower` | 1 | The version of the tower that is lit up |
+| `SMef_k2_009_lamps` | 1 | Color of the glow around the lamps |
+| `SMsb_ps3_C1_BUIL_aka_001A_Rtcube` | 1 | Another pattern of windows |
+
+In the parking areas there are 171: 140 wheels, 25 cars and the tower at Daikoku, two windows at Hakozaki, two pieces at Shibaura and one at Heiwa. Another 15 pieces of the expressway store a "change" to the material they already had, so we left them out.
+
+[`extract_models.py`](scripts/extract_models.py) saves one more `.glb` for each combination, with `@` and a code at the end of the name, and the other programs pick the right one.
 
 ## Main master materials
 
@@ -95,7 +113,7 @@ A material only stores what is different from its master. [`masters.csv`](data/m
 | `Masr_ImpMask` | 125 | 1,926 | Fences and other cut-out parts |
 | `MaPA_ImpBase` | 26 | 1,776 | Shoulders, curbs, parking area ground |
 | `M_NightBuildingA` | 470 | 1,473 | Buildings with fake rooms |
-| `Masr_Imptnl` | 60 | 1,092 | Tunnel walls and lamps |
+| `Masr_Imptnl` | 61 | 1,093 | Tunnel walls and lamps |
 | `MaPA_line` | 5 | 1,072 | Lane lines |
 | `Masr_ImpKanban` | 392 | 868 | Signs |
 | `Masb_ImpMask` | 32 | 853 | Cut-out parts of buildings |

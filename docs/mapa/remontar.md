@@ -109,7 +109,7 @@ Use os números de [`placements.csv`](../map/data/placements.csv) sem converter:
 
 ## Como extrair os modelos e as texturas
 
-O [`extract_models.py`](../map/scripts/extract_models.py) faz tudo: abre os arquivos do jogo, converte os 4.667 modelos do mapa para `.glb` (4.472 do cenário, 9 de bloqueios e radares e 186 usados só nos estacionamentos) e salva em `.png` as texturas que eles usam. Os arquivos do jogo só são lidos, nunca alterados.
+O [`extract_models.py`](../map/scripts/extract_models.py) faz tudo: abre os arquivos do jogo, converte os 4.667 modelos do mapa para `.glb` (4.472 do cenário, 9 de bloqueios e radares e 186 usados só nos estacionamentos), mais 24 versões deles com [outros materiais](texturas-e-materiais.md#materiais-trocados-em-peças-específicas), e salva em `.png` as texturas que eles usam. Os arquivos do jogo só são lidos, nunca alterados.
 
 ### O que é preciso
 
@@ -200,12 +200,11 @@ Conferido:
 - Os giros das luzes de túnel acompanham a direção da pista, o que confirma o sentido do `yaw`.
 - A conta de conversão para o Blender foi testada com 500 giros sorteados.
 - O [`extract_models.py`](../map/scripts/extract_models.py) foi rodado do começo ao fim na versão Steam: 4.539 modelos e todas as suas texturas, sem falhas. Os modelos dos estacionamentos foram convertidos depois, também sem falhas.
-- 17 imagens do mapa remontado foram desenhadas com os modelos extraídos, [`placements.csv`](../map/data/placements.csv) e [`lights.csv`](../map/data/lights.csv). Pistas, placas, prédios e árvores ficaram no lugar, e as placas ficaram legíveis, sem espelhar.
+- 18 imagens do mapa remontado foram desenhadas com os modelos extraídos, [`placements.csv`](../map/data/placements.csv) e [`lights.csv`](../map/data/lights.csv). Pistas, placas, prédios e árvores ficaram no lugar, e as placas ficaram legíveis, sem espelhar.
 - [`extract_map_data.py`](../map/scripts/extract_map_data.py) rodou do começo ao fim na versão da Steam e deu as mesmas tabelas que estão na pasta `data`.
 
 Falta ou não foi testado:
 
 - **O [`rebuild_in_blender.py`](../map/scripts/rebuild_in_blender.py) não foi rodado dentro do Blender.** As etapas dele foram testadas com um substituto do Blender, e as posições, com um visualizador nosso. Comece por uma área pequena.
-- Trocas de material feitas em peças específicas não foram extraídas.
 
 Os dados vieram da versão do jogo de dezembro de 2026. Uma atualização pode mudar o mapa. Material de consulta feito por fã; o jogo e seus modelos pertencem aos seus donos.

@@ -38,7 +38,7 @@ Everything we found about the map of Tokyo Xtreme Racer 2025, read from the game
 <tr><td width="50%"><a href="images/16-hakozaki-parking-night.jpg"><img src="images/16-hakozaki-parking-night.jpg" alt="Hakozaki parking area"></a><br>Hakozaki parking area</td><td width="50%"><a href="images/17-tokyo-tower-night.jpg"><img src="images/17-tokyo-tower-night.jpg" alt="Tokyo Tower"></a><br>Tokyo Tower</td></tr>
 </table>
 
-Shapes, textures, positions and lamps come from the game. Lit windows, sky, haze, water, exposure and glow are our approximation. Shadows, reflections and moving cars are missing, and the cars parked at Daikoku are plain gray because we did not convert car paint. The game itself takes place only at night; the daytime pictures are there to show the scenery better. Point numbers count the rows of each route in [`routes.csv`](data/routes.csv), starting from 0.
+Shapes, textures, positions and lamps come from the game. Lit windows, sky, haze, water, exposure and glow are our approximation. Shadows, reflections and moving cars are missing. The game itself takes place only at night; the daytime pictures are there to show the scenery better. Point numbers count the rows of each route in [`routes.csv`](data/routes.csv), starting from 0.
 
 ## Data
 
@@ -47,14 +47,14 @@ Shapes, textures, positions and lamps come from the game. Lit windows, sky, haze
 | [`segments.csv`](data/segments.csv) | The 372 road segments: area, length, width and what comes next |
 | [`lines.csv`](data/lines.csv) | The 186,940 points of the road lines |
 | [`routes.csv`](data/routes.csv) | 8 joined routes, with curvature, slope and bank every 5 m |
-| [`placements.csv`](data/placements.csv) | The 15,415 scenery pieces: model, location, rotation, scale |
+| [`placements.csv`](data/placements.csv) | The 15,415 scenery pieces: model, location, rotation, scale, changed materials |
 | [`models.csv`](data/models.csv) | The 4,472 models used |
 | [`points.csv`](data/points.csv) | 11,350 points: lights, race starts, obstacles, lane closures |
 | [`lights.csv`](data/lights.csv) | The 11,796 lights: color, strength, cone, range and when each one is on |
 | [`parking_pieces.csv`](data/parking_pieces.csv) | The 5,964 pieces of the six parking areas |
 | [`parking_lights.csv`](data/parking_lights.csv) | The 1,102 lights of the parking areas |
 | [`light_presets.csv`](data/light_presets.csv) | The 60 light presets |
-| [`materials.csv`](data/materials.csv) | The 2,308 materials: master, numbers, colors, textures |
+| [`materials.csv`](data/materials.csv) | The 2,326 materials: master, numbers, colors, textures |
 | [`textures.csv`](data/textures.csv) | The 2,425 textures: format and size (not the pictures) |
 | [`masters.csv`](data/masters.csv) | The starting values of the master materials |
 | [`object_pieces.csv`](data/object_pieces.csv) | 162 pieces set inside blueprints: roadwork barriers and speed cameras |

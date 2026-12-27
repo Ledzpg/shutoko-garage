@@ -22,6 +22,7 @@ The game files are only read, never changed.
 """
 import argparse
 import csv
+import hashlib
 import io
 import json
 import os
@@ -235,13 +236,38 @@ def pick(textures, *names):
     return next((textures[n] for n in names if n in textures), None)
 
 
+def read_numbers(package, files, *names):
+    """Numbers (4 at a time: a plain number is the first one) that a material stores under these names."""
+    p, found = Package(files[package.lower()]), {}
+    for m in re.finditer(rb"\x02\xff\xff\xff\xff", p.uexp[:20000]):
+        at = m.start()
+        name = struct.unpack_from("<i", p.uexp, at - 8)[0] if at >= 8 else -1
+        if 0 <= name < len(p.names) and p.names[name] in names and at + 21 <= len(p.uexp):
+            found[p.names[name]] = struct.unpack_from("<4f", p.uexp, at + 5)
+    return found
+
+
+def paint_car(image, mask, numbers):
+    """Color of the simple parked cars, as their shader does it: grey picture where the mask is red, paint elsewhere."""
+    grey = np.asarray(image.convert("RGB"), "f4") / 255
+    grey = np.where(grey <= .04045, grey / 12.92, ((grey + .055) / 1.055) ** 2.4)
+    keep, light, shade = np.moveaxis(np.asarray(mask.convert("RGB").resize(image.size), "f4") / 255, -1, 0)[..., None]
+    body = np.array(numbers.get("body_color", (0, 0, 1))[:3])
+    paint = (shade + numbers.get("Param_shadow", (0,))[0]) * body * (light * numbers.get("Param_light", (1,))[0] + body)
+    color = np.clip(paint + keep * (grey - paint), 0, 1)
+    color = np.where(color <= .0031308, color * 12.92, 1.055 * color ** (1 / 2.4) - .055)
+    return Image.fromarray(np.rint(color * 255).astype("u1"))
+
+
 def describe_material(package, files):
     textures, master = read_material(package, files) if package else ({}, "")
-    low = master.lower()
+    low, paint = master.lower(), None
+    if low == "m_car_bodypaint":
+        paint = read_numbers(package, files, "BaseColor").get("BaseColor")
     return {"name": package.split("/")[-1] or "None", "master": master, "textures": textures,
-            "color": pick(textures, "tex_color", "albedo", "tex", "building tex", "building_tex"),
+            "paint": paint, "color": pick(textures, "tex_color", "albedo", "tex", "building tex", "building_tex", "basetexture"),
             "normal": pick(textures, "tex_normal", "nml", "normal", "wall_nml"),
-            "emissive": pick(textures, "tex_emi"),
+            "emissive": pick(textures, "tex_emi", "tex_towerlight"),
             "alpha": "BLEND" if "sprite" in low or "_add" in low or "glass" in low else
                      "MASK" if any(w in low for w in ("mask", "tree", "foliage", "line", "mapa_mj")) else "OPAQUE"}
 
@@ -292,7 +318,7 @@ def write_glb(target, name, mesh, materials, textures_dir, available):
             if color:
                 look["baseColorTexture"] = color
             else:
-                look["baseColorFactor"] = [0.5, 0.5, 0.5, 1.0]
+                look["baseColorFactor"] = [*(info["paint"] or (.5, .5, .5))[:3], 1.0]
             if info["alpha"] == "BLEND" and "glass" in info["master"].lower():
                 look["baseColorFactor"] = [0.6, 0.7, 0.75, 0.35]
             entry = {"name": info["name"], "pbrMetallicRoughness": look, "alphaMode": info["alpha"],
@@ -373,9 +399,14 @@ def convert_normal(image):
 # ---------------------------------------------------------------- work in parallel
 
 def do_model(job):
-    package, base, materials, out, available = job
+    package, base, materials, out, available, changes = job
+    package = variant(package, changes)
     try:
-        write_glb(out / "models" / (package + ".glb"), package.split("/")[-1], read_mesh(base), materials,
+        mesh = read_mesh(base)
+        for change in filter(None, changes.split("; ")):
+            slot, material = change.split("=")
+            mesh[5][int(slot)] = material
+        write_glb(out / "models" / (package + ".glb"), package.split("/")[-1], mesh, materials,
                   out / "textures", available)
         return package, None
     except Exception as error:
@@ -383,9 +414,11 @@ def do_model(job):
 
 
 def do_texture(job):
-    package, base, is_normal, out = job
+    package, base, is_normal, out, numbers = job
     try:
         image = read_texture(base)
+        if numbers is not None:
+            image = paint_car(image, read_texture(base + "_c"), numbers)
         target = out / "textures" / (package + ".png")
         target.parent.mkdir(parents=True, exist_ok=True)
         (convert_normal(image) if is_normal else image).save(target, compress_level=4)
@@ -404,6 +437,21 @@ def run(title, function, jobs, pool):
     for package, error in failed:
         print("  FAILED", package, "-", error)
     return failed
+
+
+def variant(package, changes):
+    """File name of a model whose materials were changed on some pieces (the "materials" column of the tables)."""
+    return package + ("@" + hashlib.md5(changes.encode()).hexdigest()[:8] if changes else "")
+
+
+def changed_list():
+    """(model, changes) of the pieces that do not use the materials of their model."""
+    found = set()
+    for table in ("data/placements.csv", "data/object_pieces.csv", "data/parking_pieces.csv"):
+        if (HERE.parent / table).exists():
+            with open(HERE.parent / table, encoding="utf-8", newline="") as f:
+                found |= {(row["package"], row["materials"]) for row in csv.DictReader(f) if row.get("materials")}
+    return sorted(found)
 
 
 def model_list():
@@ -448,13 +496,20 @@ def main():
         p = Package(files[m.lower()])
         per_model[m] = [""] + [p.imported(-i - 1)[1] for i, x in enumerate(p.imports)
                                if x[0] in ("Material", "MaterialInstanceConstant")]
-        for package in per_model[m]:
-            if package not in materials:
-                materials[package] = describe_material(package, files)
-    normal, used = set(), {}
+    changed = [(m, c) for m, c in changed_list() if m in per_model]
+    for m, changes in changed:
+        per_model[m] += [c.split("=")[1] for c in changes.split("; ")]
+    for package in sorted({package for some in per_model.values() for package in some}):
+        materials[package] = describe_material(package, files)
+    normal, used, painted = set(), {}, {}
+    for package, info in materials.items():
+        if info["master"] == "MaPA_car_col" and info["color"]:     # one picture for each color of paint
+            source, info["color"] = info["color"], info["color"] + "@" + info["name"]
+            painted[info["color"].lower()] = (files[source.lower()],
+                                              read_numbers(package, files, "body_color", "Param_light", "Param_shadow"))
     for info in materials.values():
         for key in ("color", "normal", "emissive"):
-            if info[key] and info[key].lower() in files:
+            if info[key] and (info[key].lower() in files or info[key].lower() in painted):
                 used.setdefault(info[key].lower(), info[key])
         if info["normal"]:
             normal.add(info["normal"].lower())
@@ -466,15 +521,16 @@ def main():
 
     with ProcessPoolExecutor(args.workers) as pool:
         failed = run("textures", do_texture,
-                     [(p, files[low], low in normal, out) for low, p in used.items()], pool)
+                     [(p, painted[low][0] if low in painted else files[low], low in normal, out, painted.get(low, (0, None))[1])
+                      for low, p in used.items()], pool)
         available = set(used) - {p.lower() for p, _ in failed}
         jobs = []
-        for m in present:
+        for m, changes in [(m, "") for m in present] + changed:
             mine = {k: materials[k] for k in per_model[m]}
             needed = {i[k].lower() for i in mine.values() for k in ("color", "normal", "emissive") if i[k]}
-            jobs.append((m, files[m.lower()], mine, out, needed & available))
+            jobs.append((m, files[m.lower()], mine, out, needed & available, changes))
         failed += run("models", do_model, jobs, pool)
-    print(f"Done: {len(present)} models and {len(used)} textures, {len(failed)} failed. Result in {out}")
+    print(f"Done: {len(present)} models, {len(changed)} versions with other materials and {len(used)} textures, {len(failed)} failed. Result in {out}")
 
 
 if __name__ == "__main__":
