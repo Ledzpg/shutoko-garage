@@ -23,7 +23,7 @@ from .kit import BODY, BOLD, C, TITLE, Btn, Paint, Text, frame, line, popup
 from .opponents import Opponents
 from .player import Player, Unlocks
 
-NAME, VERSION = "Shutoko Garage", "1.0.14"
+NAME, VERSION = "Shutoko Garage", "1.0.15"
 AREAS = (("garage", "Garage", Garage), ("catalog", "Cars of the game", Catalog), ("opponents", "Opponents", Opponents),
          ("player", "Player", Player), ("unlocks", "Unlocks", Unlocks))
 
@@ -83,7 +83,8 @@ class App(ctk.CTk):
         ctk.set_appearance_mode(i18n.get_pref("theme", "dark"))
         super().__init__(fg_color=C["bg"])
         self.save: SaveFile | None = None
-        self.perf, self.overlays, self.history = Perf(), [], []
+        self.perf, self.overlays, self.history, self.future = Perf(), [], [], []      # steps to undo and to redo
+        self.held = self._presses = 0                # the press of the mouse that is down now
         self.saves = find_saves() if auto else []
         self.newer: str | None = None                # version of a newer release, when there is one
         self.area, self.areas, self._count, self._note, self._closing = "garage", {}, None, None, False
@@ -102,8 +103,11 @@ class App(ctk.CTk):
         self.build()
         self.protocol("WM_DELETE_WINDOW", self.leave)
         self.bind("<Escape>", lambda e: self.overlays[-1].close() if self.overlays else None)
-        for keys, action in (("<Control-o>", self.ask_open), ("<Control-s>", self.review), ("<Control-Shift-S>", self.save_as), ("<Control-z>", self.undo)):
+        for keys, action in (("<Control-o>", self.ask_open), ("<Control-s>", self.review), ("<Control-Shift-S>", self.save_as), ("<Control-z>", self.undo),
+                             ("<Control-y>", self.redo), ("<Control-Shift-Z>", self.redo)):
             self.bind(keys, lambda e, a=action: self._shortcut(a))
+        self.bind("<ButtonPress-1>", self._pressed, add="+")
+        self.bind("<ButtonRelease-1>", self._released, add="+")
         accounts = {os.path.dirname(p) for p in self.saves}
         first = path or (self.saves[0] if len(accounts) == 1 else None)
         if first:
@@ -251,8 +255,10 @@ class App(ctk.CTk):
         items = []
         if self.save:
             items += [(tr("Save a copy as…"), self.save_as), (tr("Restore a copy"), self.restore)]
-            if self.history:
+            if self.next_step(self.history):
                 items.append((tr("Undo (Ctrl+Z)"), self.undo))
+            if self.next_step(self.future):
+                items.append((tr("Redo (Ctrl+Y)"), self.redo))
             items.append(None)
         other = i18n.LANGUAGES[i18n.next_language()]
         if not self.theme.winfo_manager():
@@ -307,33 +313,72 @@ class App(ctk.CTk):
         self.title(("• " if items else "") + NAME)
 
     def remember(self, car_id, what, others=()) -> None:
-        """Keep a car (and others changed with it) as it was before an edit, for Ctrl+Z. Holding a button makes a single step."""
+        """Keep a car (and others changed with it) as it was before an edit, for Ctrl+Z. Dragging or holding a button makes a single step."""
         now, last = time.monotonic(), self.history[-1] if self.history else None
-        if not others and last and last["car"] == car_id and last["what"] == what and now - last["time"] < .9:
-            last["time"] = now
+        if not others and not self.future and last and last["car"] == car_id and last["what"] == what and (
+                self.held and last["held"] == self.held or now - last["time"] < .9):
+            last["time"], last["held"] = now, self.held or last["held"]
             return
-        self.history.append({"car": car_id, "what": what, "time": now, "entries": {i: copy.deepcopy(self.save.car(i).entry) for i in (car_id, *others)}})
+        tab = self.areas["garage"].tab if self.area == "garage" and "garage" in self.areas else None
+        self.history.append({"car": car_id, "what": what, "time": now, "held": self.held, "tab": tab,
+                             "entries": {i: copy.deepcopy(self.save.car(i).entry) for i in (car_id, *others)}})
+        self.future.clear()
         del self.history[:-60]
 
+    def _pressed(self, _e) -> None:
+        """The mouse went down. What was under it has already heard of it, so a step from this instant belongs to this press."""
+        self._presses += 1
+        self.held = self._presses
+        if self.history and time.monotonic() - self.history[-1]["time"] < .2:
+            self.history[-1]["held"] = self.held
+
+    def _released(self, _e) -> None:
+        self.held = 0
+
+    def forget_steps(self, car_id=None) -> None:
+        """All of them, or the ones of a car that left the garage: a new car may get its number."""
+        for stack in (self.history, self.future):
+            stack[:] = [s for s in stack if car_id is not None and car_id not in s["entries"]]
+
+    def _differs(self, step) -> bool:
+        cars = {i: self.save.car(i) for i in step["entries"]}
+        return any(car and car.entry != step["entries"][i] for i, car in cars.items())
+
+    def next_step(self, stack):
+        """The step that undo (``history``) or redo (``future``) would take now, or None."""
+        return next((s for s in reversed(stack) if self._differs(s)), None) if self.save else None
+
     def undo(self) -> None:
-        while self.history and self.save:
-            step = self.history.pop()
-            cars = self.save.user["MyCars_0"]["Map"]
-            found = [i for i, e in enumerate(cars) if e["key"]["Int"] in step["entries"]]
-            for i in found:
-                cars[i] = step["entries"][cars[i]["key"]["Int"]]
-            if found:
-                back = step["car"] if self.save.car(step["car"]) else cars[found[0]]["key"]["Int"]
-                if self.area not in ("garage", "opponents"):
-                    self.go("garage")
-                if "garage" in self.areas:
-                    self.areas["garage"].load(back)
-                    self.areas["garage"].list.select(back)
-                if self.area == "opponents":
-                    self.areas["opponents"].refresh()
-                self.pending()
-                return
-        self.bell()
+        self._walk(self.history, self.future)
+
+    def redo(self) -> None:
+        self._walk(self.future, self.history)
+
+    def _walk(self, stack, other) -> None:
+        step = self.next_step(stack)
+        if step is None:
+            self.bell()
+            return
+        while stack.pop() is not step:             # steps that changed nothing
+            pass
+        cars, now = self.save.user["MyCars_0"]["Map"], {}
+        for i, e in enumerate(cars):
+            key = e["key"]["Int"]
+            if key in step["entries"]:
+                now[key], cars[i] = e, step["entries"][key]
+        other.append({**step, "time": 0, "held": -1, "entries": now})
+        back = step["car"] if step["car"] in now else next(iter(now))
+        if self.area not in ("garage", "opponents"):
+            self.go("garage")
+        if "garage" in self.areas:
+            garage = self.areas["garage"]
+            garage.load(back)
+            garage.list.select(back)
+            if step["tab"] and self.area == "garage" and garage.tab != step["tab"]:
+                garage.show_tab(step["tab"])           # where the change can be seen
+        if self.area == "opponents":
+            self.areas["opponents"].refresh()
+        self.pending()
 
     def added(self, car_id) -> None:
         """A car came in from the spec sheets."""
@@ -345,7 +390,7 @@ class App(ctk.CTk):
     def discard(self) -> None:
         def do():
             self.save.discard()
-            self.history.clear()
+            self.forget_steps()
             self.reload()
             self.count()
         self.ask(tr("Discard the changes?"), tr("Everything goes back to the way it is in the save."), tr("Discard"), do)
@@ -401,7 +446,7 @@ class App(ctk.CTk):
                 self.error(tr("The save was not opened"), str(result))
                 return
             self.save = result
-            self.history.clear()
+            self.forget_steps()
             for key in ("welcome", "garage", "opponents", "player", "unlocks"):
                 if key in self.areas:
                     self.areas.pop(key).frame.destroy()
@@ -438,7 +483,6 @@ class App(ctk.CTk):
             elif isinstance(result, Exception):
                 self.error(tr("The save was not written"), str(result))
             else:
-                self.history.clear()
                 self.reload()
                 self.count()
                 self.say(tr("Saved to the game. A backup was made and the file was checked."))
@@ -474,7 +518,7 @@ class App(ctk.CTk):
                 if isinstance(result, Exception):
                     self.error(tr("The copy was not restored"), str(result))
                     return
-                self.history.clear()
+                self.forget_steps()
                 self.reload()
                 self.count()
                 self.say(tr("Copy restored."))

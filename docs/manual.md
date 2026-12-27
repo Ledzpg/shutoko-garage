@@ -4,9 +4,9 @@
 
 ## Garage
 
-Your cars are on the left, with the Speed Metric of each. Click one to open it; the numbers at the top follow everything you change. **Ctrl+Z** undoes, one step at a time.
+Your cars are on the left, with the Speed Metric of each. Click one to open it; the numbers at the top follow everything you change. **Ctrl+Z** undoes, one step at a time, and **Ctrl+Y** redoes.
 
-- **Gears.** Each gear with its speed. The thick part of the bar is the range the game recommends; a value outside it changes color. **Find the best gears** uses the parts the car has and has two goals: *Balanced*, for the whole map, and *Highest Speed Metric*. The suggested ratio and speed of each gear appear beside the current ones, and as a dashed line on the chart, before anything changes. [How it works](physics/optimizer.md).
+- **Gears.** Each gear with its speed. The thick part of the bar is the range the game recommends; a value outside it changes color. **Find the best gears** uses the parts the car has and has two goals: *Balanced*, for the whole map, and *Highest Speed Metric*. The suggested ratio and speed of each gear appear beside the current ones, and as a dashed line on the chart, before anything changes; **Close** leaves the suggestion and keeps your gears. **Undo** and **Redo**, above 1st gear, go through what you changed since you opened the program. [How it works](physics/optimizer.md).
 - **Suspension**, **differential and brakes.** The same numbers and limits as the game's menus. *What is the car doing?* turns a symptom, such as understeer on corner entry, into changes. If you would rather not set value by value, there are ready profiles:
   - **C1** and **Wangan** come from a simulation on the game's roads, with their corners, slopes and [traffic](physics/traffic.md). The setup depends on the parts the car has now, so press it again when you fit better ones. With a level 1 gearbox or better the gears change too: the program simulates a battle with the parts installed, which takes a few seconds. They are the same in both profiles and suit the whole map, with a quick launch when the battle starts and top speed for the Wangan. These setups have not been tested inside the game yet.
   - **Your own** are kept for every car of that model.

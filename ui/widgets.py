@@ -133,20 +133,21 @@ class CarList(Paint):
 
 
 class Tiles(Paint):
-    """Speed Metric and the other numbers at the top of a car, with the difference to the saved car."""
+    """Speed Metric and the other numbers at the top of a car, with the difference to the saved car or to the suggested gears."""
 
     def __init__(self, master, bg="bg") -> None:
         super().__init__(master, 520, 92, bg)
         self.items: list = []
 
     def set(self, items) -> None:
-        """items: (label, value, unit, big, difference text, difference colour)"""
-        self.items = items
-        self.redraw()
+        """items: (label, value, unit, big, difference text, difference colour, value with the suggested gears)"""
+        if items != self.items:
+            self.items = items
+            self.redraw()
 
     def draw(self) -> None:
         x = 0.0
-        for label, value, unit, big, diff, color in self.items:
+        for label, value, unit, big, diff, color, new in self.items:
             size = 44 if big else 28
             item = self.text(x, 66, value, size, "ink", TITLE, "sw")
             end = self.bbox(item)[2] / self.k
@@ -154,8 +155,13 @@ class Tiles(Paint):
             if unit:
                 u = self.text(end + 6, 61, unit, 15, "mu", BODY, "sw")
                 end = self.bbox(u)[2] / self.k
+            at = x
+            if new:
+                item = self.text(x, 78, "→ " + new, 15, "ink", BODY, "w")
+                at = self.bbox(item)[2] / self.k + 8
             if diff:
-                self.text(x, 78, diff, 15, color, BOLD, "w")
+                self.text(at, 78, diff, 15, color, BOLD, "w")
+                end = max(end, at + self.measure(diff, 15, BOLD)) if new else end
             x = max(end, x + self.measure(label, 15)) + 32
         self.size(width=max(40, x - 32))
 

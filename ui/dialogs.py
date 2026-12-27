@@ -125,6 +125,21 @@ def describe(save) -> list[tuple[str, str, str, str]]:
     return out
 
 
+def describe_step(old, new) -> str:
+    """What one edit changed in a car, in one line."""
+    names = [n for n in dict.fromkeys(old.field_names() + new.field_names()) if old.get(n) != new.get(n)]
+    if old.code != new.code:
+        return tr("Chassis")
+    if len(names) == 1 and names[0].partition(":")[0] not in F.SUMMARY and names[0] != "engine":
+        return t("{what}, from {old} to {new}", what=F.label(names[0]), old=F.show(names[0], old.get(names[0])), new=F.show(names[0], new.get(names[0])))
+    if names and all(n.startswith("gear:") or n == "final" for n in names):
+        return t("Gears ({n} changed)", n=len(names))
+    if names:
+        labels = list(dict.fromkeys(tr(F.SUMMARY[g][0]) if (g := n.partition(":")[0]) in F.SUMMARY else F.label(n) for n in names))
+        return ", ".join(labels[:2]) + (t(" and {n} more", n=len(labels) - 2) if len(labels) > 2 else "")
+    return ", ".join(tr(w) for w in car_looks.changed(new, old) or ["Stickers, wheels and body parts"])
+
+
 class ChangeRow(Paint):
     def __init__(self, master, item) -> None:
         super().__init__(master, 540, 42, "pn")

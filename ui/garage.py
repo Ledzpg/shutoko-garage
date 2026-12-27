@@ -8,10 +8,10 @@ from tkinter import filedialog
 from utils import car_colors, car_looks, car_names, car_setup, engine_curve, plates, setting_help, speed_metric as sm, symptoms, tire_limits, tune_profiles
 from utils.car_catalog import parts_locked, settings_locked
 from utils.i18n import t, tr
-from utils.save_file import PART_MAX, SaveError, TUNE_KINDS
+from utils.save_file import PART_MAX, Car, SaveError, TUNE_KINDS
 
 from . import designs, fields as F
-from .dialogs import Message
+from .dialogs import Message, describe_step
 from .kit import (BODY, BOLD, C, NUM, TITLE, Btn, Check, Levels, Overlay, Paint, Scroll, Stepper, Tabs, Text, Tip, Toggle, col,
                   entry, frame, line, maker_logo, num, on_width, panel, popup)
 from .brands import BrandDesign, WindowDesign
@@ -31,7 +31,7 @@ def difference(before, after, digits, smaller_is_better=False):
     """('+1,20', colour) between two numbers; empty when they are the same on screen."""
     if before is None or after is None or abs(round(after, digits) - round(before, digits)) < 10 ** -digits / 2:
         return "", "mu"
-    d = after - before
+    d = round(after, digits) - round(before, digits)          # of the numbers on screen, so they always add up
     better = d < 0 if smaller_is_better else d > 0
     return ("+" if d > 0 else "−") + num(abs(d), digits), "up" if better else "wn"
 
@@ -42,10 +42,12 @@ class Perf:
     def __init__(self) -> None:
         self.memory: dict = {}
 
-    def of(self, car) -> dict | None:
+    def of(self, car, gears=None, final=None) -> dict | None:
+        """gears, final: other ones to try on the car"""
         if car.swapped or not sm.has_car(car.code) or not car.gear_count:
             return None
-        gears, final = car.gears()
+        if gears is None:
+            gears, final = car.gears()
         levels, grip, reverse = car.levels(), car.grip_setup(), car.get("reverse")
         key = (car.code, tuple(sorted(levels.items())), tuple(gears), final, reverse, tuple(sorted(grip.items(), key=str)))
         if key not in self.memory:
@@ -241,6 +243,16 @@ class Gears(Page):
         self.chart.pack(fill="x", pady=(0, 10))
         self.list = frame(left)
         self.list.pack(fill="x")
+        steps = frame(self.list)
+        steps.pack(fill="x", pady=(0, 6))
+        self.undo = Btn(steps, tr("Undo"), self.app.undo, "raised", 36, size=15, pad=14)
+        self.undo.pack(side="left")
+        self.redo = Btn(steps, tr("Redo"), self.app.redo, "raised", 36, size=15, pad=14)
+        self.redo.pack(side="left", padx=(8, 14))
+        self.last = Text(steps, "", 15, "mu", width=120)
+        self.last.pack(side="left", fill="x", expand=True)
+        Tip(self.undo, lambda: self.step_text(self.app.history) or tr("Nothing to undo."))
+        Tip(self.redo, lambda: self.step_text(self.app.future, True) or tr("Nothing to redo."))
         self.head = GearHead(self.list)
         self.gears: list[GearRow] = []
         self.final = GearRow(self.list, tr("Final"), *F.FINAL_RANGE, lambda v: self.change("final", v))
@@ -257,8 +269,24 @@ class Gears(Page):
         side.grid(row=0, column=1, sticky="n", padx=(24, 0))
         self.search = GearSearch(self, side.inside)
 
+    def step_text(self, stack, ahead=False) -> str:
+        """The change that the next undo takes back, or that the next redo makes again."""
+        step = self.app.next_step(stack)
+        if step is None:
+            return ""
+        now = self.app.save.car(step["car"])
+        if now is None:
+            return ""
+        then = Car(step["entries"][step["car"]])
+        text = describe_step(now, then) if ahead else describe_step(then, now)
+        return text if now.id == self.car.id else f"{car_names.name(now.code)}: {text}"
+
     def refresh(self) -> None:
         car, saved = self.car, self.saved
+        last = self.step_text(self.app.history)
+        self.undo.set(enabled=bool(last))
+        self.redo.set(enabled=self.app.next_step(self.app.future) is not None)
+        self.last.set(t("Last change: {what}", what=last) if last else "")
         while len(self.gears) < car.gear_count:
             i = len(self.gears)
             row = GearRow(self.list, F.ordinal(i + 1), *F.GEAR_RANGE, lambda v, i=i: self.change(f"gear:{i}", v))
@@ -292,6 +320,7 @@ class Gears(Page):
 
     def numbers(self) -> None:
         self.refresh()
+        self.garage.show_tiles()
         r, old = self.garage.result, self.garage.saved_result
         speeds = [int(v) for v in r["gear_speeds"]] if r else []
         before = [int(v) for v in old["gear_speeds"]] if old else None
@@ -379,7 +408,9 @@ class GearSearch:
         self.message = Text(master, "", 15, "mu", bg="pn", width=W)
         self.go = Btn(master, tr("Search gears"), self.click, "primary", 48, W, 17, bg="pn", radius=10)
         self.go.pack(fill="x")
-        self.again = Btn(master, tr("Search again"), self.start, "ghost", 38, W, 15, bg="pn")
+        self.after = frame(master, "pn")
+        Btn(self.after, tr("Search again"), self.start, "ghost", 38, W // 2 + 12, 15, 8, "pn").pack(side="left")
+        Btn(self.after, tr("Close"), self.close, "ghost", 38, W // 2 - 16, 15, 8, "pn").pack(side="right")
         self.open = False
         self.key = None
 
@@ -419,7 +450,7 @@ class GearSearch:
         car = self.page.car
         known = sm.has_car(car.code) and not car.swapped
         found = self.found.get(self._rules())
-        for w in (self.compare, self.message, self.again, self.go):
+        for w in (self.compare, self.message, self.after, self.go):
             w.pack_forget()
         if not known:
             self.message.set(tr("The search is not available for this car (engine swap or unknown car)."))
@@ -430,7 +461,7 @@ class GearSearch:
         elif isinstance(found, str):
             self.message.set(found)
             self.message.pack(fill="x", pady=(0, 10))
-            self.again.pack(fill="x")
+            self.after.pack(fill="x")
         else:
             self.compare.set(found["items"])
             self.compare.pack(fill="x", pady=(0, 6))
@@ -440,7 +471,12 @@ class GearSearch:
             using = self._using(found)
             self.go.set(tr("Back to the previous gears") if using else tr("Use these gears"), "raised" if using else "primary", True)
             self.go.pack(fill="x")
-            self.again.pack(fill="x", pady=(6, 0))
+            self.after.pack(fill="x", pady=(6, 0))
+
+    def close(self) -> None:
+        """Leave the suggestion behind; the gears of the car stay as they are."""
+        self.found = {rules: found for rules, found in self.found.items() if rules[0] != self.page.car.id}
+        self.page.numbers()
 
     def suggestion(self):
         """The gears found for the car as it is now, while they are not in use."""
@@ -484,7 +520,7 @@ class GearSearch:
             return
         code, levels, grip, (gears, final) = car.code, car.levels(), car.grip_setup(), car.gears()
         job = self.job = {"cancel": False, "done": None}
-        for w in (self.compare, self.message, self.again):
+        for w in (self.compare, self.message, self.after):
             w.pack_forget()
         self.go.set(tr("Searching… click to stop"), "raised", True)
         self.go.pack(fill="x")
@@ -1451,6 +1487,7 @@ class Garage:
         self._show_original()
         page.refresh()
         page.numbers()
+        self.show_tiles()
         page.frame.grid(row=0, column=0, sticky="new", padx=(0, 14), pady=(18, 30))
         if top:
             self.scroll.top()
@@ -1549,7 +1586,7 @@ class Garage:
             return
         self._show_original()
         self.result = r = self.perf.of(car)
-        self.saved_result = s = self.perf.of(self.saved) if self.saved else None
+        self.saved_result = self.perf.of(self.saved) if self.saved else None
         self.fresh = True
         self._learn(car)
         info = car_names.describe(car.code)
@@ -1559,18 +1596,30 @@ class Garage:
         self.sub.set(car.code + ", " + ", ".join(b for b in bits if b))
         if r is None:
             why = tr("no estimate with an engine swap") if car.swapped else tr("no data for this car")
-            self.tiles.set([("Speed Metric", "–", why, True, "", "mu")])
+            self.tiles.set([("Speed Metric", "–", why, True, "", "mu", "")])
         else:
-            def tile(label, get, digits, unit, big=False, small=False):
-                a, b = get(s) if s else None, get(r)
-                return (label, num(b, digits) if b is not None else "–", unit if b is not None else "", big, *difference(a, b, digits, small))
-            self.tiles.set([
-                tile("Speed Metric", lambda x: x["speed_metric"], 2, "", True),
-                tile(tr("Top speed"), lambda x: int(x["top_speed"]), 0, "km/h"),
-                tile(tr("0 to 150"), lambda x: x["time_0_150"], 1, "s", small=True),
-                tile(t("Launch {a} to 150", a=int(START_KMH)), launch_of, 2, "s", small=True)])
+            self.show_tiles()
         if self.tab in self.pages:
             self.pages[self.tab].numbers()
+
+    def show_tiles(self) -> None:
+        """The numbers at the top, with what changed since the save or, while gears are being suggested, what they would change."""
+        r, s, new = self.result, self.saved_result, None
+        if r is None or not self.fresh:
+            return
+        if self.tab == "gears" and "gears" in self.pages and (found := self.pages["gears"].search.suggestion()):
+            new = self.perf.of(self.car, found["gears"], found["final"])
+
+        def tile(label, get, digits, unit, big=False, small=False):
+            was, now, then = (get(x) if x else None for x in (s, r, new))
+            diff, color = difference(now, then, digits, small) if new else difference(was, now, digits, small)
+            return (label, num(now, digits) if now is not None else "–", unit if now is not None else "", big,
+                    diff or (tr("same") if new else ""), color, num(then, digits) if then is not None else "")
+        self.tiles.set([
+            tile("Speed Metric", lambda x: x["speed_metric"], 2, "", True),
+            tile(tr("Top speed"), lambda x: int(x["top_speed"]), 0, "km/h"),
+            tile(tr("0 to 150"), lambda x: x["time_0_150"], 1, "s", small=True),
+            tile(t("Launch {a} to 150", a=int(START_KMH)), launch_of, 2, "s", small=True)])
 
     # -- car menu --
     def options(self) -> None:
@@ -1633,6 +1682,7 @@ class Garage:
             except SaveError as err:
                 self.app.error(tr("The car was not removed"), str(err))
                 return
+            self.app.forget_steps(car.id)
             self.load()
             self.app.pending()
         self.app.ask(t("Remove {name}?", name=name), tr("The car leaves your garage when you save. Until then you can discard the change."), tr("Remove"), do)

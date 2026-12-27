@@ -38,7 +38,7 @@ def _layers(name: str) -> tuple:
 
 @functools.lru_cache(maxsize=12)
 def _pieces(code: str, view: str, k: float, parts=()) -> tuple:
-    """(color, alpha, main paint, second paint, glass, shine) of a view at ``k`` pixels for each cm. ``parts``: the body parts, from the back to the front."""
+    """(color, alpha, main paint, second paint, glass, shine, rear wing, hood) of a view at ``k`` pixels for each cm. ``parts``: the body parts, from the back to the front."""
     about = car_views.about()["cars"][code]
     seen = car_views.view_key(code, view)
     top, wide, tall, *_ = about["views"][seen]
@@ -47,7 +47,7 @@ def _pieces(code: str, view: str, k: float, parts=()) -> tuple:
     box = (0, top, wide, top + tall)
     half = lambda box: tuple(v // 2 for v in box)
     whole = color.crop(box), mask.crop(box), shine.crop(half(box))
-    wing_mask = Image.new("L", (wide, tall), 0)
+    wing_mask, hood_mask = Image.new("L", (wide, tall), 0), Image.new("L", (wide, tall), 0)
     cuts = {name: rest for where, name, *rest in about.get("cuts", ()) if where == seen}
     ordered = tuple(p for p in parts if "_MF_" in p) + tuple(p for p in parts if "_MF_" not in p) if view in ("left", "right") else parts
     for name in ordered:
@@ -59,14 +59,14 @@ def _pieces(code: str, view: str, k: float, parts=()) -> tuple:
             whole[0].alpha_composite(over, tuple(at))
             whole[1].paste(mask.crop(area), tuple(at), clear)
             whole[2].paste(shine.crop(half(area)), half(at), clear.resize((w // 2, h // 2), Resampling.BOX))
-            if name.startswith("RS_"):
-                wing_mask.paste(255, tuple(at), clear)
+            for kind, sheet in (("RS_", wing_mask), ("BN_", hood_mask)):
+                sheet.paste(255 if name.startswith(kind) else 0, tuple(at), clear)
     color, mask, shine = whole
     color = color.convert("RGBa").resize(size, Resampling.LANCZOS, reducing_gap=2).convert("RGBA")
     mask = mask.resize(size, Resampling.BILINEAR, reducing_gap=2)
     shine = shine.resize(size, Resampling.BILINEAR)
-    wing_mask = wing_mask.resize(size, Resampling.BILINEAR)
-    parts = [color.convert("RGB"), color.getchannel("A"), *mask.split(), shine, wing_mask]
+    wing_mask, hood_mask = (im.resize(size, Resampling.BILINEAR) for im in (wing_mask, hood_mask))
+    parts = [color.convert("RGB"), color.getchannel("A"), *mask.split(), shine, wing_mask, hood_mask]
     return tuple(p.transpose(Image.Transpose.FLIP_LEFT_RIGHT) for p in parts) if view == "right" and seen != "right" else tuple(parts)
 
 
@@ -133,7 +133,7 @@ def render(code: str, view: str, k: float, paint, rims=None, body=(), windows=No
 
     ``rims``: axle -> (model, color, inches). ``body``: [(name, place, along, up, width, color, turned)]. ``windows``: place -> name.
     ``wing``: [(name, face, x3d, y3d, z3d, width, color, turned)]. ``vinyls``: in place of ``body``, (a layer already drawn, where it shows)."""
-    color, alpha, first, second, clear, shine, wing_mask = _pieces(code, view, k, parts)
+    color, alpha, first, second, clear, shine, wing_mask, hood_mask = _pieces(code, view, k, parts)
     main, sub = (("#ffffff", 0.0, 0.0), None) if car_views.about()["cars"].get(code, {}).get("skin") else paint
     left, top = car_views.corner(code, view)
     spot = lambda x, y: ((x - left) * k, (top - y) * k)
@@ -154,7 +154,11 @@ def render(code: str, view: str, k: float, paint, rims=None, body=(), windows=No
         else:
             coat.paste(layer.convert("RGB"), (0, 0), ImageChops.multiply(shape, painted))
     if vinyls:
-        coat.paste(vinyls[0].convert("RGB"), (0, 0), ImageChops.multiply(vinyls[0].getchannel("A"), vinyls[1]))
+        shape = vinyls[0].getchannel("A")
+        coat.paste(vinyls[0].convert("RGB"), (0, 0), ImageChops.multiply(shape, vinyls[1]))
+        bare = ImageChops.subtract(ImageChops.subtract(hood_mask, painted), clear)
+        if view in ("front", "rear") and bare.getbbox():                                         # a hood of bare carbon
+            over = vinyls[0], ImageChops.multiply(shape, bare)
     w_over = None
     if wing:
         wdecals = [(s, wing_spot_on(code, s)) for s in wing]

@@ -1,14 +1,19 @@
 """The car with every vinyl on it, from the five sides the game puts them on: both sides, the front, the rear and the top.
 
-Front, rear and top are seen along the line the game projects vinyls on, so what is drawn is where it falls."""
+Front, rear and top are seen along the line the game projects vinyls on, so what is drawn is where it falls. The front and the rear
+also show the vinyls put on from the other sides, such as the ones on the hood: ``img/planes/depth.zip`` tells how far each point of
+the picture is, and from there where it is on the plane of the vinyl."""
 
 from __future__ import annotations
 
+import array
 import functools
 import io
 import json
 import os
+import sys
 import zipfile
+from math import ceil, cos, hypot, radians, sin
 
 from PIL import Image, ImageChops, ImageTk
 
@@ -21,6 +26,9 @@ from .kit import BODY, C, Paint, Tabs, Text, frame
 SCALE = 1.6                                  # pixels for each cm in the files of the three planes
 SIDES = (("left", "Left side"), ("right", "Right side"), ("front", "Front"), ("rear", "Rear"), ("top", "From above"))
 Resampling = Image.Resampling
+STEP = 2                                     # cm between the points of the depths
+RAISED = {"front": 9, "rear": 26}            # degrees over the horizon, in the pictures of the Look tab
+NOWHERE = -30000
 
 
 @functools.lru_cache(maxsize=1)
@@ -81,6 +89,88 @@ def _pieces(code: str, side: str, k: float, parts: tuple) -> tuple:
     return color_.convert("RGB"), alpha, main, second, glass, shine_.resize(size, Resampling.BILINEAR), ImageChops.multiply(where, alpha)
 
 
+def _raised_axes(side: str) -> tuple:
+    e, s = radians(RAISED[side]), 1 if side == "rear" else -1
+    return (0.0, float(s), 0.0), (-s * sin(e), 0.0, -cos(e)), (s * cos(e), 0.0, -sin(e))
+
+
+@functools.lru_cache(maxsize=2)
+def _depths(code: str) -> dict:
+    """view -> (cm to the right and down of the first point, columns, rows, how far each one is, in mm)."""
+    out = {}
+    try:
+        with zipfile.ZipFile(paths.resource("img", "planes", "depth.zip")) as z:
+            data = z.read(code)
+    except (OSError, KeyError):
+        return out
+    at = 0
+    for view in ("front", "rear", "raised_front", "raised_rear"):
+        head = array.array("h", data[at:at + 8])
+        if sys.byteorder == "big":
+            head.byteswap()
+        u, v, wide, tall = head
+        n, at = wide * tall, at + 8
+        low, high, at = data[at:at + n], data[at + n:at + 2 * n], at + 2 * n
+        far = []
+        for row in range(0, n, wide):
+            now = 0
+            for i in range(row, row + wide):
+                now = (now + low[i] + 256 * high[i]) & 0xffff
+                far.append(now - 65536 if now > 32767 else now)
+        out[view] = u, v, wide, tall, far
+    return out
+
+
+@functools.lru_cache(maxsize=24)
+def _mesh(code: str, view: str, plane: str) -> list[tuple]:
+    """[(column, row, where its corners are on the other plane)] of the parts of a view that look to that plane."""
+    u0, v0, wide, tall, far = _depths(code)[view]
+    right, down, into = _raised_axes(view[7:]) if view.startswith("raised") else look_fit.AXES[view]
+    to_right, to_down, through = look_fit.AXES[plane]
+    dot = look_fit._dot
+    a, b = [[dot(way, to) for way in (right, down, into)] for to in (to_right, to_down)]
+    look = [dot(way, through) for way in (right, down, into)]
+    out = []
+    for row in range(tall - 1):
+        v = v0 + row * STEP
+        for i in range(row * wide, row * wide + wide - 1):
+            four = far[i], far[i + wide], far[i + wide + 1], far[i + 1]
+            if min(four) < NOWHERE or max(four) - min(four) > 400:         # the edge of something in front of the rest
+                continue
+            u, (p, q, r, s) = u0 + (i - row * wide) * STEP, (z / 10 for z in four)
+            across, below = (r + s - p - q) / 2 / STEP, (q + r - p - s) / 2 / STEP
+            if (look[2] - look[0] * across - look[1] * below) / (1 + across * across + below * below) ** .5 < .15:
+                continue
+            spots = ((u, v, p), (u, v + STEP, q), (u + STEP, v + STEP, r), (u + STEP, v, s))
+            out.append((i - row * wide, row, [sum(x * w for x, w in zip(spot, to)) for spot in spots for to in (a, b)]))
+    return out
+
+
+def _thrown(code: str, view: str, group: list, size: tuple, corner: tuple, k: float):
+    """Vinyls of another plane as they are seen in a view, or None when none of them is."""
+    plane, reach = group[0][0].plane, [hypot(one.wide, one.tall) / 2 for one, _ in group]
+    left, top = min(o.u - r for (o, _), r in zip(group, reach)) - 1, min(o.v - r for (o, _), r in zip(group, reach)) - 1
+    right, low = max(o.u + r for (o, _), r in zip(group, reach)) + 1, max(o.v + r for (o, _), r in zip(group, reach)) + 1
+    cells = [c for c in _mesh(code, view, plane) if max(c[2][::2]) > left and min(c[2][::2]) < right and max(c[2][1::2]) > top and min(c[2][1::2]) < low]
+    if not cells:
+        return None
+    fine = min(max(k, 1.5), 2048 / max(right - left, low - top))
+    flat = Image.new("RGBA", (ceil((right - left) * fine), ceil((low - top) * fine)))
+    for one, ink in group:
+        _draw(flat, one, ink, (left, -top), fine, (one.u, -one.v, one.right, one.down))
+    w, h = max(2, ceil(STEP * k)), max(4, 3 * ceil(STEP * k))              # a hood is seen almost edge on, so it takes finer rows
+    x0, y0 = min(c[0] for c in cells), min(c[1] for c in cells)
+    x1, y1 = max(c[0] for c in cells) + 1, max(c[1] for c in cells) + 1
+    mesh = [(((x - x0) * w, (y - y0) * h, (x - x0 + 1) * w, (y - y0 + 1) * h),
+             [(p - (top if i % 2 else left)) * fine for i, p in enumerate(quad)]) for x, y, quad in cells]
+    seen = flat.convert("RGBa").transform(((x1 - x0) * w, (y1 - y0) * h), Image.Transform.MESH, mesh, Resampling.BILINEAR)
+    seen = seen.resize((max(1, seen.width), max(1, seen.height // 3)), Resampling.BOX)
+    u0, v0, *_ = _depths(code)[view]
+    sx, sy = w / STEP / k, h / 3 / STEP / k
+    grid = (sx, 0, (corner[0] - u0 - x0 * STEP) * k * sx, 0, sy, (-corner[1] - v0 - y0 * STEP) * k * sy)
+    return seen.transform(size, Image.Transform.AFFINE, grid, Resampling.BILINEAR).convert("RGBA")
+
+
 def _spread(one: look_fit.Vinyl) -> tuple:
     """(across, up, way of the picture to the right, way down) on the drawing of its side, in cm."""
     if one.plane in ("left", "right"):       # drawn level, while the game looks at it a little from above
@@ -90,11 +180,11 @@ def _spread(one: look_fit.Vinyl) -> tuple:
     return one.u, -one.v, one.right, one.down
 
 
-def _draw(layer, one: look_fit.Vinyl, ink: str, corner: tuple, k: float) -> None:
+def _draw(layer, one: look_fit.Vinyl, ink: str, corner: tuple, k: float, at=None) -> None:
     im = stickers.any_image(one.name, ink)
     if one.flip:
         im = im.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
-    x, y, (a, b), (c, d) = _spread(one)
+    x, y, (a, b), (c, d) = at or _spread(one)
     cx, cy, w, h = (x - corner[0]) * k, (corner[1] - y) * k, one.wide * k, one.tall * k
     if w < 1 or h < 1:
         return
@@ -129,6 +219,39 @@ class Design:
     def on(self, side: str) -> int:
         return sum(v.plane == side for v in self.vinyls)
 
+    def layer(self, view: str, size: tuple, corner: tuple, k: float):
+        """Every vinyl that shows in a view, from the lowest to the highest."""
+        out, group = Image.new("RGBA", size), []
+        thrown = view in _depths(self.code)
+
+        def put() -> None:
+            if group and group[0][0].plane == view:
+                for one, ink in group:
+                    _draw(out, one, ink, corner, k)
+            elif group and thrown:
+                seen = _thrown(self.code, view, group, size, corner, k)
+                if seen:
+                    out.alpha_composite(seen)
+        for one, ink in zip(self.vinyls, self.inks):
+            if group and group[0][0].plane != one.plane:
+                put()
+                group = []
+            group.append((one, ink))
+        put()
+        return out
+
+    def raised(self, side: str, k: float):
+        """The front or the rear from a little higher, with the stickers on the glass and on the rear wing."""
+        k = round(k, 3)
+        if ("raised", side, k) not in self.kept:
+            d = self.dressed
+            color, _, first, second, _, _, wing, _ = car_view._pieces(self.code, side, k, d.parts)
+            layer = self.layer("raised_" + side, color.size, car_views.corner(self.code, side), k)
+            where = ImageChops.subtract(ImageChops.add(first, second), wing)
+            im = car_view.render(self.code, side, k, d.paint, d.rims, (), d.windows, d.parts, tuple(d.wing), (layer, where))
+            self.kept["raised", side, k] = ImageTk.PhotoImage(car_view.on_ground(im, k))
+        return self.kept["raised", side, k]
+
     def picture(self, side: str, k: float):
         """At ``k`` pixels for each cm."""
         k = round(k, 3)
@@ -140,17 +263,14 @@ class Design:
     def render(self, side: str, k: float):
         d = self.dressed
         if side in ("left", "right"):
-            color, alpha, first, second, _, _, wing = car_view._pieces(self.code, side, k, d.parts)
+            color, alpha, first, second, _, _, wing, _ = car_view._pieces(self.code, side, k, d.parts)
             where, corner = ImageChops.subtract(ImageChops.add(first, second), wing), car_views.corner(self.code, side)
         else:
             color, alpha, first, second, glass, shine, where = _pieces(self.code, side, k, d.parts)
             corner = _about()[self.code]["views"][side][3:5]
         if side in ("left", "right") and not look_fit.measured(self.code):       # only the ones this program puts on
             return car_view.render(self.code, side, k, d.paint, d.rims, tuple(d.body), d.windows, d.parts, tuple(d.wing))
-        layer = Image.new("RGBA", color.size)
-        for one, ink in zip(self.vinyls, self.inks):
-            if one.plane == side:
-                _draw(layer, one, ink, corner, k)
+        layer = self.layer(side, color.size, corner, k)
         if side in ("left", "right"):
             return car_view.render(self.code, side, k, d.paint, d.rims, (), d.windows, d.parts, tuple(d.wing), (layer, where))
         main, sub = d.paint
@@ -158,7 +278,8 @@ class Design:
         coat.paste(stickers.rgb((sub or main)[0]), (0, 0), second)
         out = ImageChops.multiply(color, coat)
         show = ImageChops.multiply(layer.getchannel("A"), where)
-        lit = ImageChops.multiply(ImageChops.lighter(color, Image.new("RGB", color.size, "#5a5a5a")), layer.convert("RGB"))
+        least = Image.composite(Image.new("RGB", color.size, "#5a5a5a"), Image.new("RGB", color.size, "#e6e6e6"), ImageChops.add(first, second))
+        lit = ImageChops.multiply(ImageChops.lighter(color, least), layer.convert("RGB"))          # bare carbon is dark, and what is on it is not
         out.paste(lit, (0, 0), show)
         light = shine.point(lambda v: round(v * (1 - .75 * main[2])))
         out = ImageChops.add(out, Image.merge("RGB", (light,) * 3))
@@ -195,7 +316,7 @@ class DesignStage(Paint):
         k = min((self.w - 24) / wide, (high - 24) / tall, 2.8)
         real = round(k * self.k, 3)
         if raised:
-            self.shown = self.design.dressed.picture(self.side, real)
+            self.shown = self.design.raised(self.side, real)
         elif lying:
             key = "lying", real
             if key not in self.design.kept:
@@ -228,13 +349,8 @@ class CarPreview:
     def show(self) -> None:
         d, side = self.design, self.tabs.value
         self.stage.set(d, side)
-        note = ""
-        if side in ("front", "rear") and d.on(side) + d.on("top"):
-            note = tr("The vinyls on the body do not show from here. They are in the Designs tab.")
-        else:
-            unknown = d.unknown if look_fit.measured(d.code) else d.dressed.unknown
-            if unknown:
-                note = t("Vinyls in a position that cannot be drawn: {n}.", n=unknown)
+        unknown = d.unknown if look_fit.measured(d.code) else d.dressed.unknown
+        note = t("Vinyls in a position that cannot be drawn: {n}.", n=unknown) if unknown else ""
         self.note.set(note)
         if note:
             self.note.pack(fill="x", pady=(8, 0))
