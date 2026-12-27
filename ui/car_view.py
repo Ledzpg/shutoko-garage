@@ -128,13 +128,19 @@ def hood_of(parts) -> str:
     return next((name[-1] for name in parts if name.startswith("BN_")), "N")
 
 
+def _dimmed(layer):
+    """What goes over a paint job that is already in the picture, about as lit as the rest of the car."""
+    return layer.convert("RGB").point(lambda v: round(v * .85))
+
+
 def render(code: str, view: str, k: float, paint, rims=None, body=(), windows=None, parts=(), wing=(), vinyls=None):
     """The car as a picture, ``k`` pixels for each cm.
 
     ``rims``: axle -> (model, color, inches). ``body``: [(name, place, along, up, width, color, turned)]. ``windows``: place -> name.
     ``wing``: [(name, face, x3d, y3d, z3d, width, color, turned)]. ``vinyls``: in place of ``body``, (a layer already drawn, where it shows)."""
     color, alpha, first, second, clear, shine, wing_mask, hood_mask = _pieces(code, view, k, parts)
-    main, sub = (("#ffffff", 0.0, 0.0), None) if car_views.about()["cars"].get(code, {}).get("skin") else paint
+    skin = car_views.has_skin(code)
+    main, sub = (("#ffffff", 0.0, 0.0), None) if skin else paint
     left, top = car_views.corner(code, view)
     spot = lambda x, y: ((x - left) * k, (top - y) * k)
     painted = ImageChops.add(first, second)
@@ -151,13 +157,18 @@ def render(code: str, view: str, k: float, paint, rims=None, body=(), windows=No
         shape = layer.getchannel("A")
         if sum(ImageStat.Stat(ImageChops.multiply(shape, painted)).sum) < .3 * sum(ImageStat.Stat(shape).sum):
             over = layer, ImageChops.multiply(shape, ImageChops.subtract(alpha, clear))        # a hood of bare carbon
+        elif skin:
+            over = _dimmed(layer), ImageChops.multiply(shape, painted)
         else:
             coat.paste(layer.convert("RGB"), (0, 0), ImageChops.multiply(shape, painted))
     if vinyls:
         shape = vinyls[0].getchannel("A")
-        coat.paste(vinyls[0].convert("RGB"), (0, 0), ImageChops.multiply(shape, vinyls[1]))
+        if skin:
+            over = _dimmed(vinyls[0]), ImageChops.multiply(shape, vinyls[1])
+        else:
+            coat.paste(vinyls[0].convert("RGB"), (0, 0), ImageChops.multiply(shape, vinyls[1]))
         bare = ImageChops.subtract(ImageChops.subtract(hood_mask, painted), clear)
-        if view in ("front", "rear") and bare.getbbox():                                         # a hood of bare carbon
+        if view in ("front", "rear") and bare.getbbox() and not skin:                                         # a hood of bare carbon
             over = vinyls[0], ImageChops.multiply(shape, bare)
     w_over = None
     if wing:

@@ -178,7 +178,8 @@ class ValueRow:
             elif value is None:
                 w.set(tr("not fitted"), "mu", False)
             else:
-                w.set(F.show(name, value), "ac" if changed else "ink", self._choices(name) is not None)
+                stock = name.endswith(":Inchi_0") and value == tire_limits.stock_inch(car.code, name.split(":")[1])
+                w.set(F.show(name, value), "up" if stock else "ac" if changed else "ink", self._choices(name) is not None)
             present = present or value is not None
         if present:
             self.box.pack(fill="x") if not self.box.winfo_manager() else None
@@ -924,7 +925,7 @@ class Tires(Page):
         self.heading(box, "Tires and wheels", (F.FRONT, F.REAR))
         for title, hint, name in (
                 ("Width", "The sizes this car takes in the game", "tire:{}:Width_0"),
-                ("Rim", "The profile follows, to keep the same outside size", "tire:{}:Inchi_0"),
+                ("Rim", "The profile follows, to keep the same outside size. The original rim shows in blue", "tire:{}:Inchi_0"),
                 ("Profile", "Worked out by the game from the width and the rim", "tire:{}:AspectRatio_0"),
                 ("Tire stretch", "Makes the tire narrower on the wheel, only for the look", "tire:{}:Pulling_0")):
             names = [name.format(s) for s in ("front", "rear")]

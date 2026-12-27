@@ -264,8 +264,12 @@ class WheelPicker:
         self.model = Btn(row, "", self.pick, "quiet", 44, 180, 16, 14, align="left", family=BODY, arrow=True)
         self.model.pack(side="left", fill="x", expand=True)
         self.colors = Pictures(f, 52, self.paint, self.point)
-        self.name = Text(f, "", 15, "mu")
+        self.name = frame(f)
         self.name.pack(fill="x", pady=(6, 0))
+        self.stock = Text(self.name, "", 15, "up", justify="right", width=130)
+        self.stock.pack(side="right", anchor="n")
+        self.ink = Text(self.name, "", 15, "mu", width=120)
+        self.ink.pack(side="left", fill="x", expand=True)
         self.view = Pair(f, self.tap)
         self.view.pack(fill="x", pady=(16, 0))
 
@@ -306,9 +310,9 @@ class WheelPicker:
     def point(self, color) -> None:
         model, now = self.now
         if model in car_looks.FACTORY:
-            self.name.set(tr("Choose a model to change them."))
+            self.ink.set(tr("Choose a model to change them."))
         else:
-            self.name.set(car_looks.wheel_color(model, now if color is None else color))
+            self.ink.set(car_looks.wheel_color(model, now if color is None else color))
 
     # -- rim size --
     def _inches(self, side):
@@ -322,12 +326,15 @@ class WheelPicker:
 
     def show_size(self) -> None:
         now = {side: self._inches(side) for side in self.sides}
+        stock = {side: tire_limits.stock_inch(self.code, side) for side in self.sides}
+        known = None not in stock.values() and None not in now.values()
+        self.stock.set(t("original: {n} in", n=" / ".join(dict.fromkeys(map(str, stock.values())))) if known else "")
         if None in now.values():
             self.size.set("–", "mu", False)
             return
         texts = list(dict.fromkeys(str(i) for i in now.values()))
         changed = self.saved is not None and any(i != self.saved.get(f"tire:{side}:Inchi_0") for side, i in now.items())
-        self.size.set(t("{n} in", n=texts[0]) if len(texts) == 1 else " / ".join(texts), "ac" if changed else "ink", True,
+        self.size.set(t("{n} in", n=texts[0]) if len(texts) == 1 else " / ".join(texts), "up" if stock == now else "ac" if changed else "ink", True,
                       (any(i > self._choices(side)[0] for side, i in now.items()), any(i < self._choices(side)[-1] for side, i in now.items())))
 
     def _to(self, sizes: dict) -> None:

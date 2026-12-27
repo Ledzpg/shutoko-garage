@@ -16,6 +16,10 @@ def note_text(note: str) -> str:
     what, _, n = note.partition(":")
     if what == "stickers":
         return t("stickers left out: {n}, the game does not accept them on this maker", n=n)
+    if what == "roof":
+        return t("stickers left out: {n}, they go on the roof, and the roof of this car has no paint. The game only shows vinyls on paint, not on carbon, plastic, fabric or glass", n=n)
+    if what == "bare":
+        return t("stickers left out: {n}, where they would go this car has a part without paint, and the game only shows vinyls on paint", n=n)
     if what == "place":
         return t("stickers left out: {n}, there is no good place for them on this car", n=n)
     if what == "wing":

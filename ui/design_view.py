@@ -34,7 +34,8 @@ NOWHERE = -30000
 @functools.lru_cache(maxsize=1)
 def _about() -> dict:
     with open(os.path.join(os.path.dirname(look_fit.__file__), "car_planes.json"), encoding="utf-8") as f:
-        return json.load(f)
+        out = json.load(f)
+    return out | {code: out[car_views.file_of(code)] for code in car_views.about()["cars"] if code not in out and car_views.file_of(code) in out}
 
 
 def has(code: str, side: str) -> bool:
@@ -48,8 +49,8 @@ def measure(code: str, side: str) -> tuple[float, float]:
 
 
 @functools.lru_cache(maxsize=2)
-def _layers(code: str) -> tuple:
-    with zipfile.ZipFile(paths.resource("img", "planes", f"{code}.zip")) as z:
+def _layers(name: str) -> tuple:
+    with zipfile.ZipFile(paths.resource("img", "planes", f"{name}.zip")) as z:
         out = []
         for part, mode in (("color", "RGBA"), ("mask", "RGB"), ("shine", "L")):
             with Image.open(io.BytesIO(z.read(f"{part}.webp"))) as im:
@@ -62,7 +63,7 @@ def _pieces(code: str, side: str, k: float, parts: tuple) -> tuple:
     """(color, alpha, main paint, second paint, glass, shine, where vinyls show) at ``k`` pixels for each cm."""
     about = _about()[code]
     top, wide, tall, *_ = about["views"][side]
-    color, mask, shine = _layers(code)
+    color, mask, shine = _layers(car_views.file_of(code))
     box = (0, top, wide, top + tall)
     half = lambda box: tuple(v // 2 for v in box)
     color_, mask_, shine_ = color.crop(box), mask.crop(box), shine.crop(half(box))
@@ -100,7 +101,7 @@ def _depths(code: str) -> dict:
     out = {}
     try:
         with zipfile.ZipFile(paths.resource("img", "planes", "depth.zip")) as z:
-            data = z.read(code)
+            data = z.read(car_views.file_of(code))
     except (OSError, KeyError):
         return out
     at = 0
@@ -273,14 +274,15 @@ class Design:
         layer = self.layer(side, color.size, corner, k)
         if side in ("left", "right"):
             return car_view.render(self.code, side, k, d.paint, d.rims, (), d.windows, d.parts, tuple(d.wing), (layer, where))
-        main, sub = d.paint
+        skin = car_views.has_skin(self.code)
+        main, sub = (("#ffffff", 0.0, 0.0), None) if skin else d.paint
         coat = Image.composite(Image.new("RGB", color.size, stickers.rgb(main[0])), Image.new("RGB", color.size, "#ffffff"), first)
         coat.paste(stickers.rgb((sub or main)[0]), (0, 0), second)
         out = ImageChops.multiply(color, coat)
         show = ImageChops.multiply(layer.getchannel("A"), where)
         least = Image.composite(Image.new("RGB", color.size, "#5a5a5a"), Image.new("RGB", color.size, "#e6e6e6"), ImageChops.add(first, second))
         lit = ImageChops.multiply(ImageChops.lighter(color, least), layer.convert("RGB"))          # bare carbon is dark, and what is on it is not
-        out.paste(lit, (0, 0), show)
+        out.paste(car_view._dimmed(layer) if skin else lit, (0, 0), show)
         light = shine.point(lambda v: round(v * (1 - .75 * main[2])))
         out = ImageChops.add(out, Image.merge("RGB", (light,) * 3))
         out.putalpha(alpha)

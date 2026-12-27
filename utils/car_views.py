@@ -21,6 +21,16 @@ def about() -> dict:
         return json.load(f)
 
 
+def file_of(code: str) -> str:
+    """The car whose files these are: some opponents drive one with nothing of its own but the color."""
+    return about()["cars"].get(code, {}).get("file", code)
+
+
+def has_skin(code: str) -> bool:
+    """A paint job of its own, already in the pictures."""
+    return bool(about()["cars"].get(code, {}).get("skin"))
+
+
 def view_key(code: str, view: str) -> str:
     """Which picture in the file holds ``view`` (some cars carry their own right side instead of mirroring ``side``)."""
     if view == "right" and "right" in about()["cars"].get(code, {}).get("views", ()):

@@ -60,6 +60,12 @@ def inch_options(lim: dict, current: int | None = None) -> list[int]:
     return _with_current(range(lim["inch"] + lim["inch_minus"], lim["inch"] + lim["inch_plus"] + 1), current)
 
 
+def stock_inch(code: str | None, side: str) -> int | None:
+    """The rim the car comes with."""
+    lim = get(code, side)
+    return lim["inch"] if lim else None
+
+
 def aspect_for(lim: dict, width: int, inch: int) -> int:
     """Profile (%) that keeps the stock outer radius for this width and rim, truncated like the game."""
     stock_radius = lim["width"] * lim["aspect"] * 0.001 + lim["inch"] * _CM_PER_INCH * 0.5

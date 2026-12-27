@@ -16,7 +16,7 @@ import zlib
 from math import cos, hypot, radians, sin
 from typing import NamedTuple
 
-from . import car_looks
+from . import car_looks, car_views
 
 CELL = 2                                     # cm
 TILT = 3.5432                                # degrees the game's camera looks down from, before its own rotation
@@ -45,7 +45,8 @@ AXES = {plane: _axes(plane) for plane in PLANES}
 @functools.lru_cache(maxsize=1)
 def _data() -> dict:
     with open(os.path.join(os.path.dirname(__file__), "paint_areas.json"), encoding="utf-8") as f:
-        return json.load(f)
+        out = json.load(f)
+    return out | {code: out[car_views.file_of(code)] for code in car_views.about()["cars"] if code not in out and car_views.file_of(code) in out}
 
 
 @functools.lru_cache(maxsize=1)
@@ -446,6 +447,14 @@ class _Plane:
                 continue
             self.dropped.append(one)
 
+    def unpainted(self, one: Vinyl) -> str | None:
+        """ "roof" or "bare" when the place it had falls on a part the game does not put vinyls on."""
+        u, v, size = _along(*self.u, one.u), _along(*self.v, one.v), max(.5, min(1.6, self.scale))
+        under = [self.new.at(u + a * size, v + b * size) for a, b in self.points(one)[0]]
+        if sum(what in (2, 3) for what in under) < .5 * len(under):
+            return None
+        return "roof" if self.plane == "top" and self.new.marks_v[2] <= v <= self.new.marks_v[3] else "bare"
+
     def collides(self, spots) -> bool:
         """Whether they would cover vinyls they were clear of."""
         for new in spots:
@@ -489,6 +498,8 @@ def _write(spot: _Placed, new_code: str) -> dict:
 class Result(NamedTuple):
     entries: list
     left_out: int                            # there is no good place for them on the car
+    roof: int = 0                            # of these, the ones that would go on a roof without paint
+    bare: int = 0                            # and on another part without it
 
 
 def carry(car, code: str, kinds: dict) -> Result:
@@ -500,7 +511,7 @@ def carry(car, code: str, kinds: dict) -> Result:
         return Result([], len(vinyls_on))
     found, lost = read(car)
     have = car_looks.fitted(car)
-    done, out = [], lost
+    done, out, bare = [], lost, []
     for plane in PLANES:
         group = [o for o in found if o.plane == plane]
         if not group:
@@ -512,10 +523,11 @@ def carry(car, code: str, kinds: dict) -> Result:
             work.carry(shown)
         done += work.placed
         out += len(work.dropped)
+        bare += filter(None, map(work.unpainted, work.dropped))
     entries = [_write(spot, code) for spot in done]
     entries.sort(key=lambda e: car_looks._inner(e)["Layer_0"]["Int"])
     unpair(entries)
-    return Result(entries, out)
+    return Result(entries, out, bare.count("roof"), bare.count("bare"))
 
 
 def carry_wing(car, code: str, kind: str) -> Result:

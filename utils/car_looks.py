@@ -1033,7 +1033,7 @@ def _copy_stickers(source, car) -> list[str]:
         car.s[key] = copy.deepcopy(source.s[key])
         car.s[key]["Map"] = copy.deepcopy(kept)
         left_out += len(found) - len(kept)
-    for word, n in (("stickers", left_out), ("place", body.left_out + len(glass) - len(there)), ("wing", wing.left_out)):
+    for word, n in (("stickers", left_out), ("roof", body.roof), ("bare", body.bare), ("place", body.left_out - body.roof - body.bare + len(glass) - len(there)), ("wing", wing.left_out)):
         if n:
             notes.append(f"{word}:{n}")
     return notes
@@ -1072,5 +1072,6 @@ COPIES = {"parts": _copy_parts, "paint": _copy_paint, "wheels": _copy_wheels, "n
 
 def copy_look(source, car, parts) -> list[str]:
     """Give a car the look of another one. Returns what could not go along: "paint", "wheels", "parts", or, with how many,
-    "stickers:3" (not taken by the game on this maker), "place:2" (no good place for them) and "wing:1"."""
+    "stickers:3" (not taken by the game on this maker), "roof:1" and "bare:1" (no paint where they would go), "place:2" (no good place for them)
+    and "wing:1"."""
     return [note for part in COPIES if part in parts for note in COPIES[part](source, car)]
