@@ -8,7 +8,7 @@ Tudo o que encontramos sobre o mapa do Tokyo Xtreme Racer 2025, lido dos arquivo
 
 ## A pista em 3D
 
-- **[Veja no navegador](../map/roads-preview.stl)**: gire com o mouse. Aqui todas as pistas têm 90 m de largura e a altura está 10 vezes maior, para aparecerem de longe.
+- **[Veja no navegador](../map/roads-preview.stl)**: gire com o mouse. Aqui todas as pistas têm 220 m de largura e a altura está 10 vezes maior, para aparecerem de longe.
 - **[`roads.obj`](../map/roads.obj)**: a pista real, em metros, para o Blender e outros programas 3D. É uma superfície simples, sem muros nem acostamentos. Importe com Forward = Y e Up = Z.
 
 <p align="center"><a href="../map/images/map-top-view.png"><img src="../map/images/map-top-view.png" width="420" alt="O mapa visto de cima, com uma cor para cada via"></a></p>

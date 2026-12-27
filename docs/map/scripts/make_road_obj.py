@@ -13,7 +13,7 @@ from collections import defaultdict
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-HALF, TALLER, THICK, LIFT, STEP = 45, 10, 60, 700, 3        # only for the preview
+HALF, TALLER, THICK, LIFT, STEP = 110, 10, 150, 700, 3       # only for the preview
 segments = defaultdict(lambda: defaultdict(list))
 with open(HERE.parent / "data" / "lines.csv", encoding="utf-8", newline="") as f:
     for r in csv.DictReader(f):
