@@ -15,6 +15,8 @@ Shutoko Garage opens your save, shows your cars the way the game does, and works
 
 **Paints and dresses them.** The car is drawn from the game's 3D model, and you turn it with the mouse to see it from any side. Factory and custom colors with metallic and matte, license plates checked against the game's own rules, and neon. When one car looks right, copy its color, wheels, neon and stickers to the others, within the limits of each.
 
+![The car turning all the way around in the Look tab](docs/img/turn.en.webp)
+
 ![Look tab of a Skyline GT-R, with the car that turns with the mouse, its paint and its wheels](docs/img/paint.en.png)
 
 ![Neon with its type and color, and the buttons for logos and brand stickers](docs/img/neon.en.png)
