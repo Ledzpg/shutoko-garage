@@ -1,7 +1,7 @@
 <p align="center"><img src="img/icon.png" width="112" alt=""></p>
 <h1 align="center">Shutoko Garage</h1>
 <p align="center">Garage, tuning and save editor for <b>Tokyo Xtreme Racer 2025</b>, a game in the <b>Shutokou Battle</b> (首都高バトル) series.</p>
-<p align="center"><a href="https://github.com/Ledzpg/shutoko-garage/releases/latest"><b>Download for Windows</b></a> · <a href="docs/manual.md">Manual</a> · <a href="docs/physics/README.md">How the game's physics work</a> · <a href="README.pt-BR.md">Português</a></p>
+<p align="center"><a href="https://github.com/Ledzpg/shutoko-garage/releases/latest"><b>Download for Windows</b></a> · <a href="docs/manual.md">Manual</a> · <a href="docs/physics/README.md">How the game's physics work</a> · <a href="docs/map/README.md">The Shutoko map</a> · <a href="README.pt-BR.md">Português</a></p>
 
 ![Gears of a Skyline GT-R, with the speed of each gear, the Speed Metric and the result of the gear search](docs/img/gears.en.png)
 
@@ -54,6 +54,12 @@ Windows may show a blue "Windows protected your PC" screen, because the file is 
 ## Extracting and editing car textures
 
 A separate step-by-step guide shows how to get the liveries and other textures of 81 cars, most of them opponents' cars, out of the game as PNG files, and how to put an edited one back as a mod: [Extracting car textures](docs/extracting-car-textures.md). We tried one edited livery inside the game, and it worked. The program is not needed for this. You do need the game's encryption key, which the guide does not include.
+
+## The Shutoko map
+
+[![The rebuilt C1 at night](docs/map/images/01-c1-night-buildings.jpg)](docs/map/README.md)
+
+We read the whole map from the game files: roads, scenery, textures, materials, signs and 11,774 lights. [The map section](docs/map/README.md) has the explanations, the tables, a 3D model of the roads and the programs that extract and rebuild it. The picture was drawn by our own program from that data. It is not a game screenshot.
 
 ## Where it came from
 

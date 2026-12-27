@@ -1,0 +1,92 @@
+# Pistas
+
+![C1 à noite, com faixas e placas iluminadas](../map/images/06-c1-signs-night.jpg)
+
+## O que os nomes dos modelos querem dizer
+
+Os modelos de pista seguem `SMsr_<área>_<número>_<parte>`. A parte, deduzida pelos materiais dentro de cada modelo:
+
+| Parte | Modelos | Conteúdo |
+|---|---|---|
+| `r` | 570 | A pista em si e a parte de baixo do viaduto |
+| `s` | 588 | Acostamentos, meios-fios e chão ao lado da pista |
+| `wl`, `wr` | 394, 340 | Muros da esquerda e da direita |
+| `wc` | 100 | Divisória central |
+| `rj` | 329 | Juntas de dilatação |
+| `kb` | 254 | Placas e seus suportes |
+| `a` | 245 | Cercas e guarda-corpos |
+| `p` | 148 | Pilares |
+| `br` | 66 | Pontes e passarelas sobre a pista |
+| `gr` | 52 | Plantas |
+| `tnl`, `roof` | 30 | Estrutura e teto dos túneis |
+
+## Asfalto
+
+- Quase toda a pista usa um só material, **`Misr_road_01`** (722 usos), do mestre `Masr_MSRoad_Wet`. As variantes `Misr_road_02` a `_04` usam o `Masr_MSRoad`.
+- As texturas ficam fixas dentro do mestre, por isso não aparecem em [`materials.csv`](../map/data/materials.csv): `T_Rough_Asphalt_vewncdffw_2K_D` (cor), `_N` (relevo) e `_ORDp` (provavelmente oclusão, aspereza e altura, uma por canal), com `Tsr_road_01_m`, `Tsr_road_02_m` e `T_Noise` por cima.
+- Cor média do asfalto: RGB (79, 77, 74).
+- Uma repetição da textura cobre cerca de **6 m** de pista.
+- A `Tsr_road_02_m` está ligada a um parâmetro chamado *Wadachi*, "marca de rodas" em japonês: as faixas mais escuras e lisas gastas pelo tráfego.
+- "Wet" (molhado) faz parte do nome do mestre. Não descobrimos quando o jogo molha a pista.
+- `Misr_road_red_01` é o piso vermelho antiderrapante.
+
+## Faixas
+
+| Material | Uso |
+|---|---|
+| `Misr_line` | Faixa branca contínua |
+| `Misr_line_br`, `_br_03` | Faixa tracejada |
+| `Misr_line_y` | Faixa amarela |
+
+As faixas são tiras de geometria logo acima do asfalto, **não fazem parte da textura da pista**. A textura `Tsr_line_c` tem 1024 × 64, com bordas gastas e a forma no alfa. Cor da tinta: cerca de RGB (196, 197, 197). O `mul_rough` é 0,47, então a tinta brilha mais que o asfalto.
+
+## Letras e setas
+
+São 81 materiais do mestre `MaPA_mj` (*moji* é "letra" em japonês), usados 828 vezes. Cada um é uma textura de 256 × 512, ou parecida, com a forma no alfa. **Sem o recorte, elas aparecem como retângulos pretos.** Os mais usados:
+
+| Material | Significado | Usos |
+|---|---|---|
+| `Misr_mj_ya_s` | Seta reta | 136 |
+| `Misr_mj_ya_bunki` | Seta de bifurcação | 97 |
+| `Misr_mj_deguchi` | 出口, saída | 57 |
+| `Misr_mj_honsen` | 本線, pista principal | 51 |
+| `Misr_mj_gouryuucyuui_...` | 合流注意, atenção à junção | 57 |
+
+Outros trazem destinos: `wangan`, `ginza`, `haneda`, `kuukou` (aeroporto), `yokoyokodouro`.
+
+## Juntas e áreas listradas
+
+`Misr_joint_a` e `Misr_joint_b` são as juntas metálicas entre os trechos do viaduto. `Misr_zeb_b` é a área listrada antes de uma bifurcação; uma repetição cobre cerca de 3,3 m.
+
+## Muros e estruturas
+
+Tamanho de uma repetição da textura nos materiais mais usados:
+
+| Material | Metros | Uso |
+|---|---|---|
+| `Misr_wal_01` | 3,0 | Muro lateral de concreto |
+| `Misr_fence_01` | 2,2 | Barreira de som |
+| `Misr_enseki_1` | 2,8 | Meio-fio |
+| `Misr_botom_s_01`, `_u_01` | 5,3 e 8,2 | Lateral e parte de baixo do viaduto |
+| `Misr_hashira_kon_01` | 5,8 | Pilar de concreto |
+| `Misr_jimen_01`, `_03` | 10,0 | Chão |
+
+Palavras japonesas úteis nos nomes: *hashira* pilar, *kon* concreto, *tetsu* ferro, *jimen* chão, *enseki* meio-fio, *kanaami* tela de arame, *hodoukyou* passarela, *saku* grade, *ura* parte de trás.
+
+## Túneis
+
+Paredes e lâmpadas de túnel usam o `Masr_Imptnl`:
+
+| Parâmetro | O que faz |
+|---|---|
+| `tex_emi` | Onde a superfície brilha |
+| `emi_col` | Cor do brilho. `Misr_lamp101` usa (1,0; 0,6; 0,3), laranja |
+| `Light_Index` | De 1 a 10. Provavelmente brilho ou grupo: 10 nas lâmpadas, 3 nas paredes. **Não confirmado** |
+
+As lâmpadas mais usadas são `Misr_lamp201` (383) e `Misr_lamp101` (361). A textura que brilha só faz a lâmpada parecer acesa. A luz que cai na pista vem de objetos de luz separados: veja [Iluminação](iluminacao.md).
+
+## Colisão
+
+Os 21 modelos em `Models/Course/Colli` usam `Ma_ColliRoad` e `Ma_ColliWall`. São invisíveis no jogo.
+
+![Wangan de dia, com arbustos na divisória central](../map/images/11-wangan-day.jpg)

@@ -1,0 +1,32 @@
+set_in,setting,value
+BP_Sky,Time of Day,1950
+BP_Sky,Moon Light Intensity,10
+BP_Sky,Moon Phase,29.248
+BP_Sky,Moon Light Color,0.1 0.1 0.1 1
+BP_Sky,Moon Material Color,1 1 1 1
+BP_Sky,Moon Glow Intensity,0.03
+BP_Sky,Sun Light Intensity,30000
+BP_Sky,Stars Intensity,1
+BP_Sky,Stars Color,1 1 1 1
+BP_Sky,Stars Speed,0
+BP_Sky,Night Brightness,3
+BP_Sky,Twinkle Speed,0
+BP_Sky,Movable Sky Light Casts Shadows (Enable DFAO),1
+BP_Sky,View Sample Scale (Day),4
+BP_Sky,View Sample Scale (Night),4
+BP_Sky,Use Sky Mode Scalability Map,1
+BP_CourseSky,Moon Texture Intensity (Day),0.6
+BP_CourseSky,Sun Light Intensity,1.3e+05
+BP_CourseSky,Sky Light Color Multiplier (Dawn/Dusk),5 5 5 1
+BP_CourseSky,Move Sky Light Capture with Camera Location,1
+BP_CourseSky,Location Preset,135
+BP_CourseSky,Scale Moon Radius as it Nears Horizon,1
+BP_CourseSky,Rayleigh Scattering Color (Night),0.03456 0.06363 0.13542 1
+BP_CourseSky,Night Sky Glow,0
+map,Cloud Coverage,1.14
+map,Fog,0.79068
+map,Moon Phase,29.049
+map,Location Preset,0
+map,Daylight Savings Time,1
+map,Fog Colors from Sky Atmosphere,1
+map,Current Volumetric Clouds MID,0

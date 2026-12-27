@@ -1,7 +1,7 @@
 <p align="center"><img src="img/icon.png" width="112" alt=""></p>
 <h1 align="center">Shutoko Garage</h1>
 <p align="center">Garagem, acerto e editor de save do <b>Tokyo Xtreme Racer 2025</b>, um jogo da série <b>Shutokou Battle</b> (首都高バトル).</p>
-<p align="center"><a href="https://github.com/Ledzpg/shutoko-garage/releases/latest"><b>Baixar para Windows</b></a> · <a href="docs/manual.pt-BR.md">Manual</a> · <a href="docs/fisica/README.md">Como funciona a física do jogo</a> · <a href="README.md">English</a></p>
+<p align="center"><a href="https://github.com/Ledzpg/shutoko-garage/releases/latest"><b>Baixar para Windows</b></a> · <a href="docs/manual.pt-BR.md">Manual</a> · <a href="docs/fisica/README.md">Como funciona a física do jogo</a> · <a href="docs/mapa/README.md">O mapa de Shutoko</a> · <a href="README.md">English</a></p>
 
 ![Marchas de um Skyline GT-R, com a velocidade de cada uma, o Speed Metric e o resultado da busca de marchas](docs/img/gears.pt.png)
 
@@ -54,6 +54,12 @@ O Windows pode mostrar uma tela azul, "O Windows protegeu o computador", porque 
 ## Extrair e editar as texturas dos carros
 
 Um guia à parte mostra passo a passo como extrair do jogo, em PNG, as pinturas e outras texturas de 81 carros, a maioria de oponentes, e como colocar uma editada de volta como mod: [Como extrair as texturas dos carros](docs/extracting-car-textures.pt-BR.md). Testamos uma pintura editada dentro do jogo, e funcionou. O programa não é necessário para isso. É preciso ter a chave de criptografia do jogo, que o guia não inclui.
+
+## O mapa de Shutoko
+
+[![A C1 remontada, à noite](docs/map/images/01-c1-night-buildings.jpg)](docs/mapa/README.md)
+
+Lemos o mapa inteiro nos arquivos do jogo: pistas, cenário, texturas, materiais, placas e 11.774 luzes. [A seção do mapa](docs/mapa/README.md) tem as explicações, as tabelas, um modelo 3D das pistas e os programas que extraem e remontam o mapa. A imagem foi desenhada por um programa nosso com esses dados. Não é uma captura do jogo.
 
 ## De onde veio
 
