@@ -275,6 +275,8 @@ class Gears(Page):
         step = self.app.next_step(stack)
         if step is None:
             return ""
+        if "order" in step:
+            return tr("Order of the cars")
         now = self.app.save.car(step["car"])
         if now is None:
             return ""
@@ -1328,13 +1330,18 @@ class Garage:
         side.grid(row=0, column=0, sticky="nsew", padx=12, pady=(14, 12))
         side.grid_rowconfigure(2, weight=1)
         side.grid_columnconfigure(0, weight=1)
-        self.count = Text(side, "", 15, "mu", width=262)
-        self.count.grid(row=0, column=0, sticky="ew", padx=8, pady=(0, 8))
+        over = frame(side)
+        over.grid(row=0, column=0, sticky="ew", pady=(0, 6))
+        self.sorter = Btn(over, tr("Order"), self.order_menu, "ghost", 32, size=15, pad=8)
+        self.sorter.pack(side="right")
+        Tip(self.sorter, tr("The cars show up in this order in the game too, once you save. You can also drag a car up or down in the list."))
+        self.count = Text(over, "", 15, "mu", width=180)
+        self.count.pack(side="left", fill="x", expand=True, padx=(8, 4))
         self.query = entry(side, width=262)
         self.query.configure(placeholder_text=tr("Search name or chassis"))
         self.query.grid(row=1, column=0, sticky="ew", pady=(0, 8))
         self.query.bind("<KeyRelease>", lambda e: self.fill(False))
-        self.list = CarList(side, self.open, width=262)
+        self.list = CarList(side, self.open, width=262, on_move=self.move)
         self.list.empty = tr("No car matches the search.")
         self.list.grid(row=2, column=0, sticky="nsew")
         Btn(side, tr("Add car"), lambda: app.go("catalog"), "dash", 44, 262, 15).grid(row=3, column=0, sticky="ew", pady=(10, 0))
@@ -1432,6 +1439,44 @@ class Garage:
         self._ready[car.id] = (car.code, tuple(gears), final, tuple(car.levels().items()))
         row = self._row(car)
         self.list.update_row(car.id, right=row["right"], detail=row["detail"], dot=row["dot"])
+
+    # -- order of the cars --
+    def move(self, car_id, before, after) -> None:
+        """Put a car right before another one or, at the end of what the list shows, right after the last."""
+        ids = [i for i in self.app.save.order() if i != car_id]
+        ids.insert(ids.index(before) if before is not None else ids.index(after) + 1, car_id)
+        self.reorder(ids)
+
+    def reorder(self, ids) -> None:
+        save = self.app.save
+        if self.car is None or save.order(ids) == save.order():
+            return
+        self.commit()
+        self.app.remember_order(self.car.id)
+        save.set_order(ids)
+        self.fill(False)
+        self.list.select(self.car.id)
+        self.edited()
+
+    def _sorted(self, key) -> None:
+        names = {c.id: car_names.describe(c.code) for c in self.app.save.cars()}
+        name = lambda c: (names[c.id]["name"] or "").lower()
+        rules = {"maker": lambda c: (not names[c.id]["maker"], (names[c.id]["maker"] or "").lower(), name(c)), "name": name,
+                 "metric": lambda c: -((self.perf.of(c) or {}).get("speed_metric") or 0), "bought": lambda c: c.id}
+        self.reorder([c.id for c in sorted(self.app.save.cars(), key=rules[key])])
+
+    def order_menu(self) -> None:
+        if self.car is None:
+            return
+        others = [i for i in self.app.save.order() if i != self.car.id]
+        items = [(tr("Move to the top"), lambda: self.reorder([self.car.id, *others])),
+                 (tr("Move up (Alt+↑)"), lambda: self.list.shift(-1)), (tr("Move down (Alt+↓)"), lambda: self.list.shift(1)),
+                 (tr("Move to the end"), lambda: self.reorder([*others, self.car.id])), None,
+                 (tr("Sort by maker"), lambda: self._sorted("maker")), (tr("Sort by name"), lambda: self._sorted("name")),
+                 (tr("Sort by Speed Metric"), lambda: self._sorted("metric"))]
+        if self.app.save.order() != sorted(self.app.save.order()):
+            items.append((tr("Back to the order in the save"), lambda: self._sorted("bought")))
+        popup(self.sorter, items, 290)
 
     # -- opening --
     def load(self, car_id=None) -> None:
@@ -1600,7 +1645,7 @@ class Garage:
         info = car_names.describe(car.code)
         drive = sm.drive_label(car.code) if sm.has_car(car.code) else None
         bits = [str(info["year"]) if info["year"] else t("based on {name}", name=info["base"]) if info["base"] else None,
-                drive, f"{int(r['mass'])} kg" if r else None, t("car no. {n}", n=car.id)]
+                drive, f"{int(r['mass'])} kg" if r else None, t("car no. {n}", n=self.app.save.numbers().get(car.id, car.id))]
         self.sub.set(car.code + ", " + ", ".join(b for b in bits if b))
         if r is None:
             why = tr("no estimate with an engine swap") if car.swapped else tr("no data for this car")

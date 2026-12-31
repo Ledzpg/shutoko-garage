@@ -23,7 +23,7 @@ from .kit import BODY, BOLD, C, TITLE, Btn, Paint, Text, frame, line, popup
 from .opponents import Opponents
 from .player import Player, Unlocks
 
-NAME, VERSION = "Shutoko Garage", "1.1.1"
+NAME, VERSION = "Shutoko Garage", "1.1.2"
 AREAS = (("garage", "Garage", Garage), ("catalog", "Cars of the game", Catalog), ("opponents", "Opponents", Opponents),
          ("player", "Player", Player), ("unlocks", "Unlocks", Unlocks))
 
@@ -334,6 +334,16 @@ class App(ctk.CTk):
         self.future.clear()
         del self.history[:-60]
 
+    def remember_order(self, car_id) -> None:
+        """The same for the order of the cars. Moving with the keys, one place at a time, makes a single step."""
+        now, last = time.monotonic(), self.history[-1] if self.history else None
+        if not self.future and last and "order" in last and last["car"] == car_id and now - last["time"] < .9:
+            last["time"] = now
+            return
+        self.history.append({"car": car_id, "what": "order", "time": now, "held": 0, "tab": None, "entries": {}, "order": self.save.order()})
+        self.future.clear()
+        del self.history[:-60]
+
     def _pressed(self, _e) -> None:
         """The mouse went down. What was under it has already heard of it, so a step from this instant belongs to this press."""
         self._presses += 1
@@ -349,7 +359,38 @@ class App(ctk.CTk):
         for stack in (self.history, self.future):
             stack[:] = [s for s in stack if car_id is not None and car_id not in s["entries"]]
 
+    def _renumbered(self, moved) -> None:
+        """The cars were saved in another order and got other numbers: the steps follow them and the screens, which remember
+        cars by number, are made again."""
+        number = lambda i: moved.get(i, i)
+        for step in self.history + self.future:
+            step["car"], step["entries"] = number(step["car"]), {number(i): e for i, e in step["entries"].items()}
+            for i, entry in step["entries"].items():
+                entry["key"]["Int"] = i
+            if "order" in step:
+                step["order"] = [number(i) for i in step["order"]]
+        garage = self.areas.get("garage")
+        self._rebuild(number(garage.car.id) if garage and garage.car else None)
+
+    def _rebuild(self, car_id=None) -> None:
+        tab = self.areas["garage"].tab if "garage" in self.areas else None
+        for key in list(self.areas):
+            self.areas.pop(key).frame.destroy()
+        if tab and self.area != "garage":
+            area, self.area = self.area, "garage"
+            self.go("garage")                          # keeps the car that was open there
+            self.areas["garage"].load(car_id)
+            self.areas["garage"].show_tab(tab)
+            self.go(area)
+            return
+        self.go(self.area)
+        if tab:
+            self.areas["garage"].load(car_id)
+            self.areas["garage"].show_tab(tab)
+
     def _differs(self, step) -> bool:
+        if "order" in step:
+            return self.save.order(step["order"]) != self.save.order()
         cars = {i: self.save.car(i) for i in step["entries"]}
         return any(car and car.entry != step["entries"][i] for i, car in cars.items())
 
@@ -370,6 +411,15 @@ class App(ctk.CTk):
             return
         while stack.pop() is not step:             # steps that changed nothing
             pass
+        if "order" in step:
+            other.append({**step, "time": 0, "held": -1, "order": self.save.order()})
+            self.save.set_order(step["order"])
+            if self.area != "garage":
+                self.go("garage")
+            garage = self.areas["garage"]
+            garage.load(garage.car.id if garage.car else step["car"])
+            self.pending()
+            return
         cars, now = self.save.user["MyCars_0"]["Map"], {}
         for i, e in enumerate(cars):
             key = e["key"]["Int"]
@@ -492,7 +542,10 @@ class App(ctk.CTk):
             elif isinstance(result, Exception):
                 self.error(tr("The save was not written"), str(result))
             else:
-                self.reload()
+                if self.save.moved:
+                    self._renumbered(self.save.moved)
+                else:
+                    self.reload()
                 self.count()
                 self.say(tr("Saved to the game. A backup was made and the file was checked."))
                 if then:
@@ -528,7 +581,7 @@ class App(ctk.CTk):
                     self.error(tr("The copy was not restored"), str(result))
                     return
                 self.forget_steps()
-                self.reload()
+                self._rebuild()                        # the same number may be another car in the copy
                 self.count()
                 self.say(tr("Copy restored."))
             self._then(lambda: self._work(tr("Restoring…"), job, done))

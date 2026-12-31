@@ -351,6 +351,7 @@ class SaveFile:
             user["MyCars_0"]["Map"]
         except (KeyError, TypeError):
             raise SaveError(tr("This save has no garage data, so it cannot be edited here.")) from None
+        user["MyCars_0"]["Map"].sort(key=lambda e: e["key"]["Int"])      # the order the game shows
         self.path, self.container, self._raw = path, container, raw
         self._text = json.dumps(data)          # quick way to get fresh copies
         self.original, self.data = data, json.loads(self._text)
@@ -369,6 +370,25 @@ class SaveFile:
 
     def car(self, car_id: int) -> Car | None:
         return next((c for c in self.cars() if c.id == car_id), None)
+
+    # The game shows the cars by number. Here the order is the one of the list, and every car keeps the number it has in the
+    # file until the save is written: that is how the program knows which car is which.
+    def order(self, wanted: list[int] | None = None) -> list[int]:
+        """Numbers of the cars in the order they are, or as they would be in the ``wanted`` one (cars it leaves out go last)."""
+        ids = [e["key"]["Int"] for e in self.user["MyCars_0"]["Map"]]
+        if wanted is None:
+            return ids
+        place = {car_id: i for i, car_id in enumerate(wanted)}
+        return sorted(ids, key=lambda i: place.get(i, len(place)))
+
+    def set_order(self, ids: list[int]) -> None:
+        place = {car_id: i for i, car_id in enumerate(self.order(ids))}
+        self.user["MyCars_0"]["Map"].sort(key=lambda e: place[e["key"]["Int"]])
+
+    def numbers(self) -> dict[int, int]:
+        """Number each car will have in the game: the same numbers, handed out in the order of the list."""
+        ids = self.order()
+        return dict(zip(ids, sorted(ids)))
 
     def saved_car(self, car_id: int) -> Car | None:
         """The same car as it is in the file."""
@@ -493,6 +513,7 @@ class SaveFile:
     def _first_plate(self, car: Car) -> dict | None:
         """The plate the car had in the oldest copy of the save that has it. The game makes up the plate when it hands
         the car over, so no table has it. Cars come and never go back, so the copies can be searched by halves."""
+        log = self._number_log()
         if not hasattr(self, "_old_plates"):
             self._old_plates, self._old_copies = {}, [path for path, _ in reversed(self.backups())]
 
@@ -502,7 +523,7 @@ class SaveFile:
                     self._old_plates[i] = {(c.id, c.code): plates.read(c) for c in SaveFile(self._old_copies[i]).cars()}
                 except (SaveError, OSError, KeyError, TypeError, ValueError):
                     self._old_plates[i] = {}                        # a damaged copy does not count
-            return self._old_plates[i].get((car.id, car.code))
+            return self._old_plates[i].get((self._number_then(car.id, self._old_copies[i], log), car.code))
 
         if self._old_copies and plate(0):
             return plate(0)
@@ -714,7 +735,7 @@ class SaveFile:
         """Differences between the file and the edited data, as tuples for the interface to describe:
 
         ("added"|"removed", code) · ("field", car, name, old, new) · ("look", car) ·
-        ("player", key, old, new) · ("unlock", which)
+        ("order",) · ("player", key, old, new) · ("unlock", which)
         """
         out = []
         now, then = {c.id: c for c in self.cars()}, {Car(e).id: Car(e) for e in self._user(self.original)["MyCars_0"]["Map"]}
@@ -738,6 +759,8 @@ class SaveFile:
                 rest.s["SettingInfo_0"] = then[i].s["SettingInfo_0"]         # a setting that came or went is already listed
             if rest.entry != then[i].entry:
                 out.append(("look", car))
+        if any(a != b for a, b in self.numbers().items()):
+            out.append(("order",))
         out += [("player", k, self.player(k, saved=True), self.player(k)) for k in PLAYER_FIELDS
                 if self.player(k) != self.player(k, saved=True)]
         out += [("unlock", w) for w in UNLOCKS if self.unlock_changed(w)]
@@ -790,6 +813,38 @@ class SaveFile:
                 pass
         return target
 
+    # Which numbers changed after each backup, so that a car can still be found in the older ones
+    def _number_log(self) -> list[tuple[str, dict[int, int]]]:
+        try:
+            with open(os.path.join(self.backup_folder(), "car-numbers.json"), encoding="utf-8") as f:
+                return [(str(name), {int(a): int(b) for a, b in moved.items()}) for name, moved in json.load(f)]
+        except (OSError, ValueError, TypeError, AttributeError):
+            return []
+
+    def _log_numbers(self, backup: str | None, moved: dict[int, int]) -> None:
+        if not backup or not moved:
+            return
+        log = self._number_log() + [(os.path.basename(backup), moved)]
+        try:
+            with open(os.path.join(self.backup_folder(), "car-numbers.json"), "w", encoding="utf-8") as f:
+                json.dump(log, f)
+        except OSError:
+            pass                                               # only the original plates of rival cars depend on it
+
+    @staticmethod
+    def _copy_age(path: str) -> tuple[str, int]:
+        """To compare the date in the names of two backups ("UserData_00 2026-01-31 10-20-30 2.sav")."""
+        m = re.search(r"(\d{4}-\d\d-\d\d \d\d-\d\d-\d\d)(?: (\d+))?\.sav$", path)
+        return (m.group(1), int(m.group(2) or 1)) if m else ("", 0)
+
+    def _number_then(self, car_id: int, backup: str, log: list) -> int:
+        """The number that a car of the file had when a backup was made."""
+        for name, moved in reversed(log):
+            if self._copy_age(name) < self._copy_age(backup):
+                break
+            car_id = next((a for a, b in moved.items() if b == car_id), car_id)
+        return car_id
+
     @staticmethod
     def _replace(path: str, raw: bytes) -> None:
         folder = os.path.dirname(os.path.abspath(path))
@@ -813,17 +868,25 @@ class SaveFile:
     def write(self, path: str | None = None, overwrite_newer: bool = False) -> str | None:
         """Write the edited data to the opened file, or to ``path`` ("save a copy as").
 
-        Returns the backup made, if any.
+        Returns the backup made, if any. ``moved`` tells the cars of the open save that got another number.
         """
+        self.moved: dict[int, int] = {}
         target = path or self.path
         same_file = os.path.exists(target) and os.path.exists(self.path) and os.path.samefile(target, self.path)
         if same_file and not overwrite_newer:
             with open(target, "rb") as f:
                 if f.read() != self._raw:
                     raise SaveChangedError(tr("The game (or another program) changed this save after you opened it."))
-        payload = _data_to_payload(self.data)
+        moved, data = {a: b for a, b in self.numbers().items() if a != b}, self.data
+        if moved:
+            data = copy.deepcopy(data)
+            user = self._user(data)
+            for key in [e["key"] for e in user["MyCars_0"]["Map"]] + [user.get("SelectedMyCarId_0") or {}]:
+                if "Int" in key:
+                    key["Int"] = moved.get(key["Int"], key["Int"])
+        payload = _data_to_payload(data)
         check = _payload_to_data(payload)
-        if not _same(self.data, check):
+        if not _same(data, check):
             raise SaveError(tr("The converted save does not match your changes, so nothing was written."))
         raw = _wrap(payload, self.container)
         try:
@@ -832,6 +895,8 @@ class SaveFile:
         except OSError as err:
             raise SaveError(t("Could not write the file: {error}", error=err.strerror or err)) from err
         if path is None or same_file:
+            self._log_numbers(backup, moved)
+            self.moved = moved
             self._setup(self.path, raw, self.container, check)
         return backup
 
@@ -843,5 +908,9 @@ class SaveFile:
             self._replace(self.path, checked._raw)
         except OSError as err:
             raise SaveError(t("Could not write the file: {error}", error=err.strerror or err)) from err
+        log, then = self._number_log(), {}
+        for car_id in {n for _, moved in log for n in moved}:
+            then[car_id] = self._number_then(car_id, backup, log)
+        self._log_numbers(made, {a: b for a, b in then.items() if a != b})
         self._setup(self.path, checked._raw, checked.container, checked.original)
         return made

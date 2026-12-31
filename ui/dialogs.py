@@ -109,6 +109,8 @@ def describe(save) -> list[tuple[str, str, str, str]]:
             car = rest[0]
             words = car_looks.changed(car, save.saved_car(car.id)) or ["Stickers, wheels and body parts"]
             out.append((car_names.name(car.code), ", ".join(tr(w) for w in words), "", tr("changed")))
+        elif kind == "order":
+            out.append((tr("Garage"), tr("Order of the cars"), "", tr("changed")))
         elif kind == "player":
             key, old, new = rest
             write = (lambda v: F.num(v, 1, True) + " km") if key == "TotalMileages_0" else (lambda v: F.num(v, 0, True))

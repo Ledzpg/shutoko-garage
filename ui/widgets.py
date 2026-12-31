@@ -12,11 +12,15 @@ from .kit import BODY, BOLD, NUM, TITLE, Hold, Paint, _Typing, col, maker_logo, 
 
 
 class CarList(Paint):
-    """Scrolling list of cars. Rows are dicts: key, name, detail, maker, right (text), dot, checked, done (check after the name)."""
+    """Scrolling list of cars. Rows are dicts: key, name, detail, maker, right (text), dot, checked, done (check after the name).
 
-    def __init__(self, master, on_pick, checks=False, bg="bg", width=250) -> None:
+    ``on_move(key, before, after)``: lets the rows be dragged, or moved with Alt and the arrows. ``before`` is the row that
+    ends up under the moved one, or None at the end of the list, and ``after`` the one over it."""
+
+    def __init__(self, master, on_pick, checks=False, bg="bg", width=250, on_move=None) -> None:
         super().__init__(master, width, 200, bg, focusable=True)
-        self.on_pick, self.checks = on_pick, checks
+        self.on_pick, self.checks, self.on_move = on_pick, checks, on_move
+        self.grab, self.slot, self._drag_y, self._drag_job = None, None, 0, None      # (row, where the button went down), where it would drop
         self.rows, self.current, self.over, self.spans, self.empty = [], None, None, [], ""
         self.bind("<Button-1>", self._click)
         self.bind("<Motion>", lambda e: self._hover(self._at(e.y)))
@@ -27,6 +31,68 @@ class CarList(Paint):
         self.bind("<Return>", lambda e: self._choose(self.current))
         self.bind("<space>", lambda e: self._choose(self.current))
         tk.Canvas.configure(self, cursor="hand2", yscrollincrement=1)
+        if on_move:
+            self.bind("<B1-Motion>", self._drag)
+            self.bind("<ButtonRelease-1>", self._drop)
+            self.bind("<Alt-Up>", lambda e: self.shift(-1))
+            self.bind("<Alt-Down>", lambda e: self.shift(1))
+            self.bind("<Escape>", self._let_go)
+
+    # -- moving rows --
+    def _drag(self, e) -> None:
+        if self.grab is None or (self.slot is None and abs(e.y - self.grab[1]) < 6 * self.k):
+            return
+        self._drag_y = e.y
+        self._aim()
+        if self._drag_job is None:
+            self._edge()
+
+    def _aim(self) -> None:
+        y = self.canvasy(self._drag_y) / self.k
+        slot = sum((a + b) / 2 < y for _, a, b in self.spans)
+        if slot != self.slot:
+            if self.slot is None:
+                tk.Canvas.configure(self, cursor="fleur")
+            self.slot, self.over = slot, None
+            self.redraw()
+
+    def _edge(self) -> None:
+        """The list scrolls by itself while the row is held near its top or its end."""
+        high, zone = self.winfo_height(), 36 * self.k
+        step = -1 if self._drag_y < zone else 1 if self._drag_y > high - zone else 0
+        if step and self.yview() != (0.0, 1.0):
+            self.yview_scroll(int(step * 9 * self.k), "units")
+            self._aim()
+        self._drag_job = self.after(20, self._edge)
+
+    def _let_go(self, _e=None):
+        """Stop dragging and leave the row where it was."""
+        dragging, self.grab, self.slot = self.slot is not None, None, None
+        if self._drag_job is not None:
+            self.after_cancel(self._drag_job)
+            self._drag_job = None
+        if dragging:
+            tk.Canvas.configure(self, cursor="hand2")
+            self.redraw()
+            return "break"
+
+    def _drop(self, _e) -> None:
+        grab, slot = self.grab, self.slot
+        self._let_go()
+        if slot is not None:
+            self._place(grab[0], slot)
+
+    def shift(self, step) -> str:
+        """Move the chosen row up or down."""
+        at = next((i for i, r in enumerate(self.rows) if r["key"] == self.current), None)
+        if at is not None and 0 <= at + step < len(self.rows):
+            self._place(self.current, at + (step if step < 0 else step + 1))
+        return "break"
+
+    def _place(self, key, slot) -> None:
+        keys = [r["key"] for r in self.rows]
+        if key in keys and slot not in (keys.index(key), keys.index(key) + 1):
+            self.on_move(key, keys[slot] if slot < len(keys) else None, keys[slot - 1] if slot else None)
 
     def fill(self, rows, current=None, keep=True) -> None:
         self.rows, self.current = rows, current
@@ -71,7 +137,9 @@ class CarList(Paint):
 
     def _click(self, e):
         self.take_focus()
-        self._choose(self._at(e.y))
+        key = self._at(e.y)
+        self.grab = (key, e.y) if self.on_move and key is not None else None
+        self._choose(key)
 
     def _choose(self, key):
         if key is not None:
@@ -125,8 +193,13 @@ class CarList(Paint):
                 self.text(w - 10, mid, row["right"], 18, "ink", TITLE, "e")
             if row.get("dot"):
                 self.create_oval(*[self.px(v) for v in (w - 58, mid - 4, w - 50, mid + 4)], fill=col("ac"), width=0)
+            if self.slot is not None and key == self.grab[0]:
+                self.box(1, y + 1, w - 2, y2 - y - 2, 8, None, "ac", line=2)
             self.spans.append((key, y, y2 + 2))
             y = y2 + 2
+        if self.slot is not None and self.spans:
+            at = max(2, self.spans[self.slot][1] - 1 if self.slot < len(self.spans) else y - 2)
+            self.create_line(self.px(4), self.px(at), self.px(w - 4), self.px(at), fill=col("ac"), width=max(2, self.px(3)), capstyle="round")
         if not self.rows and self.empty:
             self.text(10, 12, self.empty, 15, "mu", BODY, "nw", width=w - 20)
         tk.Canvas.configure(self, scrollregion=(0, 0, self.px(w), max(self.px(y), self.winfo_height())))
