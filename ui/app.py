@@ -13,7 +13,7 @@ import customtkinter as ctk
 
 from utils import i18n, orbit, paths, updates
 from utils.i18n import t, tr
-from utils.save_file import SaveChangedError, SaveError, SaveFile, find_saves, game_running
+from utils.save_file import GameUnknownError, SaveChangedError, SaveError, SaveFile, find_saves, game_running
 
 from . import kit
 from .catalog import Catalog
@@ -524,20 +524,29 @@ class App(ctk.CTk):
             Review(self, items, self.save_now)
 
     @staticmethod
-    def _closed_game() -> None:
-        if game_running():
+    def _closed_game(sure=False) -> None:
+        """``sure``: the user said it is closed, after Windows did not."""
+        running = False if sure else game_running()
+        if running is None:
+            raise GameUnknownError(tr("Windows did not say whether the game is open. Close it before going on."))
+        if running:
             raise SaveError(tr("The game is open. Close it first: it writes the save again when it closes and your changes would be lost."))
 
-    def save_now(self, overwrite=False, then=None) -> None:
+    def _ask_closed(self, err, action) -> None:
+        self.ask(tr("Is the game closed?"), str(err), tr("It is closed, go on"), action)
+
+    def save_now(self, overwrite=False, then=None, sure=False) -> None:
         def job():
-            self._closed_game()
+            self._closed_game(sure)
             return self.save.write(overwrite_newer=overwrite)
 
         def done(result):
-            if isinstance(result, SaveChangedError):
+            if isinstance(result, GameUnknownError):
+                self._ask_closed(result, lambda: self.save_now(overwrite, then, True))
+            elif isinstance(result, SaveChangedError):
                 Message(self, tr("The save changed outside the program"),
                         str(result) + " " + tr("If you save now, what the game wrote is replaced (a copy is kept). If you open it again, your changes here are lost."),
-                        [(tr("Open it again"), lambda: self.open(self.save.path), "primary"), (tr("Save anyway"), lambda: self.save_now(True, then), "quiet"),
+                        [(tr("Open it again"), lambda: self.open(self.save.path), "primary"), (tr("Save anyway"), lambda: self.save_now(True, then, sure), "quiet"),
                          (tr("Cancel"), None, "quiet")])
             elif isinstance(result, Exception):
                 self.error(tr("The save was not written"), str(result))
@@ -571,12 +580,15 @@ class App(ctk.CTk):
         self._work(tr("Saving…"), lambda: self.save.write(path), done)
 
     def restore(self) -> None:
-        def go(path):
+        def go(path, sure=False):
             def job():
-                self._closed_game()
+                self._closed_game(sure)
                 return self.save.restore(path)
 
             def done(result):
+                if isinstance(result, GameUnknownError):
+                    self._ask_closed(result, lambda: go(path, True))
+                    return
                 if isinstance(result, Exception):
                     self.error(tr("The copy was not restored"), str(result))
                     return

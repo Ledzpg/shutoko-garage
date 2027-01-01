@@ -81,6 +81,7 @@ O Shutoko Garage começou como um fork do [txr-use-py](https://github.com/raflia
 | [`img`](img) | Imagens que o programa mostra: carros, rodas, auras, pintura, logos e adesivos |
 | [`bin`](bin) | `uesave.exe`, que converte o save para poder ser lido e gravado |
 | [`ferramentas`](ferramentas) | O script que gera o `.exe` |
+| [`tests`](tests) | Testes da gravação, das cópias e dos arquivos de outras pessoas: `python -m unittest discover tests` |
 | [`licencas`](licencas) | Licenças dos componentes de terceiros |
 | [`gui.py`](gui.py) | Abre o programa pelo código-fonte |
 | [`Abrir Shutoko Garage.bat`](Abrir%20Shutoko%20Garage.bat) | O mesmo com dois cliques, instalando as bibliotecas que faltarem |

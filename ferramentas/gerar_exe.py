@@ -1,6 +1,6 @@
 """Gera dist/Shutoko Garage.exe: um arquivo só, sem instalação.
 
-Uso:  python ferramentas/gerar_exe.py        (precisa de: pip install pyinstaller customtkinter pillow reportlab fonttools)
+Uso:  python ferramentas/gerar_exe.py        (antes: pip install -r requirements.txt)
 
 O bin/uesave.exe vem no repositório: é a versão 0.6.2 de https://github.com/trumank/uesave/releases/tag/v0.6.2
 """

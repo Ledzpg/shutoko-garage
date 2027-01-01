@@ -193,6 +193,16 @@ def read(path: str, like) -> Look:
     code = said.get("car")
     if not isinstance(code, str) or code not in patch_constants.Cars:
         raise LookError(tr("This design is for a car this version of the program does not know."))
+    return _build(said, code, like)
+
+
+def skipped(car) -> int:
+    """How much of the look of a car is not something the game has."""
+    return _build(json.loads(json.dumps(describe(car))), car.code, car).skipped
+
+
+def _build(said: dict, code: str, like) -> Look:
+    """The car of a design that was read. What does not pass is left out and counted."""
     bad = 0
     car = type(like)(copy.deepcopy(like.entry))
     s = car.s
@@ -251,14 +261,14 @@ def read(path: str, like) -> Look:
         bad += wrong
     glass = {}
     for slot, name in (said.get("windows") if isinstance(said.get("windows"), dict) else {}).items():
-        if str(slot).isdigit() and int(slot) < car_looks.WINDOW_SLOTS and isinstance(name, str) and (name in patch_constants.Stickers or name in car_looks.glass_brands()):
+        if slot in {str(i) for i in range(car_looks.WINDOW_SLOTS)} and isinstance(name, str) and (name in patch_constants.Stickers or name in car_looks.glass_brands()):
             glass[int(slot)] = name
         else:
             bad += 1
     car_looks.set_window_stickers(car, glass)
 
     plate = said.get("plate")
-    if plate is not None and not (isinstance(plate, dict) and set(plate) == set(plates.KEYS) and plate["Area_0"] in plates.areas()
+    if plate is not None and not (isinstance(plate, dict) and set(plate) == set(plates.KEYS) and isinstance(plate["Area_0"], str) and plate["Area_0"] in plates.areas()
                                   and all(isinstance(plate[k], int) for k in plates.KEYS[1:]) and not _plate_problems(code, plate)):
         plate, bad = None, bad + 1
     return Look(clean(said.get("name"), NAME), clean(said.get("author"), AUTHOR), code, car, bad, plate)

@@ -87,17 +87,6 @@ def save_profile(code: str, name: str, settings: dict, gears: dict | None = None
     _write_all(cars)
 
 
-def delete_profile(code: str, name: str) -> bool:
-    cars = load_all()
-    if name not in cars.get(code, {}):
-        return False
-    del cars[code][name]
-    if not cars[code]:
-        del cars[code]
-    _write_all(cars)
-    return True
-
-
 def matches(profile: dict, settings: dict, gears: dict | None = None) -> bool:
     """True when the current values equal the profile (only what the profile stores is compared)."""
     saved = profile.get("settings", {})

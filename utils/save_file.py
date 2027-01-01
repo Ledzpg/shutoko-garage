@@ -43,6 +43,10 @@ class SaveChangedError(SaveError):
     """The file on disk is not the one that was opened (the game saved in the meantime)."""
 
 
+class GameUnknownError(SaveError):
+    """Windows did not say whether the game is open."""
+
+
 # ---------- finding saves ----------
 def find_saves() -> list[str]:
     """Saves of the game on this computer, most recent first."""
@@ -57,15 +61,16 @@ def find_saves() -> list[str]:
     return sorted(found, key=lambda p: -os.path.getmtime(p))
 
 
-def game_running() -> bool:
+def game_running() -> bool | None:
+    """None when there is no way to tell."""
     if os.name != "nt":
         return False
     try:
         out = subprocess.run(["tasklist", "/FO", "CSV", "/NH"], capture_output=True, text=True,
                              errors="replace", creationflags=_NO_WINDOW, timeout=20).stdout
     except (OSError, subprocess.SubprocessError):
-        return False
-    return GAME_PROCESS in out.lower()
+        return None
+    return GAME_PROCESS in out.lower() if out.strip() else None
 
 
 # ---------- conversion ----------
@@ -303,6 +308,24 @@ class Car:
         return [n for n in names if self.has(n)]
 
 
+def _allowed(name: str, value) -> bool:
+    """Whether a value of a preset is one the game can have. Paint, wheels, parts of the body and stickers are checked as a design."""
+    kind = name.partition(":")[0]
+    if name == "engine":
+        return value in patch_constants.Cars
+    if kind == "part":
+        return value <= PART_MAX[name[5:]]
+    if kind == "gear" or name in ("final", "reverse"):
+        return isinstance(value, (int, float)) and 0 < value <= 20
+    if kind == "set":
+        return isinstance(value, int) and abs(value) <= 1000
+    if kind == "compound":
+        return value in car_setup.TIRE_TYPES
+    if kind == "disc":
+        return isinstance(value, int) and -360 <= value <= 360
+    return True
+
+
 # ---------- the player ----------
 INT32, INT64 = 2 ** 31 - 1, 2 ** 63 - 1
 # key in the save, type, template for saves that do not have it yet, biggest value
@@ -355,6 +378,8 @@ class SaveFile:
         self.path, self.container, self._raw = path, container, raw
         self._text = json.dumps(data)          # quick way to get fresh copies
         self.original, self.data = data, json.loads(self._text)
+        self.__dict__.pop("_old_plates", None)
+        self.__dict__.pop("_old_copies", None)
 
     # -- reading --
     @staticmethod
@@ -513,26 +538,45 @@ class SaveFile:
     def _first_plate(self, car: Car) -> dict | None:
         """The plate the car had in the oldest copy of the save that has it. The game makes up the plate when it hands
         the car over, so no table has it. Cars come and never go back, so the copies can be searched by halves."""
-        log = self._number_log()
+        log = self._own_log(self._number_log())
         if not hasattr(self, "_old_plates"):
             self._old_plates, self._old_copies = {}, [path for path, _ in reversed(self.backups())]
 
-        def plate(i: int) -> dict | None:
+        def load(i: int) -> dict | None:
             if i not in self._old_plates:
                 try:
                     self._old_plates[i] = {(c.id, c.code): plates.read(c) for c in SaveFile(self._old_copies[i]).cars()}
                 except (SaveError, OSError, KeyError, TypeError, ValueError):
-                    self._old_plates[i] = {}                        # a damaged copy does not count
-            return self._old_plates[i].get((self._number_then(car.id, self._old_copies[i], log), car.code))
+                    self._old_plates[i] = None                      # unreadable copy: skip it
+            return self._old_plates[i]
 
-        if self._old_copies and plate(0):
-            return plate(0)
-        low, high = 1, len(self._old_copies)
+        def plate(i: int) -> dict | None:
+            data = load(i)
+            if data is None:
+                return None
+            return data.get((self._number_then(car.id, self._old_copies[i], log), car.code))
+
+        low, high, best = 0, len(self._old_copies), None
+        if high and load(0) is not None:
+            best = plate(0)
+            if best is not None:
+                return best
+            low = 1
         while low < high:
             middle = (low + high) // 2
-            low, high = (low, middle) if plate(middle) else (middle + 1, high)
-        if low < len(self._old_copies) and plate(low):
-            return plate(low)
+            probe = middle
+            while probe < high and load(probe) is None:
+                probe += 1
+            if probe == high:
+                high = middle
+                continue
+            found = plate(probe)
+            if found is not None:
+                best, high = found, middle
+            else:
+                low = probe + 1
+        if best is not None:
+            return best
         saved = self.saved_car(car.id)
         return plates.read(saved) if saved and saved.code == car.code else None
 
@@ -609,17 +653,47 @@ class SaveFile:
                 preset = json.load(f)
             if not isinstance(preset, dict) or not all(isinstance(preset[k], dict) and "tag" in preset[k] for k in _LOOKS):
                 raise ValueError
-        except (OSError, ValueError, KeyError) as err:
+        except (OSError, ValueError, KeyError, AttributeError, RecursionError) as err:
             raise SaveError(tr("This file is not a car preset.")) from err
         car = self.car(car_id)
         made_for = preset.get("CarCode")
-        if made_for is None and not preset.get("IsReplacedEngine_0", {}).get("Bool"):
-            made_for = preset.get("EngineNameId_0", {}).get("Name")
+        try:
+            if made_for is None and not preset.get("IsReplacedEngine_0", {}).get("Bool"):
+                made_for = preset.get("EngineNameId_0", {}).get("Name")
+        except AttributeError:
+            raise SaveError(tr("This file is not a car preset.")) from None
         same = made_for is None or made_for == car.code
+        new = Car(copy.deepcopy(car.entry))
         for key in (_PRESET if same else _LOOKS):
             if key in preset and key in car.s:
-                car.s[key] = copy.deepcopy(preset[key])
+                new.s[key] = copy.deepcopy(preset[key])
+        self._check_preset(car, new, car.code if same else made_for)
+        car.entry["value"] = new.entry["value"]
         return same
+
+    def _check_preset(self, old: Car, new: Car, made_for: str) -> None:
+        """A preset may come from anyone: what it changes has to be something the game has and the converter takes."""
+        from . import look_file                        # here: only presets need it
+        def odd(car: Car) -> int:                      # judged as the car the values came from
+            seen = Car(copy.deepcopy(car.entry))
+            if made_for in patch_constants.Cars:
+                seen.s["CarNameId_0"]["Name"] = made_for
+            return look_file.skipped(seen)
+        try:
+            if not isinstance(new.s["IsReplacedEngine_0"]["Bool"], bool) or not 1 <= new.gear_count <= 10:
+                raise ValueError
+            for name in new.field_names():
+                value = new.get(name)
+                if value != old.get(name) and not _allowed(name, value):
+                    raise ValueError
+            if odd(new) > odd(old):
+                raise ValueError
+            data = copy.deepcopy(self.data)
+            next(e for e in self._user(data)["MyCars_0"]["Map"] if e["key"]["Int"] == new.id)["value"] = new.entry["value"]
+            if not _same(data, _payload_to_data(_data_to_payload(data))):
+                raise ValueError
+        except (SaveError, KeyError, TypeError, ValueError, IndexError, AttributeError) as err:
+            raise SaveError(tr("This preset has values the game does not have, so nothing was changed.")) from err
 
     # -- parts the player may buy --
     def open_levels(self) -> dict:
@@ -774,28 +848,42 @@ class SaveFile:
         self.data = json.loads(self._text)
 
     # -- writing --
-    def backup_folder(self) -> str:
+    @staticmethod
+    def _backup_folder_for(path: str) -> str:
         # One folder per account, because every account has a file with the same name
-        owner = os.path.basename(os.path.dirname(os.path.abspath(self.path))) or "saves"
+        owner = os.path.basename(os.path.dirname(os.path.abspath(path))) or "saves"
         return os.path.join(paths.game_folder(), "Saved", "SaveGamesBackup", owner)
+
+    @staticmethod
+    def _backup_pattern(path: str) -> re.Pattern[str]:
+        stem = os.path.splitext(os.path.basename(path))[0]
+        return re.compile(re.escape(stem) + r" (\d{4}-\d\d-\d\d \d\d-\d\d-\d\d)(?: (\d+))?\.sav")
+
+    def backup_folder(self) -> str:
+        return self._backup_folder_for(self.path)
+
+    def _backups_in(self, folder: str, path: str) -> list[tuple[str, datetime.datetime]]:
+        pattern = self._backup_pattern(path)
+        out = []
+        try:
+            for name in os.listdir(folder):
+                m = pattern.fullmatch(name)
+                if m:
+                    out.append((os.path.join(folder, name),
+                                datetime.datetime.strptime(m.group(1), "%Y-%m-%d %H-%M-%S"),
+                                int(m.group(2) or 1)))
+        except OSError:
+            pass
+        return [(p, dt) for p, dt, _ in sorted(out, reverse=True, key=lambda x: (x[1], x[2]))]
 
     def backups(self) -> list[tuple[str, datetime.datetime]]:
         """Backups of this save made by the program, newest first."""
-        stem = os.path.splitext(os.path.basename(self.path))[0]
-        pattern = re.compile(re.escape(stem) + r" (\d{4}-\d\d-\d\d \d\d-\d\d-\d\d)(?: \d+)?\.sav")
-        out = []
-        try:
-            for name in os.listdir(self.backup_folder()):
-                m = pattern.fullmatch(name)
-                if m:
-                    out.append((os.path.join(self.backup_folder(), name),
-                                datetime.datetime.strptime(m.group(1), "%Y-%m-%d %H-%M-%S")))
-        except OSError:
-            pass
-        return sorted(out, reverse=True, key=lambda x: (x[1], x[0]))
+        return self._backups_in(self.backup_folder(), self.path)
 
     def _backup(self, path: str) -> str:
-        folder = self.backup_folder()
+        same = (os.path.abspath(path) == os.path.abspath(self.path)
+                or (os.path.exists(path) and os.path.exists(self.path) and os.path.samefile(path, self.path)))
+        folder = self.backup_folder() if same else self._backup_folder_for(path)
         os.makedirs(folder, exist_ok=True)
         stem = os.path.splitext(os.path.basename(path))[0]
         stamp = datetime.datetime.now().strftime("%Y-%m-%d %H-%M-%S")
@@ -806,29 +894,51 @@ class SaveFile:
         with open(path, "rb") as a, open(target, "rb") as b:
             if a.read() != b.read():
                 raise SaveError(tr("The backup copy could not be confirmed, so nothing was written."))
-        for old, _ in self.backups()[BACKUPS_KEPT:-1]:         # the first one stays: it has the cars before any change
+        for old, _ in self._backups_in(folder, path)[BACKUPS_KEPT:-1]:  # the first one stays: it has the cars before any change
             try:
                 os.remove(old)
             except OSError:
                 pass
+        if same:
+            self.__dict__.pop("_old_plates", None)
+            self.__dict__.pop("_old_copies", None)
         return target
 
     # Which numbers changed after each backup, so that a car can still be found in the older ones
-    def _number_log(self) -> list[tuple[str, dict[int, int]]]:
+    def _read_number_log(self) -> list[tuple[str, dict[int, int]]] | None:
+        """Read car-numbers.json; [] when missing, None when an existing file cannot be read or parsed."""
         try:
             with open(os.path.join(self.backup_folder(), "car-numbers.json"), encoding="utf-8") as f:
-                return [(str(name), {int(a): int(b) for a, b in moved.items()}) for name, moved in json.load(f)]
-        except (OSError, ValueError, TypeError, AttributeError):
+                raw = json.load(f)
+        except FileNotFoundError:
             return []
+        except (OSError, ValueError):
+            return None
+        try:
+            if not isinstance(raw, list):
+                return None
+            return [(str(name), {int(a): int(b) for a, b in moved.items()}) for name, moved in raw]
+        except (ValueError, TypeError, AttributeError):
+            return None
+
+    def _number_log(self) -> list[tuple[str, dict[int, int]]]:
+        return self._read_number_log() or []
+
+    def _own_log(self, log: list) -> list:
+        pattern = self._backup_pattern(self.path)
+        return [(name, moved) for name, moved in log if isinstance(name, str) and pattern.fullmatch(name)]
 
     def _log_numbers(self, backup: str | None, moved: dict[int, int]) -> None:
         if not backup or not moved:
             return
-        log = self._number_log() + [(os.path.basename(backup), moved)]
+        log = self._read_number_log()
+        if log is None:
+            return                                             # never overwrite a log that could not be read
+        log.append((os.path.basename(backup), moved))
+        path = os.path.join(self.backup_folder(), "car-numbers.json")
         try:
-            with open(os.path.join(self.backup_folder(), "car-numbers.json"), "w", encoding="utf-8") as f:
-                json.dump(log, f)
-        except OSError:
+            self._replace(path, json.dumps(log).encode("utf-8"))
+        except (OSError, SaveError):
             pass                                               # only the original plates of rival cars depend on it
 
     @staticmethod
@@ -839,7 +949,10 @@ class SaveFile:
 
     def _number_then(self, car_id: int, backup: str, log: list) -> int:
         """The number that a car of the file had when a backup was made."""
+        pattern = self._backup_pattern(self.path)
         for name, moved in reversed(log):
+            if not isinstance(name, str) or not pattern.fullmatch(name):
+                continue
             if self._copy_age(name) < self._copy_age(backup):
                 break
             car_id = next((a for a, b in moved.items() if b == car_id), car_id)
@@ -908,7 +1021,7 @@ class SaveFile:
             self._replace(self.path, checked._raw)
         except OSError as err:
             raise SaveError(t("Could not write the file: {error}", error=err.strerror or err)) from err
-        log, then = self._number_log(), {}
+        log, then = self._own_log(self._number_log()), {}
         for car_id in {n for _, moved in log for n in moved}:
             then[car_id] = self._number_then(car_id, backup, log)
         self._log_numbers(made, {a: b for a, b in then.items() if a != b})

@@ -81,6 +81,7 @@ Shutoko Garage started as a fork of [txr-use-py](https://github.com/rafliard23/t
 | [`img`](img) | Pictures the program shows: cars, wheels, auras, paint, logos and stickers |
 | [`bin`](bin) | `uesave.exe`, which converts the save so that it can be read and written |
 | [`ferramentas`](ferramentas) | The script that builds the `.exe` (*ferramentas* means "tools") |
+| [`tests`](tests) | Tests for saving, backups and files from other people: `python -m unittest discover tests` |
 | [`licencas`](licencas) | Licenses of the third-party components (*licencas* means "licenses") |
 | [`gui.py`](gui.py) | Starts the program from the source code |
 | [`Abrir Shutoko Garage.bat`](Abrir%20Shutoko%20Garage.bat) | The same with a double click, installing the libraries that are missing |

@@ -56,10 +56,6 @@ def car_kind(code: str) -> str:
     return KIND_ORIGINAL
 
 
-def is_custom(code: str) -> bool:
-    return car_kind(code) != KIND_ORIGINAL
-
-
 # The game's car table has a flag for tuning and another for settings. Both are off in every rival car
 # (Cu, Ep) and in the taxi; the T-spec GT-R takes parts but no settings.
 _RIVAL = re.compile(r"(Cu|Ep)[A-Z]")
@@ -132,10 +128,3 @@ def catalog() -> list[dict]:
     drivers = load_drivers()
     rivals = load_rivals()
     return [describe(code, drivers, rivals) for code in sorted_codes()]
-
-
-def grouped_codes() -> dict[str, list[str]]:
-    groups: dict[str, list[str]] = {}
-    for code in sorted_codes():
-        groups.setdefault(base_chassis(code), []).append(code)
-    return groups

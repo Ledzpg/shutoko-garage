@@ -47,8 +47,10 @@ def set_pref(key: str, value) -> None:
     data = _read_prefs()
     data[key] = value
     try:
-        with open(prefs_path(), "w", encoding="utf-8") as f:
+        path = prefs_path()
+        with open(path + ".tmp", "w", encoding="utf-8") as f:
             json.dump(data, f, indent=2, ensure_ascii=False)
+        os.replace(path + ".tmp", path)          # never half a file
     except OSError:
         pass  # the choice still works for this session
 
