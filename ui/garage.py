@@ -5,7 +5,7 @@ from __future__ import annotations
 import threading
 from tkinter import filedialog
 
-from utils import car_colors, car_looks, car_names, car_setup, engine_curve, plates, setting_help, speed_metric as sm, symptoms, tire_limits, tune_profiles
+from utils import car_colors, car_looks, car_names, car_setup, engine_curve, limits, plates, setting_help, speed_metric as sm, symptoms, tire_limits, tune_profiles
 from utils.car_catalog import parts_locked, settings_locked
 from utils.i18n import t, tr
 from utils.save_file import PART_MAX, Car, SaveError, TUNE_KINDS
@@ -730,13 +730,21 @@ class Assistant:
         if not profile:
             return
         car, settings = self.page.car, profile.get("settings", profile)
-        values = {"set:" + k: int(v) for k, v in settings.items() if car.has("set:" + k)}
+        try:                                           # the file of profiles may have been edited by hand
+            values = {"set:" + k: int(v) for k, v in settings.items() if car.has("set:" + k)}
+        except (TypeError, ValueError, OverflowError):
+            self.page.app.error(tr("The profile was not used"), tr("The file of profiles has a value that is not a number."))
+            return
         gears = profile.get("gears") if "settings" in profile else None
         if gears and len(gears["ratios"]) == car.gear_count:
             values |= {f"gear:{i}": g for i, g in enumerate(gears["ratios"])} | {"final": gears["final"]}
         elif gears:
             self.page.app.say(tr("The gears of this profile were left out: this car has a different number of gears."))
+        odd = [n for n, v in values.items() if v != car.get(n) and not limits.allowed(car, n, v)]
+        values = {n: v for n, v in values.items() if n not in odd}
         self.page.garage.change(values)
+        if odd:
+            self.page.app.say(t("Values the game does not allow were left out: {n}.", n=len(odd)))
         if "LSDTypeFront" in settings and not car.has("set:LSDTypeFront") and sm.has_car(car.code) and sm.drive_label(car.code) == "FWD":
             self.page.app.say(tr("The differential values were left out: this car has no front differential in the save."))
 

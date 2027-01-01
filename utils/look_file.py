@@ -11,7 +11,7 @@ import math
 import re
 from typing import NamedTuple
 
-from . import auras, car_colors, car_looks, car_names, car_views, look_fit, patch_constants, plates
+from . import auras, car_colors, car_looks, car_names, car_specs, car_views, limits, look_fit, patch_constants, plates
 from .i18n import tr
 
 FORMAT, VERSION, SUFFIX = "shutoko-garage-design", 1, ".sgdesign"
@@ -228,6 +228,13 @@ def _build(said: dict, code: str, like) -> Look:
                 car.set(f"tire:{side}:{key}", _whole(about[key[:-2]], low, high))
         except (KeyError, TypeError, ValueError):
             model, bad = "Normal", bad + 1
+        stock = dict(zip(("Width_0", "AspectRatio_0", "Inchi_0"), car_specs.tire(code, side) or ()), Pulling_0=0)
+        for key in _WHEEL:                   # a size the game does not have on this car: the factory one
+            field = f"tire:{side}:{key}"
+            kept = code == like.code and car.get(field) == like.get(field)      # already in the save
+            if key in stock and car.has(field) and not kept and not limits.allowed(car, field, car.get(field)):
+                car.set(field, stock[key])
+                bad += 1
         wheel["WheelId_0"]["Name"], wheel["ColorId_0"]["Name"] = model, "None" if model in car_looks.FACTORY else str(color)
 
     kinds = said.get("parts") if isinstance(said.get("parts"), dict) else {}

@@ -23,7 +23,7 @@ from .kit import BODY, BOLD, C, TITLE, Btn, Paint, Text, frame, line, popup
 from .opponents import Opponents
 from .player import Player, Unlocks
 
-NAME, VERSION = "Shutoko Garage", "1.1.3"
+NAME, VERSION = "Shutoko Garage", "1.1.4"
 AREAS = (("garage", "Garage", Garage), ("catalog", "Cars of the game", Catalog), ("opponents", "Opponents", Opponents),
          ("player", "Player", Player), ("unlocks", "Unlocks", Unlocks))
 
@@ -580,14 +580,14 @@ class App(ctk.CTk):
         self._work(tr("Saving…"), lambda: self.save.write(path), done)
 
     def restore(self) -> None:
-        def go(path, sure=False):
+        def run(path, sure):
             def job():
                 self._closed_game(sure)
                 return self.save.restore(path)
 
             def done(result):
                 if isinstance(result, GameUnknownError):
-                    self._ask_closed(result, lambda: go(path, True))
+                    self._ask_closed(result, lambda: run(path, True))
                     return
                 if isinstance(result, Exception):
                     self.error(tr("The copy was not restored"), str(result))
@@ -596,7 +596,10 @@ class App(ctk.CTk):
                 self._rebuild()                        # the same number may be another car in the copy
                 self.count()
                 self.say(tr("Copy restored."))
-            self._then(lambda: self._work(tr("Restoring…"), job, done))
+            self._work(tr("Restoring…"), job, done)
+
+        def go(path):
+            self._then(lambda: run(path, False))
         Restore(self, [(path, when(stamp.timestamp())) for path, stamp in self.save.backups()], go)
 
     def leave(self) -> None:

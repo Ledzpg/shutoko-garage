@@ -6,7 +6,7 @@ MyCars_0 -> Map[i] -> value -> Struct -> Struct) and know nothing about the GUI
 or about how the JSON is loaded/saved.
 """
 
-from utils.i18n import T, t, tr
+from utils.i18n import t, tr
 
 PLATE_PREFIX = "ECarLicensePlateArea::"
 TIRE_PREFIX = "ECarTireType::"

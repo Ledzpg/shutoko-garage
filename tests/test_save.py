@@ -7,47 +7,14 @@ import copy
 import datetime
 import json
 import os
-import shutil
-import tempfile
 import unittest
 from unittest import mock
 
-from utils import constants, look_file, paths, save_file as s
+from helpers import SaveCase, factory_car, read
+from utils import car_catalog, look_file, save_file as s
 
 
-def entry(number, code="AE86T"):
-    out = copy.deepcopy(constants.PLC_TEMPLATE)
-    out["key"]["Int"] = number
-    car = out["value"]["Struct"]["Struct"]
-    car["CarNameId_0"]["Name"] = car["EngineNameId_0"]["Name"] = code
-    return out
-
-
-def garage(*numbers):
-    user = {"MyCars_0": {"Map": [entry(n) for n in numbers]}, "SelectedMyCarId_0": {"Int": numbers[0]}}
-    return {"root": {"properties": {"user_info_0": {"Struct": {"Struct": user}}}}}
-
-
-def read(path):
-    with open(path, "rb") as f:
-        return f.read()
-
-
-class SaveCase(unittest.TestCase):
-    def setUp(self):
-        self.tmp = tempfile.mkdtemp()
-        self.addCleanup(shutil.rmtree, self.tmp)
-        for patch in (mock.patch.object(s, "_data_to_payload", lambda d: b"GVAS" + json.dumps(d).encode()),
-                      mock.patch.object(s, "_payload_to_data", lambda p: json.loads(p[4:])),
-                      mock.patch.object(paths, "game_folder", lambda: self.tmp)):
-            patch.start()
-            self.addCleanup(patch.stop)
-        os.makedirs(os.path.join(self.tmp, "account"))
-        self.path = os.path.join(self.tmp, "account", "UserData_00.sav")
-        with open(self.path, "wb") as f:
-            f.write(b"GVAS" + json.dumps(garage(1, 2, 3)).encode())
-        self.save = s.SaveFile(self.path)
-
+class SaveFileTest(SaveCase):
     def test_order_write_and_restore(self):
         before = read(self.path)
         self.save.car(3).set("final", 3.5)
@@ -83,7 +50,9 @@ class SaveCase(unittest.TestCase):
         with open(log, "w") as f:
             f.write("[broken")
         self.save._log_numbers("UserData_00 2026-02-01 00-00-00.sav", {1: 2})
-        self.assertEqual(read(log), b"[broken")
+        aside = [n for n in os.listdir(folder) if n.endswith(".bad.json")]
+        self.assertEqual(read(os.path.join(folder, aside[0])), b"[broken")
+        self.assertEqual(len(self.save._number_log()), 1)
 
     def test_preset_round_trip_and_bad_values(self):
         file = os.path.join(self.tmp, "car.sb25_preset")
@@ -112,6 +81,49 @@ class SaveCase(unittest.TestCase):
             with open(file, "w", encoding="utf-8") as f:
                 json.dump(design, f)
             self.assertGreater(look_file.read(file, car).skipped, 0)
+
+    def _preset(self, change=lambda p: None):
+        file = os.path.join(self.tmp, "preset.json")
+        self.save.export_preset(1, file)
+        preset = json.loads(read(file))
+        change(preset)
+        with open(file, "w", encoding="utf-8") as f:
+            json.dump(preset, f)
+        return file
+
+    def test_preset_with_something_missing_or_unknown(self):
+        before = json.dumps(self.save.car(2).entry)
+        extra = {"key": {"Enum": "ECarSetting::Rocket"}, "value": {"Int": 0}}
+        settings = lambda p: p["SettingInfo_0"]["Struct"]["Struct"]["Settings_0"]["Map"]
+        for change in (lambda p: p["TuneInfos_0"].update(Map=[]), lambda p: settings(p).pop(0), lambda p: settings(p).append(extra)):
+            with self.assertRaises(s.SaveError):
+                self.save.import_preset(2, self._preset(change))
+        self.assertEqual(json.dumps(self.save.car(2).entry), before)
+
+    def test_preset_of_another_chassis(self):
+        other = next(c for c in ("ZN6", "BNR34") if not car_catalog.settings_locked(c))
+        self.save.car(1).entry["value"]["Struct"]["Struct"]["CarNameId_0"]["Name"] = other
+        file = self._preset()
+        self.assertFalse(self.save.import_preset(2, file))           # False: made for another chassis
+        self.assertEqual(self.save.car(2).code, "AE86T")
+
+    def test_missing_converter_is_not_blamed_on_the_preset(self):
+        file = self._preset()
+        with mock.patch("utils.paths.uesave", lambda: os.path.join(self.tmp, "nothing")):
+            with self.assertRaisesRegex(s.SaveError, "uesave"):
+                self.save.import_preset(2, file)
+
+
+class GameRunningTest(unittest.TestCase):
+    def test_says_when_it_cannot_tell(self):
+        answer = lambda out: mock.patch("subprocess.run", return_value=mock.Mock(stdout=out))
+        with mock.patch("os.name", "nt"):
+            with answer("TokyoXtremeRacer-Win64-Shipping.exe   123"):
+                self.assertTrue(s.game_running())
+            with answer("explorer.exe   4"):
+                self.assertFalse(s.game_running())
+            with mock.patch("subprocess.run", side_effect=OSError):
+                self.assertIsNone(s.game_running())
 
 
 if __name__ == "__main__":

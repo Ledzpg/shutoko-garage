@@ -2,42 +2,20 @@
 
 from __future__ import annotations
 
-from utils import auras, car_colors, car_setup, plates, tire_limits
+from utils import auras, car_colors, car_setup, limits, plates, tire_limits
 from utils.i18n import T, t, tr
+from utils.limits import BRAKES, DIFF, FINAL_RANGE, GEAR_RANGE, HEIGHT, SPRINGS
 
 from .kit import num
 
 FRONT, REAR = "Front", "Rear"
 
-# (label, help, field name with {} for the axle, min, max, step in the save)
-SPRINGS = [
-    ("Springs", "Higher leans less but feels the bumps more", "Spring", -5, 5, 1),
-    ("Dampers", "Higher settles the car faster", "Dumper", -15, 15, 1),
-    ("Damper balance", "Higher holds the extension more, lower the compression", "DumperBalance", 0, 100, 1),
-    ("Anti-roll bar", "Softer keeps the car calmer when you brake in a corner", "Stabilizer", -5, 5, 1),
-]
-HEIGHT = [
-    ("Ride height", "Small effect. Lower leans a little less", "RideHeight", -50, 50, 10),
-    ("Camber", "The best value depends on the suspension of the car", "Camber", -100, 100, 10),
-    ("Toe", "Points the wheels in (+) or out (−). 0 is the fastest", "Toe", -5, 5, 1),
-    ("Wheel offset", "Mostly for the look, almost no effect on handling", "Offset", 0, 100, 10),
-]
-BRAKES = [("Brake balance", "Lower brakes less on that axle", "BrakeBalane", -10, 0, 1)]
-DIFF = [
-    ("Pre-load", "How much both wheels always pull together", "LSD{}InitialTorque", 0, 10, 1),
-    ("Lock", "Higher puts more power down, but turns less", "LSD{}Ratio", 0, 10, 1),
-    ("Type", "2 way also locks off the throttle", "LSDType{}", 0, 2, 1),
-]
-_RANGE = {}
 _LABEL = {}
+_RANGE = limits.RANGE
 for _group in (SPRINGS, HEIGHT, BRAKES, DIFF):
     for _l, _h, _f, _lo, _hi, _st in _group:
         for _axle in (FRONT, REAR):
-            _key = _f.format(_axle) if "{}" in _f else _f + _axle
-            _RANGE["set:" + _key] = (_lo, _hi, _st)
-            _LABEL["set:" + _key] = (_l, _axle)
-_RANGE |= {"set:TorqueBalane": (0, 100, 1), "set:LSDCenterInitialTorque": (0, 10, 1), "set:LSDCenterRatio": (0, 10, 1),
-           "set:TCS": (0, 1, 1), "set:ABS": (0, 1, 1)}
+            _LABEL["set:" + (_f.format(_axle) if "{}" in _f else _f + _axle)] = (_l, _axle)
 _LABEL |= {"set:TorqueBalane": ("Torque to the rear", None), "set:TCS": ("Traction control (TCS)", None),
            "set:ABS": ("Anti-lock brakes (ABS)", None), "set:LSDCenterInitialTorque": ("Center pre-load", None),
            "set:LSDCenterRatio": ("Center lock", None), "set:Downforce": ("Downforce", None),
@@ -62,8 +40,6 @@ PLAYER = {"Cp_0": ("CP", "Money in your wallet"), "UpperLimitCP_0": ("Max CP", "
 UNLOCK = {"dealer": "Cars in the dealership", "livery": "Vinyls, stickers and auras",
           "engine": "Engine swap and auras", "rivals": "Stuck rematches"}
 COMPOUNDS = ("Soft", "Medium", "Hard")
-GEAR_RANGE, FINAL_RANGE = (0.5, 9.999), (2.0, 6.0)
-
 
 def ordinal(n: int) -> str:
     """1 -> '1st' / '1ª'."""

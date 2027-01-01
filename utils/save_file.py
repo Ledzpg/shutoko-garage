@@ -26,9 +26,10 @@ import subprocess
 import tempfile
 import zlib
 
-from . import car_colors, car_looks, car_setup, car_specs, constants, patch_constants, paths, plates
+from . import car_colors, car_looks, car_setup, car_specs, constants, limits, patch_constants, paths, plates
 from .car_catalog import parts_locked, settings_locked
 from .i18n import t, tr
+from .limits import PART_MAX, TUNE_KINDS
 
 GAME_PROCESS = "tokyoxtremeracer-win64"
 BACKUPS_KEPT = 50
@@ -139,8 +140,6 @@ def _same(a, b) -> bool:
 
 # ---------- fields of a car ----------
 # Name of a field -> where it lives in the car. The interface only knows the names.
-TUNE_KINDS = tuple(k.split("::")[-1] for k in constants.UPGRADES_RAW_STRINGS)
-PART_MAX = dict(zip(TUNE_KINDS, (9, 6, 6, 5, 5, 5, 5, 5, 5, 5, 3, 3)))
 _LEVELS = [x.split("::")[-1] for x in constants.LEVEL_RAW_STRINGS]
 _AXLE = {"front": "Front", "rear": "Rear"}
 
@@ -306,24 +305,6 @@ class Car:
                   for k in ("IsEnable_0", "Color_0", "Color_Metal_0", "Color_Mat_0")]
         names += ["plate:Area_0"] + [f"plate:{k}" for k, _ in car_setup.PLATE_NUMBERS]
         return [n for n in names if self.has(n)]
-
-
-def _allowed(name: str, value) -> bool:
-    """Whether a value of a preset is one the game can have. Paint, wheels, parts of the body and stickers are checked as a design."""
-    kind = name.partition(":")[0]
-    if name == "engine":
-        return value in patch_constants.Cars
-    if kind == "part":
-        return value <= PART_MAX[name[5:]]
-    if kind == "gear" or name in ("final", "reverse"):
-        return isinstance(value, (int, float)) and 0 < value <= 20
-    if kind == "set":
-        return isinstance(value, int) and abs(value) <= 1000
-    if kind == "compound":
-        return value in car_setup.TIRE_TYPES
-    if kind == "disc":
-        return isinstance(value, int) and -360 <= value <= 360
-    return True
 
 
 # ---------- the player ----------
@@ -671,6 +652,18 @@ class SaveFile:
         car.entry["value"] = new.entry["value"]
         return same
 
+    @staticmethod
+    def _lost_or_unknown(old: Car, new: Car) -> bool:
+        """A field that went away, or a setting or part the game does not know."""
+        own = car_specs.original_settings(old.code)           # a locked car may have only the settings the game gives it
+        optional = {f"set:{k}" for _, k, _ in car_setup.SETTING_FIELDS if own is not None and k not in own}
+        if set(old.field_names()) - set(new.field_names()) - optional:
+            return True
+        names = lambda rows: {e["key"]["Enum"].split("::")[-1] for e in rows}
+        known = {k for _, k, _ in car_setup.SETTING_FIELDS}
+        return bool(names(car_setup._settings_map(new.s)) - names(car_setup._settings_map(old.s)) - known
+                    or names(new.s["TuneInfos_0"]["Map"]) - set(TUNE_KINDS))
+
     def _check_preset(self, old: Car, new: Car, made_for: str) -> None:
         """A preset may come from anyone: what it changes has to be something the game has and the converter takes."""
         from . import look_file                        # here: only presets need it
@@ -679,14 +672,12 @@ class SaveFile:
             if made_for in patch_constants.Cars:
                 seen.s["CarNameId_0"]["Name"] = made_for
             return look_file.skipped(seen)
+        if not os.path.exists(paths.uesave()):         # or the preset would take the blame
+            raise SaveError(tr("The save converter (bin/uesave.exe) is missing. See the installation steps."))
         try:
-            if not isinstance(new.s["IsReplacedEngine_0"]["Bool"], bool) or not 1 <= new.gear_count <= 10:
+            if not isinstance(new.s["IsReplacedEngine_0"]["Bool"], bool) or new.gear_count != old.gear_count:
                 raise ValueError
-            for name in new.field_names():
-                value = new.get(name)
-                if value != old.get(name) and not _allowed(name, value):
-                    raise ValueError
-            if odd(new) > odd(old):
+            if self._lost_or_unknown(old, new) or limits.refused(new, old) or odd(new) > odd(old):
                 raise ValueError
             data = copy.deepcopy(self.data)
             next(e for e in self._user(data)["MyCars_0"]["Map"] if e["key"]["Int"] == new.id)["value"] = new.entry["value"]
@@ -931,11 +922,15 @@ class SaveFile:
     def _log_numbers(self, backup: str | None, moved: dict[int, int]) -> None:
         if not backup or not moved:
             return
-        log = self._read_number_log()
-        if log is None:
-            return                                             # never overwrite a log that could not be read
-        log.append((os.path.basename(backup), moved))
         path = os.path.join(self.backup_folder(), "car-numbers.json")
+        log = self._read_number_log()
+        if log is None:                                        # set the unreadable one aside and start another
+            try:
+                os.replace(path, f"{path[:-5]} {datetime.datetime.now():%Y-%m-%d %H-%M-%S}.bad.json")
+            except OSError:
+                return
+            log = []
+        log.append((os.path.basename(backup), moved))
         try:
             self._replace(path, json.dumps(log).encode("utf-8"))
         except (OSError, SaveError):
