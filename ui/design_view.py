@@ -15,9 +15,9 @@ import sys
 import zipfile
 from math import ceil, cos, hypot, radians, sin
 
-from PIL import Image, ImageChops, ImageTk
+from PIL import Image, ImageChops, ImageStat, ImageTk
 
-from utils import car_looks, car_views, look_fit, paths
+from utils import car_looks, car_views, look_fit, orbit, paths
 from utils.i18n import t, tr
 
 from . import car_view, stickers
@@ -86,7 +86,7 @@ def _pieces(code: str, side: str, k: float, parts: tuple) -> tuple:
     hood, wing = (im.resize(size, Resampling.BILINEAR) for im in (hood, wing))
     alpha = color_.getchannel("A")
     where = ImageChops.subtract(ImageChops.lighter(ImageChops.add(main, second), ImageChops.subtract(hood, glass)), wing)
-    return color_.convert("RGB"), alpha, main, second, glass, shine_.resize(size, Resampling.BILINEAR, reducing_gap=2), ImageChops.multiply(where, alpha)
+    return color_.convert("RGB"), alpha, main, second, glass, shine_.resize(size, Resampling.BILINEAR, reducing_gap=2), ImageChops.multiply(where, alpha), wing
 
 
 def _raised_axes(side: str) -> tuple:
@@ -223,6 +223,38 @@ def _draw(layer, one: look_fit.Vinyl, ink: str, corner: tuple, k: float, at=None
     layer.alpha_composite(im.transform((x1 - x0, y1 - y0), Image.Transform.AFFINE, grid, Resampling.BICUBIC).convert("RGBA"), (x0, y0))
 
 
+class Eye:
+    """Where the car is looked at from, and where each point of it falls on the picture."""
+
+    def __init__(self, axes: tuple, corner: tuple, k: float) -> None:
+        self.right, self.down, self.into = axes
+        self.corner, self.k = corner, k
+
+    def at(self, point) -> tuple[float, float]:
+        dot = look_fit._dot
+        return (dot(point, self.right) - self.corner[0]) * self.k, (dot(point, self.down) + self.corner[1]) * self.k
+
+    def lay(self, layer, im, point, right, down, wide: float, tall: float) -> None:
+        """A flat picture, ``wide`` x ``tall`` cm, that runs along ``right`` and ``down`` in the car, with its middle on ``point``."""
+        dot = look_fit._dot
+        (a, b), (c, d) = ((dot(way, self.right), dot(way, self.down)) for way in (right, down))
+        w, h, det = wide * self.k, tall * self.k, a * d - b * c
+        if det < .04 or min(w, h) < 1:       # from behind, or edge on
+            return
+        im = im.convert("RGBa")
+        small = max(2, min(im.width, round(w * hypot(a, b)))), max(2, min(im.height, round(h * hypot(c, d))))
+        if small != im.size:
+            im = im.resize(small, Resampling.LANCZOS, reducing_gap=2)
+        x, y = self.at(point)
+        ex, ey = (abs(a) * w + abs(c) * h) / 2 + 1, (abs(b) * w + abs(d) * h) / 2 + 1
+        x0, y0, x1, y1 = max(0, int(x - ex)), max(0, int(y - ey)), min(layer.width, int(x + ex) + 1), min(layer.height, int(y + ey) + 1)
+        if x0 >= x1 or y0 >= y1:
+            return
+        sx, sy, px, py = im.width / w / det, im.height / h / det, x0 - x, y0 - y
+        grid = (d * sx, -c * sx, (d * px - c * py) * sx + im.width / 2, -b * sy, a * sy, (-b * px + a * py) * sy + im.height / 2)
+        layer.alpha_composite(im.transform((x1 - x0, y1 - y0), Image.Transform.AFFINE, grid, Resampling.BICUBIC).convert("RGBA"), (x0, y0))
+
+
 def ink_of(entry: dict) -> str:
     return car_looks._shown_color(car_looks._inner(entry)["Color_0"]["Struct"]["LinearColor"])
 
@@ -287,7 +319,7 @@ class Design:
             color, alpha, first, second, _, _, wing, _ = car_view._pieces(self.code, side, k, d.parts)
             where, corner = ImageChops.subtract(ImageChops.add(first, second), wing), car_views.corner(self.code, side)
         else:
-            color, alpha, first, second, glass, shine, where = _pieces(self.code, side, k, d.parts)
+            color, alpha, first, second, glass, shine, where, wing = _pieces(self.code, side, k, d.parts)
             corner = _about()[self.code]["views"][side][3:5]
         if side in ("left", "right") and not look_fit.measured(self.code):       # only the ones this program puts on
             return car_view.render(self.code, side, k, d.paint, d.rims, tuple(d.body), d.windows, d.parts, tuple(d.wing))
@@ -303,6 +335,29 @@ class Design:
         least = Image.composite(Image.new("RGB", color.size, "#5a5a5a"), Image.new("RGB", color.size, "#e6e6e6"), ImageChops.add(first, second))
         lit = ImageChops.multiply(ImageChops.lighter(color, least), layer.convert("RGB"))          # bare carbon is dark, and what is on it is not
         out.paste(car_view._dimmed(layer) if skin else lit, (0, 0), show)
+        if side == "top":
+            eye = Eye(look_fit.AXES["top"], corner, k)
+            if d.wing and wing.getbbox():
+                wlayer = Image.new("RGBA", color.size)
+                for name, face, x, y, z, wide, ink, turned in d.wing:
+                    right, down, _ = car_looks._WING_AXES[face]
+                    im = stickers.image(name, ink)
+                    eye.lay(wlayer, im.rotate(180) if turned else im, (x, y, z), right, down, wide, wide * im.height / im.width)
+                wshape = ImageChops.multiply(wlayer.getchannel("A"), wing)
+                on_paint = ImageChops.multiply(wshape, ImageChops.add(first, second))
+                if ImageStat.Stat(on_paint).sum[0] >= .3 * ImageStat.Stat(wshape).sum[0]:
+                    out.paste(ImageChops.multiply(color, wlayer.convert("RGB")), (0, 0), on_paint)
+                else:
+                    out.paste(wlayer.convert("RGB"), (0, 0), ImageChops.multiply(wshape, ImageChops.subtract(alpha, glass)))
+            places = orbit.windows(self.code)
+            on_glass = [(name, places[i]) for i, name in d.windows.items() if i in places and stickers.known(name)]
+            if on_glass:
+                glayer = Image.new("RGBA", color.size)
+                for name, (turn, lean, x, y, z, wide, tall) in sorted(on_glass, key=lambda g: -g[1][5]):
+                    a, e = radians(turn), radians(lean)
+                    eye.lay(glayer, stickers.image(name), (x, y, z), (-sin(a), cos(a), 0.0), (-cos(a) * sin(e), -sin(a) * sin(e), -cos(e)),
+                            tall if stickers.is_logo(name) else wide, tall)
+                out.paste(glayer.convert("RGB"), (0, 0), ImageChops.multiply(glayer.getchannel("A"), glass))
         out = car_view.lit(out, shine, ImageChops.add(first, second), main[2], k)
         out.putalpha(alpha)
         return out

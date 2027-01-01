@@ -84,34 +84,7 @@ def assemble(car: orbit.Car, view: str, k: float, parts: tuple) -> tuple:
     return (color.convert("RGB"), color.getchannel("A"), *mask.split(), light, rubber, wing, hood)
 
 
-class Eye:
-    """Where the car is looked at from, and where each point of it falls on the picture."""
-
-    def __init__(self, around: int, up: int, corner: tuple, k: float) -> None:
-        self.right, self.down, self.into = orbit.axes(around, up)
-        self.corner, self.k = corner, k
-
-    def at(self, point) -> tuple[float, float]:
-        return (_dot(point, self.right) - self.corner[0]) * self.k, (_dot(point, self.down) + self.corner[1]) * self.k
-
-    def lay(self, layer, im, point, right, down, wide: float, tall: float) -> None:
-        """A flat picture, ``wide`` x ``tall`` cm, that runs along ``right`` and ``down`` in the car, with its middle on ``point``."""
-        (a, b), (c, d) = ((_dot(way, self.right), _dot(way, self.down)) for way in (right, down))
-        w, h, det = wide * self.k, tall * self.k, a * d - b * c
-        if det < .04 or min(w, h) < 1:       # from behind, or edge on
-            return
-        im = im.convert("RGBa")
-        small = max(2, min(im.width, round(w * hypot(a, b)))), max(2, min(im.height, round(h * hypot(c, d))))
-        if small != im.size:
-            im = im.resize(small, Resampling.LANCZOS, reducing_gap=2)
-        x, y = self.at(point)
-        ex, ey = (abs(a) * w + abs(c) * h) / 2 + 1, (abs(b) * w + abs(d) * h) / 2 + 1
-        x0, y0, x1, y1 = max(0, int(x - ex)), max(0, int(y - ey)), min(layer.width, int(x + ex) + 1), min(layer.height, int(y + ey) + 1)
-        if x0 >= x1 or y0 >= y1:
-            return
-        sx, sy, px, py = im.width / w / det, im.height / h / det, x0 - x, y0 - y
-        grid = (d * sx, -c * sx, (d * px - c * py) * sx + im.width / 2, -b * sy, a * sy, (-b * px + a * py) * sy + im.height / 2)
-        layer.alpha_composite(im.transform((x1 - x0, y1 - y0), Image.Transform.AFFINE, grid, Resampling.BICUBIC).convert("RGBA"), (x0, y0))
+Eye = design_view.Eye
 
 
 def _total(im) -> float:
@@ -124,7 +97,7 @@ def picture(car: orbit.Car, design, around: int, up: int, k: float, pieces: tupl
     color, alpha, first, second, clear, shine, rubber, wing, hood = pieces
     about = car.views[view]
     corner, size, skin = (about["x0"], about["y1"]), color.size, car_views.has_skin(code)
-    eye = Eye(around, up, corner, k)
+    eye = Eye(orbit.axes(around, up), corner, k)
     main, sub = (("#ffffff", 0.0, 0.0), None) if skin else d.paint
     painted = ImageChops.add(first, second)
     coat = Image.composite(Image.new("RGB", size, stickers.rgb(main[0])), Image.new("RGB", size, "#ffffff"), first)

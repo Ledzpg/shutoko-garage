@@ -103,7 +103,7 @@ class DesignTab:
         middle.pack(side="left", fill="x", expand=True, padx=(12, 8), pady=8)
         self.which = Tabs(middle, (("with", tr("With the design")), ("now", tr("The car now"))), lambda k: self.show(), True, "pn", 14, 36)
         self.which.size(width=300)
-        self.stage = DesignStage(middle)
+        self.stage = DesignStage(middle, raised=True)
         self.stage.pack(fill="x")
         self.told = Text(f, "", 14, "mu")
         self.told.grid(row=1, column=0, columnspan=2, sticky="ew", pady=(0, 20))
